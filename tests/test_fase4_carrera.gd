@@ -99,10 +99,13 @@ func _run_all() -> void:
 	await _test_i_estela_telemetrica_vista4(ds)
 	await _test_j_sin_secuestro_foco_flechas(ds)
 	await _test_k_camara_carreras_piloto_humano(ds)
+	await _test_l_velocidad_4x_invarianza_fisica(ds)
 
 	# Restaurar estado limpio
 	_liberar_teclas_prueba()
+	Engine.physics_ticks_per_second = 60
 	Engine.time_scale = 1.0
+	Engine.max_physics_steps_per_frame = 8
 	ds.limpiar_pista()
 	ds.config_vehiculos = cfg_orig
 
@@ -417,12 +420,12 @@ func _test_d_simulacion_telemetria_y_controles(ds: Node) -> void:
 	var btn_vel_2x: Button = vista.get("btn_vel_2x")
 	var btn_vel_4x: Button = vista.get("btn_vel_4x")
 	btn_vel_2x.pressed.emit()
-	var ok_2x := is_equal_approx(Engine.time_scale, 2.0)
+	var ok_2x := is_equal_approx(Engine.time_scale, 2.0) and Engine.physics_ticks_per_second == 120
 	btn_vel_4x.pressed.emit()
-	var ok_4x := is_equal_approx(Engine.time_scale, 4.0)
+	var ok_4x := is_equal_approx(Engine.time_scale, 4.0) and Engine.physics_ticks_per_second == 240
 	btn_vel_1x.pressed.emit()
-	var ok_1x := is_equal_approx(Engine.time_scale, 1.0)
-	_assert_true(ok_2x and ok_4x and ok_1x, "Selector de velocidad actualiza Engine.time_scale (1x/2x/4x)")
+	var ok_1x := is_equal_approx(Engine.time_scale, 1.0) and Engine.physics_ticks_per_second == 60
+	_assert_true(ok_2x and ok_4x and ok_1x, "Selector de velocidad escala Engine.time_scale y physics_ticks_per_second (1x/60, 2x/120, 4x/240)")
 
 	# Telemetria al chocar y al reiniciar
 	coches[0]._marcar_chocado("Chocado")
@@ -551,11 +554,11 @@ func _test_f_flujo_completo_e2e_y_presets(ds: Node) -> void:
 	(carrera.get("btn_volver_config") as Button).pressed.emit()
 	await _esperar_frames(4)
 	_assert_true(
-		current_scene != null and current_scene.scene_file_path == RUTA_CONFIG and is_equal_approx(Engine.time_scale, 1.0),
-		"Volver a Configuracion cambia a Vista 3 y resetea Engine.time_scale = 1.0"
+		current_scene != null and current_scene.scene_file_path == RUTA_CONFIG and is_equal_approx(Engine.time_scale, 1.0) and Engine.physics_ticks_per_second == 60,
+		"Volver a Configuracion cambia a Vista 3 y resetea time_scale=1.0 y physics_ticks=60"
 	)
 
-	# 5. Configuracion -> Carrera -> Editar Mapa debe resetear time_scale = 1.0
+	# 5. Configuracion -> Carrera -> Editar Mapa debe resetear time_scale = 1.0 y physics_ticks = 60
 	(current_scene.get("btn_iniciar") as Button).pressed.emit()
 	await _esperar_frames(5)
 	carrera = current_scene as Control
@@ -563,8 +566,8 @@ func _test_f_flujo_completo_e2e_y_presets(ds: Node) -> void:
 	(carrera.get("btn_editar_mapa") as Button).pressed.emit()
 	await _esperar_frames(4)
 	_assert_true(
-		current_scene != null and current_scene.scene_file_path == RUTA_CREADOR and is_equal_approx(Engine.time_scale, 1.0),
-		"Editar Mapa cambia a Vista 2 y resetea Engine.time_scale = 1.0"
+		current_scene != null and current_scene.scene_file_path == RUTA_CREADOR and is_equal_approx(Engine.time_scale, 1.0) and Engine.physics_ticks_per_second == 60,
+		"Editar Mapa cambia a Vista 2 y resetea time_scale=1.0 y physics_ticks=60"
 	)
 
 	# Limpiar current_scene para evitar fugas antes de salir
@@ -1127,6 +1130,52 @@ func _test_k_camara_carreras_piloto_humano(ds: Node) -> void:
 
 	vp.queue_free()
 	await _esperar_frames(2)
+	ds.config_vehiculos = cfg_orig_local
+
+
+func _test_l_velocidad_4x_invarianza_fisica(ds: Node) -> void:
+	print("--- Test (l): Regresion 4x mantiene fisica 60Hz sin choque temprano en Ovalo y Horquilla ---")
+	var cfg_orig_local: Array[Dictionary] = ds.config_vehiculos.duplicate(true)
+	ds.restaurar_config_vehiculos_defecto()
+	ds.config_vehiculos[0]["nivel_ia"] = 10
+	ds.config_vehiculos[1]["nivel_ia"] = 8
+	ds.config_vehiculos[2]["nivel_ia"] = 7
+
+	for arq_id in [ArquetiposPista.OVALO_CLASICO, ArquetiposPista.HORQUILLA_TECNICA]:
+		var arq := ArquetiposPista.obtener_arquetipo(arq_id, DatosSimulacion.TAMANIO_CELDA)
+		var val: Dictionary = arq["validacion"]
+		ds.guardar_pista(
+			arq["celdas"],
+			arq["celda_meta"],
+			val["checkpoints"],
+			val["rotacion_salida"],
+			val["eje_central"],
+			val["radios_eje"],
+			48.0
+		)
+		var vp := SubViewport.new()
+		vp.size = Vector2i(1280, 720)
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(vp)
+
+		var vista := (load(RUTA_CARRERA) as PackedScene).instantiate() as Control
+		vp.add_child(vista)
+		await _esperar_frames(3)
+		(vista.get("btn_vel_4x") as Button).pressed.emit()
+		_assert_true(
+			Engine.physics_ticks_per_second == 240 and is_equal_approx(Engine.time_scale, 4.0),
+			"%s a 4x configura physics_ticks=240 y time_scale=4.0" % str(arq["nombre"])
+		)
+		await _esperar_fisica(260)
+		var coches: Array = vista.call("obtener_vehiculos")
+		var c10 := coches[0] as VehiculoAgente
+		_assert_true(
+			not c10.esta_chocado and c10.checkpoints_cruzados >= 6,
+			"%s a 4x: Nivel 10 sigue corriendo limpio (%d CPs)" % [str(arq["nombre"]), c10.checkpoints_cruzados]
+		)
+		vp.queue_free()
+		await _esperar_frames(2)
+
 	ds.config_vehiculos = cfg_orig_local
 
 

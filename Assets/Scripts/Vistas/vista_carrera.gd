@@ -65,7 +65,7 @@ var _estilo_tarjeta_activa: StyleBoxFlat = null
 
 
 func _ready() -> void:
-	Engine.time_scale = 1.0
+	_restaurar_reloj_motor()
 	if sub_viewport_pista != null:
 		sub_viewport_pista.world_2d = World2D.new()
 		sub_viewport_pista.transparent_bg = true
@@ -103,7 +103,13 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_restaurar_reloj_motor()
+
+
+func _restaurar_reloj_motor() -> void:
+	Engine.physics_ticks_per_second = 60
 	Engine.time_scale = 1.0
+	Engine.max_physics_steps_per_frame = 8
 
 
 func _process(delta: float) -> void:
@@ -472,13 +478,16 @@ func _on_vehiculo_checkpoint(_vehiculo: VehiculoAgente, _id_cp: int, _vuelta: in
 
 
 func _establecer_velocidad(escala: float) -> void:
-	Engine.time_scale = escala
+	var escala_segura := clampf(escala, 1.0, 4.0)
+	Engine.physics_ticks_per_second = int(round(60.0 * escala_segura))
+	Engine.time_scale = escala_segura
+	Engine.max_physics_steps_per_frame = maxi(8, int(ceil(escala_segura * 4.0)))
 	if btn_vel_1x != null:
-		btn_vel_1x.set_pressed_no_signal(is_equal_approx(escala, 1.0))
+		btn_vel_1x.set_pressed_no_signal(is_equal_approx(escala_segura, 1.0))
 	if btn_vel_2x != null:
-		btn_vel_2x.set_pressed_no_signal(is_equal_approx(escala, 2.0))
+		btn_vel_2x.set_pressed_no_signal(is_equal_approx(escala_segura, 2.0))
 	if btn_vel_4x != null:
-		btn_vel_4x.set_pressed_no_signal(is_equal_approx(escala, 4.0))
+		btn_vel_4x.set_pressed_no_signal(is_equal_approx(escala_segura, 4.0))
 
 
 func _on_rayos_toggled(activo: bool) -> void:
@@ -530,13 +539,13 @@ func _on_reiniciar_pressed() -> void:
 
 
 func _on_volver_config_pressed() -> void:
-	Engine.time_scale = 1.0
+	_restaurar_reloj_motor()
 	if ResourceLoader.exists(ESCENA_CONFIGURACION):
 		get_tree().change_scene_to_file(ESCENA_CONFIGURACION)
 
 
 func _on_editar_mapa_pressed() -> void:
-	Engine.time_scale = 1.0
+	_restaurar_reloj_motor()
 	if ResourceLoader.exists(ESCENA_CREADOR):
 		get_tree().change_scene_to_file(ESCENA_CREADOR)
 
