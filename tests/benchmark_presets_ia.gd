@@ -102,14 +102,21 @@ func _run_benchmark() -> void:
 	var c_horq := EntrenadorGenetico.crear_circuito_entrenamiento(ArquetiposPista.HORQUILLA_TECNICA)
 	var c_ined := _crear_circuito_inedito()
 	var c_2x2 := EntrenadorGenetico.crear_circuito_estrecho_2x2()
+	var c_espolon_d := EntrenadorGenetico.crear_circuito_espolon_agudo()
+	var c_espolon_i := EntrenadorGenetico.crear_circuito_horquilla_espolon_izq()
 	_assert_true(bool(c_ined["validacion"].get("valido", false)), "Circuito Inedito de evaluacion valida correctamente")
 	_assert_true(bool(c_2x2["validacion"].get("valido", false)), "Circuito Estrecho 2x2 de evaluacion valida correctamente")
+	_assert_true(bool(c_espolon_d["validacion"].get("valido", false)), "Circuito Espolon Agudo Der valida correctamente")
+	_assert_true(bool(c_espolon_i["validacion"].get("valido", false)), "Circuito Espolon Agudo Izq valida correctamente")
 
 	var so := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_ovalo, TICKS_EVAL, 0.70)
 	var ss := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_s, TICKS_EVAL, 0.70)
 	var sh := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_horq, TICKS_EVAL, 0.70)
 	var si := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_ined, TICKS_EVAL, 0.70)
 	var s2 := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_2x2, TICKS_EVAL, 0.70)
+	var sed := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_espolon_d, TICKS_EVAL, 0.70)
+	var sei := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_espolon_i, TICKS_EVAL, 0.70)
+	var s_esc := await EntrenadorGenetico._evaluar_escape_callejon(self, redes, c_espolon_d, 600, 0.70)
 	var sot := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_ovalo, TICKS_EVAL, EntrenadorGenetico.PERFIL_TECNICO)
 	var shv := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_horq, TICKS_EVAL, EntrenadorGenetico.PERFIL_VELOCISTA)
 	var so_eq := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_ovalo, TICKS_EVAL, 0.50)
@@ -118,9 +125,9 @@ func _run_benchmark() -> void:
 	Engine.time_scale = scale_orig
 	Engine.max_physics_steps_per_frame = max_steps_orig
 
-	print("\n=== BENCHMARK EDUCATIVO PRESETS IA (30s @ 60Hz, perfil 0.70 + 2x2/Tecnico/Velocista) ===")
-	print("Niv | Titulo                   | Ovalo (CP/Vta/Est/Vel)       | S-Enlaz (CP/Vta/Est)     | Horq (CP/Vta/Est)        | Inedito (CP/Vta/Est)     | 2x2 (CP/Vta)   | TecO (CP/Vta)  | HorqVel  | FitProm")
-	print("----+--------------------------+------------------------------+--------------------------+--------------------------+--------------------------+----------------+----------------+----------+--------")
+	print("\n=== BENCHMARK EDUCATIVO PRESETS IA (30s @ 60Hz, perfil 0.70 + 2x2/Espolones/Escape/Tecnico/Velocista) ===")
+	print("Niv | Titulo                   | Ovalo (CP/Vta/Est/Vel)       | S-Enlaz (CP/Vta/Est)     | Horq (CP/Vta/Est)        | Inedito (CP/Vta/Est)     | 2x2 (CP/Vta)   | EspD (CP/Vta)  | EspI (CP/Vta)  | Escape (CP/Est/F/R) | TecO (CP/Vta)  | HorqVel  | FitProm")
+	print("----+--------------------------+------------------------------+--------------------------+--------------------------+--------------------------+----------------+----------------+----------------+---------------------+----------------+----------+--------")
 
 	var totales_cps: Array[int] = []
 	var fits_prom: Array[float] = []
@@ -130,6 +137,9 @@ func _run_benchmark() -> void:
 		var h := sh[i]
 		var ind := si[i]
 		var r2 := s2[i]
+		var ed := sed[i]
+		var ei := sei[i]
+		var esc := s_esc[i]
 		var ot := sot[i]
 		var hv := shv[i]
 		var total_cp := int(o["checkpoints"]) + int(s["checkpoints"]) + int(h["checkpoints"])
@@ -142,7 +152,7 @@ func _run_benchmark() -> void:
 		var est_h := str(h["motivo"]) if bool(h["chocado"]) else "Corriendo"
 		var est_i := str(ind["motivo"]) if bool(ind["chocado"]) else "Corriendo"
 
-		print("%2d  | %-24s | %3dcp v%d %-9s %5.1fpx/s | %3dcp v%d %-9s      | %3dcp v%d %-9s      | %3dcp v%d %-9s      | %3dcp v%-2d %-4s | %3dcp v%-2d %-4s | %3dcp v%d | %7.1f" % [
+		print("%2d  | %-24s | %3dcp v%d %-9s %5.1fpx/s | %3dcp v%d %-9s      | %3dcp v%d %-9s      | %3dcp v%d %-9s      | %3dcp v%-2d %-4s | %3dcp v%-2d %-4s | %3dcp v%-2d %-4s | %2dcp %-2s f%-3d/r%-3d  | %3dcp v%-2d %-4s | %3dcp v%d | %7.1f" % [
 			i + 1,
 			recursos[i].titulo.left(24),
 			int(o["checkpoints"]), int(o["vueltas"]), est_o, float(o["vel_media"]),
@@ -150,6 +160,9 @@ func _run_benchmark() -> void:
 			int(h["checkpoints"]), int(h["vueltas"]), est_h,
 			int(ind["checkpoints"]), int(ind["vueltas"]), est_i,
 			int(r2["checkpoints"]), int(r2["vueltas"]), ("OK" if not bool(r2["chocado"]) else "CH"),
+			int(ed["checkpoints"]), int(ed["vueltas"]), ("OK" if not bool(ed["chocado"]) else "CH"),
+			int(ei["checkpoints"]), int(ei["vueltas"]), ("OK" if not bool(ei["chocado"]) else "CH"),
+			int(esc["checkpoints"]), ("OK" if not bool(esc["chocado"]) else "CH"), int(esc["ticks_frenado"]), int(esc["ticks_reversa"]),
 			int(ot["checkpoints"]), int(ot["vueltas"]), ("OK" if not bool(ot["chocado"]) else "CH"),
 			int(hv["checkpoints"]), int(hv["vueltas"]),
 			fit_prom,
@@ -167,6 +180,12 @@ func _run_benchmark() -> void:
 	)
 	_assert_true(int(si[9]["checkpoints"]) >= 12, "Nivel 10 generaliza al Circuito Inedito (>= 12 CPs)")
 	_assert_true(int(s2[9]["vueltas"]) >= 2 and not bool(s2[9]["chocado"]), "Nivel 10 completa vueltas en Circuito Estrecho 2x2 sin chocar")
+	_assert_true(int(sed[9]["vueltas"]) >= 2 and not bool(sed[9]["chocado"]), "Nivel 10 completa vuelta en Espolon Agudo Der sin entrar al callejon ni chocar")
+	_assert_true(int(sei[9]["vueltas"]) >= 2 or int(sei[9]["checkpoints"]) >= 18, "Nivel 10 progresa/completa Espolon Agudo Izq")
+	_assert_true(
+		int(s_esc[9]["checkpoints"]) >= 6 and not bool(s_esc[9]["chocado"]) and (int(s_esc[9]["ticks_frenado"]) > 0 or int(s_esc[9]["ticks_reversa"]) > 0),
+		"Nivel 10 frena/reversa y gira 180° para escapar del callejon sin salida"
+	)
 	_assert_true(int(sot[9]["vueltas"]) >= 2 and not bool(sot[9]["chocado"]), "Nivel 10 completa vueltas en Ovalo + perfil Tecnico sin atascarse")
 	_assert_true(int(shv[9]["checkpoints"]) >= 20, "Nivel 10 mejora claramente en Horquilla + perfil Velocista (>= 20 CPs)")
 	_assert_true(int(so_eq[9]["vueltas"]) >= 2 or int(so_eq[9]["checkpoints"]) >= 16, "Nivel 10 mantiene conduccion estable con perfil Equilibrado (0.50)")
