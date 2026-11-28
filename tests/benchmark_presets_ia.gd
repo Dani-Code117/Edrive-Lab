@@ -101,21 +101,26 @@ func _run_benchmark() -> void:
 	var c_s := EntrenadorGenetico.crear_circuito_entrenamiento(ArquetiposPista.S_ENLAZADAS)
 	var c_horq := EntrenadorGenetico.crear_circuito_entrenamiento(ArquetiposPista.HORQUILLA_TECNICA)
 	var c_ined := _crear_circuito_inedito()
+	var c_2x2 := EntrenadorGenetico.crear_circuito_estrecho_2x2()
 	_assert_true(bool(c_ined["validacion"].get("valido", false)), "Circuito Inedito de evaluacion valida correctamente")
+	_assert_true(bool(c_2x2["validacion"].get("valido", false)), "Circuito Estrecho 2x2 de evaluacion valida correctamente")
 
 	var so := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_ovalo, TICKS_EVAL, 0.70)
 	var ss := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_s, TICKS_EVAL, 0.70)
 	var sh := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_horq, TICKS_EVAL, 0.70)
 	var si := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_ined, TICKS_EVAL, 0.70)
+	var s2 := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_2x2, TICKS_EVAL, 0.70)
+	var sot := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_ovalo, TICKS_EVAL, EntrenadorGenetico.PERFIL_TECNICO)
+	var shv := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_horq, TICKS_EVAL, EntrenadorGenetico.PERFIL_VELOCISTA)
 	var so_eq := await EntrenadorGenetico._evaluar_poblacion_en_pista(self, redes, c_ovalo, TICKS_EVAL, 0.50)
 
 	Engine.physics_ticks_per_second = tps_orig
 	Engine.time_scale = scale_orig
 	Engine.max_physics_steps_per_frame = max_steps_orig
 
-	print("\n=== BENCHMARK EDUCATIVO PRESETS IA (30s @ 60Hz, perfil 0.70) ===")
-	print("Niv | Titulo                   | Ovalo (CP/Vta/Est/Vel)       | S-Enlazadas (CP/Vta/Est)   | Horquilla (CP/Vta/Est)     | Inedito (CP/Vta/Est)       | Osc   | FitProm")
-	print("----+--------------------------+------------------------------+----------------------------+----------------------------+----------------------------+-------+--------")
+	print("\n=== BENCHMARK EDUCATIVO PRESETS IA (30s @ 60Hz, perfil 0.70 + 2x2/Tecnico/Velocista) ===")
+	print("Niv | Titulo                   | Ovalo (CP/Vta/Est/Vel)       | S-Enlaz (CP/Vta/Est)     | Horq (CP/Vta/Est)        | Inedito (CP/Vta/Est)     | 2x2 (CP/Vta)   | TecO (CP/Vta)  | HorqVel  | FitProm")
+	print("----+--------------------------+------------------------------+--------------------------+--------------------------+--------------------------+----------------+----------------+----------+--------")
 
 	var totales_cps: Array[int] = []
 	var fits_prom: Array[float] = []
@@ -124,9 +129,11 @@ func _run_benchmark() -> void:
 		var s := ss[i]
 		var h := sh[i]
 		var ind := si[i]
+		var r2 := s2[i]
+		var ot := sot[i]
+		var hv := shv[i]
 		var total_cp := int(o["checkpoints"]) + int(s["checkpoints"]) + int(h["checkpoints"])
 		var fit_prom := (float(o["fitness"]) + float(s["fitness"]) + float(h["fitness"])) / 3.0
-		var osc_prom := (float(o["oscilacion"]) + float(s["oscilacion"]) + float(h["oscilacion"])) / 3.0
 		totales_cps.append(total_cp)
 		fits_prom.append(fit_prom)
 
@@ -135,14 +142,16 @@ func _run_benchmark() -> void:
 		var est_h := str(h["motivo"]) if bool(h["chocado"]) else "Corriendo"
 		var est_i := str(ind["motivo"]) if bool(ind["chocado"]) else "Corriendo"
 
-		print("%2d  | %-24s | %3dcp v%d %-9s %5.1fpx/s | %3dcp v%d %-9s        | %3dcp v%d %-9s        | %3dcp v%d %-9s        | %.3f | %7.1f" % [
+		print("%2d  | %-24s | %3dcp v%d %-9s %5.1fpx/s | %3dcp v%d %-9s      | %3dcp v%d %-9s      | %3dcp v%d %-9s      | %3dcp v%-2d %-4s | %3dcp v%-2d %-4s | %3dcp v%d | %7.1f" % [
 			i + 1,
 			recursos[i].titulo.left(24),
 			int(o["checkpoints"]), int(o["vueltas"]), est_o, float(o["vel_media"]),
 			int(s["checkpoints"]), int(s["vueltas"]), est_s,
 			int(h["checkpoints"]), int(h["vueltas"]), est_h,
 			int(ind["checkpoints"]), int(ind["vueltas"]), est_i,
-			osc_prom,
+			int(r2["checkpoints"]), int(r2["vueltas"]), ("OK" if not bool(r2["chocado"]) else "CH"),
+			int(ot["checkpoints"]), int(ot["vueltas"]), ("OK" if not bool(ot["chocado"]) else "CH"),
+			int(hv["checkpoints"]), int(hv["vueltas"]),
 			fit_prom,
 		])
 
@@ -157,6 +166,9 @@ func _run_benchmark() -> void:
 		"Nivel 10 (Maestro Autonomo) completa vueltas en los 3 arquetipos oficiales"
 	)
 	_assert_true(int(si[9]["checkpoints"]) >= 12, "Nivel 10 generaliza al Circuito Inedito (>= 12 CPs)")
+	_assert_true(int(s2[9]["vueltas"]) >= 2 and not bool(s2[9]["chocado"]), "Nivel 10 completa vueltas en Circuito Estrecho 2x2 sin chocar")
+	_assert_true(int(sot[9]["vueltas"]) >= 2 and not bool(sot[9]["chocado"]), "Nivel 10 completa vueltas en Ovalo + perfil Tecnico sin atascarse")
+	_assert_true(int(shv[9]["checkpoints"]) >= 20, "Nivel 10 mejora claramente en Horquilla + perfil Velocista (>= 20 CPs)")
 	_assert_true(int(so_eq[9]["vueltas"]) >= 2 or int(so_eq[9]["checkpoints"]) >= 16, "Nivel 10 mantiene conduccion estable con perfil Equilibrado (0.50)")
 	_assert_true(
 		totales_cps[9] > totales_cps[6] and totales_cps[6] > totales_cps[3] and totales_cps[3] > totales_cps[0],

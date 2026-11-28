@@ -13,6 +13,10 @@ const RUTA_VEHICULO := "res://Assets/Escenas/Componentes/vehiculo_agente.tscn"
 const RUTA_CHECKPOINT := "res://Assets/Escenas/Componentes/checkpoint.tscn"
 const NUM_GENES: int = 170 # 144 + 8 + 16 + 2
 
+const PERFIL_TECNICO := {"velocidad_maxima": 0.60, "aceleracion": 0.70, "frenado": 0.90, "control": 0.90, "agarre": 0.90}
+const PERFIL_DRIFT := {"velocidad_maxima": 0.75, "aceleracion": 0.85, "frenado": 0.55, "control": 0.85, "agarre": 0.25}
+const PERFIL_VELOCISTA := {"velocidad_maxima": 0.95, "aceleracion": 0.85, "frenado": 0.55, "control": 0.40, "agarre": 0.40}
+
 const NIVELES_DEFECTO: Array[Dictionary] = [
 	{"nivel": 1, "titulo": "Novato Caótico", "desc": "Pesos sin refinar; acelera sin frenar y gira erráticamente."},
 	{"nivel": 2, "titulo": "Primeros Reflejos", "desc": "Detecta el muro frontal tarde; intenta esquivar pero roza bordes."},
@@ -54,6 +58,7 @@ func _ejecutar_cli() -> void:
 		"guardar_en_disco": true,
 		"semilla": 202611,
 		"imprimir_progreso": true,
+		"sembrar_existentes": false,
 	}
 	for arg in args:
 		if arg.begins_with("--gen="):
@@ -64,12 +69,15 @@ func _ejecutar_cli() -> void:
 			opciones["max_ticks"] = maxi(60, int(arg.substr(8)))
 		elif arg.begins_with("--seed="):
 			opciones["semilla"] = int(arg.substr(7))
+		elif arg == "--refinar":
+			opciones["sembrar_existentes"] = true
 
-	print("EntrenadorGenetico: Iniciando entrenamiento genético (Niveles 1..10) | pop=%d gen=%d ticks=%d seed=%d..." % [
+	print("EntrenadorGenetico: Iniciando entrenamiento genético (Niveles 1..10) | pop=%d gen=%d ticks=%d seed=%d refinar=%s..." % [
 		int(opciones["tamano_poblacion"]),
 		int(opciones["max_generaciones"]),
 		int(opciones["max_ticks"]),
 		int(opciones["semilla"]),
+		str(opciones["sembrar_existentes"]),
 	])
 	var resultados := await entrenar_en_arbol(self, RUTA_PRESETS, opciones)
 	print("EntrenadorGenetico: Entrenamiento completado (%d niveles)." % resultados.size())
@@ -107,6 +115,7 @@ static func entrenar_en_arbol(
 	var elitismo: int = clampi(int(opciones.get("elitismo", 4)), 1, tamano_poblacion)
 	var guardar_en_disco: bool = bool(opciones.get("guardar_en_disco", true))
 	var imprimir_progreso: bool = bool(opciones.get("imprimir_progreso", false))
+	var sembrar_existentes: bool = bool(opciones.get("sembrar_existentes", false))
 	var semilla: int = int(opciones.get("semilla", 202611))
 
 	var rng := RandomNumberGenerator.new()
@@ -115,6 +124,7 @@ static func entrenar_en_arbol(
 	var circuito_ovalo := crear_circuito_entrenamiento(ArquetiposPista.OVALO_CLASICO)
 	var circuito_s := crear_circuito_entrenamiento(ArquetiposPista.S_ENLAZADAS)
 	var circuito_horquilla := crear_circuito_entrenamiento(ArquetiposPista.HORQUILLA_TECNICA)
+	var circuito_2x2 := crear_circuito_estrecho_2x2()
 	if not circuito_ovalo.get("validacion", {}).get("valido", false):
 		push_error("EntrenadorGenetico: Circuito Óvalo inválido.")
 		return resultados
@@ -123,6 +133,9 @@ static func entrenar_en_arbol(
 		return resultados
 	if not circuito_horquilla.get("validacion", {}).get("valido", false):
 		push_error("EntrenadorGenetico: Circuito Horquilla Técnica inválido.")
+		return resultados
+	if not circuito_2x2.get("validacion", {}).get("valido", false):
+		push_error("EntrenadorGenetico: Circuito Estrecho 2x2 inválido.")
 		return resultados
 
 	var poblacion: Array[RedNeuronal] = []
@@ -146,6 +159,24 @@ static func entrenar_en_arbol(
 	var mejor_global_fitness: float = -1.0
 	var hof_buckets: Dictionary = {0: [novato.clonar()]}
 
+	if sembrar_existentes and max_generaciones >= 20:
+		var slot := 1
+		for niv_sem in range(10, 5, -1):
+			var ruta_sem := "%s/nivel_%02d.tres" % [carpeta_salida.trim_suffix("/"), niv_sem]
+			if ResourceLoader.exists(ruta_sem) and slot < tamano_poblacion:
+				var rec_sem := ResourceLoader.load(ruta_sem) as CerebroEntrenado
+				if rec_sem != null and rec_sem.es_valido():
+					poblacion[slot] = RedNeuronal.new(rec_sem)
+					slot += 1
+		for niv_hof in range(2, 11):
+			var ruta_h := "%s/nivel_%02d.tres" % [carpeta_salida.trim_suffix("/"), niv_hof]
+			if ResourceLoader.exists(ruta_h):
+				var rec_h := ResourceLoader.load(ruta_h) as CerebroEntrenado
+				if rec_h != null and rec_h.es_valido():
+					if not hof_buckets.has(niv_hof):
+						hof_buckets[niv_hof] = [] as Array[RedNeuronal]
+					(hof_buckets[niv_hof] as Array).append(RedNeuronal.new(rec_h))
+
 	var tps_orig := Engine.physics_ticks_per_second
 	var scale_orig := Engine.time_scale
 	var max_steps_orig := Engine.max_physics_steps_per_frame
@@ -159,21 +190,31 @@ static func entrenar_en_arbol(
 	var gen_horquilla := int(umbrales["gen_horquilla"])
 
 	for gen in range(max_generaciones):
-		var stats_ovalo := await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_ovalo, max_ticks, 0.70)
+		var eval_s := gen >= gen_s
+		var eval_horquilla := gen >= gen_horquilla
+		var todas_geometrias := eval_s and eval_horquilla
+		var usar_perfiles_alt := (max_generaciones >= 20 and todas_geometrias and (gen % 2 == 1))
+
+		var perfil_o: Variant = PERFIL_TECNICO if usar_perfiles_alt else 0.70
+		var perfil_s: Variant = PERFIL_DRIFT if usar_perfiles_alt else 0.70
+		var perfil_h: Variant = PERFIL_VELOCISTA if usar_perfiles_alt else 0.70
+
+		var stats_ovalo := await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_ovalo, max_ticks, perfil_o)
 		var fitnesses := PackedFloat64Array()
 		fitnesses.resize(tamano_poblacion)
 
-		var eval_s := gen >= gen_s
 		var stats_s: Array[Dictionary] = []
 		if eval_s:
-			stats_s = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_s, max_ticks, 0.70)
+			stats_s = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_s, max_ticks, perfil_s)
 
-		var eval_horquilla := gen >= gen_horquilla
 		var stats_horquilla: Array[Dictionary] = []
 		if eval_horquilla:
-			stats_horquilla = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_horquilla, max_ticks, 0.70)
+			stats_horquilla = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_horquilla, max_ticks, perfil_h)
 
-		var todas_geometrias := eval_s and eval_horquilla
+		var stats_2x2: Array[Dictionary] = []
+		if todas_geometrias and max_generaciones >= 20:
+			stats_2x2 = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_2x2, max_ticks, 0.70)
+
 		var mejor_idx := 0
 		var mejor_fit := -1.0
 		var mejor_cps := 0
@@ -219,12 +260,26 @@ static func entrenar_en_arbol(
 					fit_s += 300.0
 				if int(sh["vueltas"]) >= 2:
 					fit_h += 300.0
-				fit = 0.25 * fit_o + 0.35 * fit_s + 0.40 * fit_h
-				if vueltas >= 2 and int(ss["vueltas"]) >= 2 and int(sh["vueltas"]) >= 2:
-					fit += 600.0
+
+				if not stats_2x2.is_empty() and i < stats_2x2.size():
+					var s2: Dictionary = stats_2x2[i]
+					var fit_2 := float(s2["fitness"])
+					if int(s2["checkpoints"]) == 0 and int(s2["ticks_reversa"]) > int(s2["ticks_vivos"]) * 0.5:
+						fit_2 *= 0.2
+					if int(s2["vueltas"]) >= 2:
+						fit_2 += 350.0
+					fit = 0.20 * fit_o + 0.25 * fit_s + 0.30 * fit_h + 0.25 * fit_2
+					if vueltas >= 2 and int(ss["vueltas"]) >= 2 and int(sh["vueltas"]) >= 2 and int(s2["vueltas"]) >= 2:
+						fit += 700.0
+					total_cps_i += int(ss["checkpoints"]) + int(sh["checkpoints"]) + int(s2["checkpoints"])
+				else:
+					fit = 0.25 * fit_o + 0.35 * fit_s + 0.40 * fit_h
+					if vueltas >= 2 and int(ss["vueltas"]) >= 2 and int(sh["vueltas"]) >= 2:
+						fit += 600.0
+					total_cps_i += int(ss["checkpoints"]) + int(sh["checkpoints"])
+
 				cps_ambas = mini(cps, mini(int(ss["checkpoints"]), int(sh["checkpoints"])))
 				vueltas_ambas = mini(vueltas, mini(int(ss["vueltas"]), int(sh["vueltas"])))
-				total_cps_i += int(ss["checkpoints"]) + int(sh["checkpoints"])
 
 			fitnesses[i] = fit
 			if fit > mejor_fit:
@@ -257,15 +312,18 @@ static func entrenar_en_arbol(
 		if max_generaciones >= 20:
 			_acumular_candidatos_hof(hof_buckets, poblacion, fitnesses, mejor_idx, mejor_total_cps)
 
-		if imprimir_progreso and (gen == 0 or (gen + 1) % 10 == 0 or gen == max_generaciones - 1):
+		if imprimir_progreso and (gen == 0 or (gen + 1) % 5 == 0 or gen == max_generaciones - 1):
 			var msg_s := "-"
 			var msg_h := "-"
+			var msg_2 := "-"
 			if eval_s and mejor_idx < stats_s.size():
 				msg_s = "%dcp/v%d" % [int(stats_s[mejor_idx]["checkpoints"]), int(stats_s[mejor_idx]["vueltas"])]
 			if eval_horquilla and mejor_idx < stats_horquilla.size():
 				msg_h = "%dcp/v%d" % [int(stats_horquilla[mejor_idx]["checkpoints"]), int(stats_horquilla[mejor_idx]["vueltas"])]
-			print("[Gen %3d/%3d] fit=%.1f | Ovalo=%dcp/v%d | S=%s | Horq=%s | Buckets=%d" % [
-				gen + 1, max_generaciones, mejor_fit, mejor_cps, mejor_vueltas, msg_s, msg_h, hof_buckets.size()
+			if not stats_2x2.is_empty() and mejor_idx < stats_2x2.size():
+				msg_2 = "%dcp/v%d" % [int(stats_2x2[mejor_idx]["checkpoints"]), int(stats_2x2[mejor_idx]["vueltas"])]
+			print("[Gen %3d/%3d] (%s) fit=%.1f | Ovalo=%dcp/v%d | S=%s | Horq=%s | 2x2=%s" % [
+				gen + 1, max_generaciones, ("ALT" if usar_perfiles_alt else "STD"), mejor_fit, mejor_cps, mejor_vueltas, msg_s, msg_h, msg_2
 			])
 
 		if gen < max_generaciones - 1:
@@ -285,6 +343,7 @@ static func entrenar_en_arbol(
 			circuito_ovalo,
 			circuito_s,
 			circuito_horquilla,
+			circuito_2x2,
 			maxi(1800, max_ticks),
 			imprimir_progreso
 		)
@@ -362,7 +421,7 @@ static func _evaluar_poblacion_en_pista(
 	poblacion: Array[RedNeuronal],
 	circuito: Dictionary,
 	max_ticks: int,
-	perfil_fisico: float
+	perfil_fisico: Variant = 0.70
 ) -> Array[Dictionary]:
 	var resultados: Array[Dictionary] = []
 	resultados.resize(poblacion.size())
@@ -371,7 +430,7 @@ static func _evaluar_poblacion_en_pista(
 	var cps: Array[Vector2i] = validacion["checkpoints"]
 	var eje_activo: Array[Vector2i] = validacion.get("eje_central", [] as Array[Vector2i])
 	var radios_activos: Array[float] = validacion.get("radios_eje", [] as Array[float])
-	var ancho_activo: float = 48.0
+	var ancho_activo: float = float(circuito.get("ancho_pista", 48.0))
 	var tam: float = float(circuito["tam_celda"])
 	var pos_salida := Vector2(circuito["celda_meta"]) * tam + Vector2.ONE * (tam * 0.5)
 	var rot_salida := float(validacion["rotacion_salida"])
@@ -425,14 +484,34 @@ static func _evaluar_poblacion_en_pista(
 	ticks_vivos.resize(poblacion.size())
 	ticks_vivos.fill(0)
 
+	var p_vel := 0.70
+	var p_acel := 0.70
+	var p_fren := 0.70
+	var p_ctrl := 0.70
+	var p_agarre := 0.70
+	if perfil_fisico is Dictionary:
+		var pd: Dictionary = perfil_fisico
+		p_vel = float(pd.get("velocidad_maxima", 0.70))
+		p_acel = float(pd.get("aceleracion", 0.70))
+		p_fren = float(pd.get("frenado", 0.70))
+		p_ctrl = float(pd.get("control", 0.70))
+		p_agarre = float(pd.get("agarre", 0.70))
+	elif perfil_fisico is float or perfil_fisico is int:
+		var pf := float(perfil_fisico)
+		p_vel = pf
+		p_acel = pf
+		p_fren = pf
+		p_ctrl = pf
+		p_agarre = pf
+
 	var cfg := {
 		"nombre": "AgenteEntrenamiento",
 		"color": Color.CYAN,
-		"velocidad_maxima": perfil_fisico,
-		"aceleracion": perfil_fisico,
-		"frenado": perfil_fisico,
-		"control": perfil_fisico,
-		"agarre": perfil_fisico,
+		"velocidad_maxima": p_vel,
+		"aceleracion": p_acel,
+		"frenado": p_fren,
+		"control": p_ctrl,
+		"agarre": p_agarre,
 		"nivel_ia": 1,
 		"es_humano": false,
 	}
@@ -625,6 +704,7 @@ static func _seleccionar_niveles_desde_hof(
 	circuito_ovalo: Dictionary,
 	circuito_s: Dictionary,
 	circuito_horquilla: Dictionary,
+	circuito_2x2: Dictionary,
 	max_ticks: int,
 	imprimir: bool
 ) -> void:
@@ -649,15 +729,24 @@ static func _seleccionar_niveles_desde_hof(
 	var so := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_ovalo, max_ticks, 0.70)
 	var ss := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_s, max_ticks, 0.70)
 	var sh := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_horquilla, max_ticks, 0.70)
+	var s2 := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_2x2, max_ticks, 0.70)
+	var sot := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_ovalo, max_ticks, PERFIL_TECNICO)
+	var shv := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_horquilla, max_ticks, PERFIL_VELOCISTA)
 
 	var fichas: Array[Dictionary] = []
 	for i in range(candidatos.size()):
 		var o := so[i]
 		var s := ss[i]
 		var h := sh[i]
+		var r2 := s2[i]
+		var ot := sot[i]
+		var hv := shv[i]
 		var cps_o := int(o["checkpoints"])
 		var cps_s := int(s["checkpoints"])
 		var cps_h := int(h["checkpoints"])
+		var cps_2 := int(r2["checkpoints"])
+		var cps_ot := int(ot["checkpoints"])
+		var cps_hv := int(hv["checkpoints"])
 		var total_cps := cps_o + cps_s + cps_h
 		var fit_total := (float(o["fitness"]) + float(s["fitness"]) + float(h["fitness"])) / 3.0
 		var osc_total := (float(o["oscilacion"]) + float(s["oscilacion"]) + float(h["oscilacion"])) / 3.0
@@ -674,6 +763,12 @@ static func _seleccionar_niveles_desde_hof(
 			"v_s": int(s["vueltas"]),
 			"cps_h": cps_h,
 			"v_h": int(h["vueltas"]),
+			"cps_2": cps_2,
+			"v_2": int(r2["vueltas"]),
+			"cps_ot": cps_ot,
+			"v_ot": int(ot["vueltas"]),
+			"cps_hv": cps_hv,
+			"v_hv": int(hv["vueltas"]),
 			"total_cps": total_cps,
 			"fit": fit_total,
 			"osc": osc_total,
@@ -698,36 +793,40 @@ static func _seleccionar_niveles_desde_hof(
 	)
 	elegidos[1] = f1
 
-	# Nivel 10: Maestro Autonomo (el mejor absoluto en las 3 pistas)
+	# Nivel 10: Maestro Autonomo (domina 3x3 + 2x2 + Tecnico + maximo avance en Horquilla Velocista)
 	var f10 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
-		var vueltas_tot := maxi(0, int(f["v_o"]) - 1) + maxi(0, int(f["v_s"]) - 1) + maxi(0, int(f["v_h"]) - 1)
-		var bonus_3pistas := 8000.0 if (int(f["v_o"]) >= 2 and int(f["v_s"]) >= 2 and int(f["v_h"]) >= 2) else 0.0
-		return bonus_3pistas + float(f["total_cps"]) * 120.0 + float(vueltas_tot) * 400.0 + float(f["fit"]) - float(f["osc"]) * 120.0
+		var vueltas_3 := (int(f["v_o"]) >= 2 and int(f["v_s"]) >= 2 and int(f["v_h"]) >= 2)
+		var domina_2 := (int(f["v_2"]) >= 2)
+		var domina_tec := (int(f["v_ot"]) >= 2)
+		var bonus := (8000.0 if vueltas_3 else 0.0) + (6000.0 if domina_2 else 0.0) + (5000.0 if domina_tec else 0.0)
+		return bonus + float(f["total_cps"]) * 80.0 + float(f["cps_2"]) * 40.0 + float(f["cps_ot"]) * 35.0 + float(f["cps_hv"]) * 85.0 + float(f["fit"]) * 0.5 - float(f["osc"]) * 120.0
 	)
 	elegidos[10] = f10
 
-	# Nivel 9: Apice Optimo (completa las 3 pistas con trazada limpia y menor oscilacion)
+	# Nivel 9: Apice Optimo (domina 3x3 + 2x2 + Tecnico con trazada limpia)
 	var f9 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
-		var bonus_3 := 6000.0 if (int(f["v_o"]) >= 2 and int(f["v_s"]) >= 2 and int(f["v_h"]) >= 2) else 0.0
-		var pen_igual_10 := -500.0 if int(f["total_cps"]) > int(f10["total_cps"]) else 0.0
-		return bonus_3 + pen_igual_10 + float(f["total_cps"]) * 60.0 - float(f["osc"]) * 1800.0 + float(f["fit"]) * 0.4
+		var vueltas_3 := (int(f["v_o"]) >= 2 and int(f["v_s"]) >= 2 and int(f["v_h"]) >= 2)
+		var domina_2 := (int(f["v_2"]) >= 2)
+		var domina_tec := (int(f["v_ot"]) >= 2)
+		var bonus := (6000.0 if vueltas_3 else 0.0) + (4000.0 if domina_2 else 0.0) + (3500.0 if domina_tec else 0.0)
+		return bonus + float(f["total_cps"]) * 50.0 + float(f["cps_2"]) * 25.0 + float(f["cps_ot"]) * 25.0 + float(f["cps_hv"]) * 40.0 - float(f["osc"]) * 1500.0 + float(f["fit"]) * 0.3
 	)
 	elegidos[9] = f9
 
-	# Nivel 8: Piloto Agil (completa al menos 2 pistas y avanza/completa Horquilla)
+	# Nivel 8: Piloto Agil (completa los 3 arquetipos 3x3)
 	var f8 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
-		var score := float(f["cps_h"]) * 50.0 + float(f["cps_s"]) * 15.0 + float(f["vel"]) * 2.0
+		var score := float(f["cps_h"]) * 50.0 + float(f["cps_s"]) * 15.0 + float(f["vel"]) * 2.0 + float(f["cps_2"]) * 10.0
 		if int(f["v_o"]) >= 2 and int(f["v_s"]) >= 2:
 			score += 2500.0
-		if int(f["cps_h"]) >= 60:
-			score += 2000.0
+		if int(f["v_h"]) >= 2:
+			score += 3000.0
 		if int(f["total_cps"]) > int(f9["total_cps"]):
-			score -= 3000.0
+			score -= 2000.0
 		return score
 	)
 	elegidos[8] = f8
 
-	# Nivel 7: Control de Frenada (domina Ovalo + S-Enlazadas, avanza bien en Horquilla)
+	# Nivel 7: Control de Frenada (domina Ovalo + S-Enlazadas, avanza bien en Horquilla sin completarla)
 	var f7 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
 		var score := -absf(float(f["cps_h"]) - 42.0) * 60.0
 		if int(f["v_o"]) >= 2:
@@ -740,7 +839,7 @@ static func _seleccionar_niveles_desde_hof(
 	)
 	elegidos[7] = f7
 
-	# Nivel 6: Trazada Estable (domina Ovalo y progresa fuerte en S-Enlazadas >= 20cp, falla en Horquilla)
+	# Nivel 6: Trazada Estable (domina Ovalo y progresa fuerte en S-Enlazadas >= 18cp, falla en Horquilla)
 	var f6 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
 		var score := -absf(float(f["cps_s"]) - 40.0) * 65.0
 		if int(f["cps_s"]) >= 18:
@@ -756,7 +855,7 @@ static func _seleccionar_niveles_desde_hof(
 	)
 	elegidos[6] = f6
 
-	# Nivel 5: Conductor Basico (completa vuelta en Ovalo, pero falla temprano en S-Enlazadas)
+	# Nivel 5: Conductor Basico (completa vuelta en Ovalo, falla temprano en S-Enlazadas)
 	var f5 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
 		var score := 0.0
 		if int(f["v_o"]) >= 2:
@@ -802,12 +901,15 @@ static func _seleccionar_niveles_desde_hof(
 		var fe: Dictionary = elegidos[niv]
 		capturas[niv] = {"red": (fe["red"] as RedNeuronal).clonar(), "fitness": float(fe["fit"])}
 		if imprimir:
-			print("  -> Nivel %02d | Ovalo=%2dcp(v%d, %.0fpx/s) | S=%2dcp(v%d) | Horq=%2dcp(v%d) | Total=%3dcp | osc=%.3f | fit=%.1f" % [
+			print("  -> Nivel %02d | Ovalo=%2dcp(v%d) | S=%2dcp(v%d) | Horq=%2dcp(v%d) | 2x2=%2dcp(v%d) | Tec=%2dcp | HorqVel=%2dcp | osc=%.3f" % [
 				niv,
-				int(fe["cps_o"]), int(fe["v_o"]), float(fe["vel_o"]),
+				int(fe["cps_o"]), int(fe["v_o"]),
 				int(fe["cps_s"]), int(fe["v_s"]),
 				int(fe["cps_h"]), int(fe["v_h"]),
-				int(fe["total_cps"]), float(fe["osc"]), float(fe["fit"]),
+				int(fe["cps_2"]), int(fe["v_2"]),
+				int(fe["cps_ot"]),
+				int(fe["cps_hv"]),
+				float(fe["osc"]),
 			])
 
 
@@ -930,7 +1032,33 @@ static func crear_circuito_entrenamiento(indice: int = 0) -> Dictionary:
 		"celdas": arq["celdas"],
 		"celda_meta": arq["celda_meta"],
 		"tam_celda": arq["tam_celda"],
+		"ancho_pista": 48.0,
 		"validacion": arq["validacion"],
+	}
+
+
+static func crear_circuito_estrecho_2x2() -> Dictionary:
+	var tam_celda := _obtener_tamanio_celda()
+	var celdas: Dictionary = {}
+	for x in range(8, 37):
+		for dy in [0, 1]:
+			celdas[Vector2i(x, 6 + dy)] = true
+			celdas[Vector2i(x, 20 + dy)] = true
+	for y in range(6, 21):
+		for dx in [0, 1]:
+			celdas[Vector2i(8 + dx, y)] = true
+			celdas[Vector2i(36 + dx, y)] = true
+	var meta := Vector2i(22, 6)
+	var val := GeneradorCheckpoints.validar_y_generar(celdas, meta, true, tam_celda)
+	return {
+		"id": 98,
+		"clave": "estrecho_2x2",
+		"nombre": "Circuito Estrecho 2x2",
+		"celdas": celdas,
+		"celda_meta": meta,
+		"tam_celda": tam_celda,
+		"ancho_pista": 32.0,
+		"validacion": val,
 	}
 
 
