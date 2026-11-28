@@ -779,6 +779,25 @@ func _test_i_modo_piloto_humano() -> void:
 	var ent_ia_ok := car.ultimas_entradas_ia.size() == 18 and is_equal_approx(car.ultimas_entradas_ia[17], (0.6 + 1.0) * 0.5)
 	_assert_true(ent_ia_ok, "ultimas_entradas_ia tambien se mantiene sincronizada en modo IA")
 
+	# Velocimetro fisico absoluto (entradas[16]) distingue vel_max=1.0 (180 px/s) vs vel_max=0.0 (65 px/s)
+	car.cerebro = MockCerebro.new(1.0, 0.0)
+	car.configurar({"nombre": "SlowRef", "velocidad_maxima": 0.0, "aceleracion": 1.0, "es_humano": false})
+	car.reiniciar_estado(Vector2.ZERO, 0.0, 0)
+	car.velocidad_actual = 65.0
+	await _esperar_fisicas(2)
+	var ent_vel_lenta: float = car.ultimas_entradas_ia[16]
+
+	car.configurar({"nombre": "FastRef", "velocidad_maxima": 1.0, "aceleracion": 1.0, "es_humano": false})
+	car.reiniciar_estado(Vector2.ZERO, 0.0, 0)
+	car.velocidad_actual = 180.0
+	await _esperar_fisicas(2)
+	var ent_vel_rapida: float = car.ultimas_entradas_ia[16]
+	_assert_true(
+		ent_vel_lenta > 0.62 and ent_vel_lenta < 0.72 and ent_vel_rapida > 0.95,
+		"entradas[16] mide velocidad fisica real (65px/s=%.3f, 180px/s=%.3f)" % [ent_vel_lenta, ent_vel_rapida]
+	)
+	car.configurar({"nombre": "HumanoTest", "velocidad_maxima": 0.7, "aceleracion": 0.7, "frenado": 0.7, "control": 0.7, "agarre": 0.7, "es_humano": true})
+
 	# 4. Misma fisica: colision con muro y checkpoints en modo humano
 	car.es_humano = true
 	car.cerebro = null

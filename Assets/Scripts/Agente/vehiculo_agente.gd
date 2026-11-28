@@ -14,6 +14,7 @@ const ANGULOS_SENSORES: Array[float] = [
 const NUM_SENSORES: int = 14
 const NUM_ENTRADAS_IA: int = 18 # 14 RayCast2D + 2 Brújula CP (cos, sin) + 2 Estado (vel, mem_acel)
 const LONGITUD_RAYO: float = 160.0
+const VEL_MAX_REFERENCIA: float = 180.0
 const RUTA_SPRITE_COCHE := "res://Assets/Sprites/coche_base.png"
 
 var _sincronizando_modo_humano: bool = false
@@ -398,7 +399,7 @@ func _construir_entradas_ia() -> PackedFloat64Array:
 	entradas[15] = cp_sin
 
 	# Estado de movimiento y memoria de la acción previa
-	var vel_norm := (velocidad_actual / maxf(vel_max, 1.0) + 1.0) * 0.5
+	var vel_norm := (velocidad_actual / VEL_MAX_REFERENCIA + 1.0) * 0.5
 	entradas[16] = _sanitizar_float(vel_norm, 0.0, 1.0, 0.5)
 	entradas[17] = _sanitizar_float((ultima_aceleracion_ia + 1.0) * 0.5, 0.0, 1.0, 0.5)
 	return entradas
