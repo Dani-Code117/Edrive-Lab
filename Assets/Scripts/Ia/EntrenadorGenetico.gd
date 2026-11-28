@@ -16,6 +16,7 @@ const NUM_GENES: int = 170 # 144 + 8 + 16 + 2
 const PERFIL_TECNICO := {"velocidad_maxima": 0.60, "aceleracion": 0.70, "frenado": 0.90, "control": 0.90, "agarre": 0.90}
 const PERFIL_DRIFT := {"velocidad_maxima": 0.75, "aceleracion": 0.85, "frenado": 0.55, "control": 0.85, "agarre": 0.25}
 const PERFIL_VELOCISTA := {"velocidad_maxima": 0.95, "aceleracion": 0.85, "frenado": 0.55, "control": 0.40, "agarre": 0.40}
+const PERFIL_HIPER := {"velocidad_maxima": 1.0, "aceleracion": 1.0, "frenado": 0.55, "control": 0.40, "agarre": 0.35}
 
 const NIVELES_DEFECTO: Array[Dictionary] = [
 	{"nivel": 1, "titulo": "Novato Caótico", "desc": "Pesos sin refinar; acelera sin frenar y gira erráticamente."},
@@ -220,8 +221,8 @@ static func entrenar_en_arbol(
 		var usar_perfiles_alt := (max_generaciones >= 20 and todas_geometrias and (gen % 2 == 1))
 
 		var perfil_o: Variant = PERFIL_TECNICO if usar_perfiles_alt else 0.70
-		var perfil_s: Variant = PERFIL_DRIFT if usar_perfiles_alt else 0.70
-		var perfil_h: Variant = PERFIL_VELOCISTA if usar_perfiles_alt else 0.70
+		var perfil_s: Variant = PERFIL_VELOCISTA if usar_perfiles_alt else 0.70
+		var perfil_h: Variant = PERFIL_HIPER if usar_perfiles_alt else 0.70
 
 		var stats_ovalo := await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_ovalo, max_ticks, perfil_o)
 		var fitnesses := PackedFloat64Array()
@@ -241,7 +242,8 @@ static func entrenar_en_arbol(
 		var stats_callejon: Array[Dictionary] = []
 		var eval_espolon_izq := (todas_geometrias and max_generaciones >= 20 and (gen % 2 == 0 or gen == max_generaciones - 1))
 		if todas_geometrias and max_generaciones >= 20:
-			stats_2x2 = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_2x2, max_ticks, 0.70)
+			var perfil_2x2: Variant = PERFIL_DRIFT if (usar_perfiles_alt and (gen % 4 == 3)) else 0.70
+			stats_2x2 = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_2x2, max_ticks, perfil_2x2)
 			var perfil_esp: Variant = PERFIL_VELOCISTA if usar_perfiles_alt else 0.70
 			stats_espolon = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_espolon, max_ticks, perfil_esp)
 			if eval_espolon_izq:
@@ -917,7 +919,11 @@ static func _seleccionar_niveles_desde_hof(
 	var s2 := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_2x2, max_ticks, 0.70)
 	var sot := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_ovalo, max_ticks, PERFIL_TECNICO)
 	var shv := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_horquilla, max_ticks, PERFIL_VELOCISTA)
+	var s_sv := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_s, max_ticks, PERFIL_VELOCISTA)
+	var s_hd := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_horquilla, max_ticks, PERFIL_DRIFT)
+	var s_hh := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_horquilla, max_ticks, PERFIL_HIPER)
 	var se_d := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_espolon_d, max_ticks, 0.70)
+	var s_edv := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_espolon_d, max_ticks, PERFIL_VELOCISTA)
 	var se_i := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_espolon_i, max_ticks, 0.70)
 	var s_esc := await _evaluar_escape_callejon(arbol, candidatos, circuito_espolon_d, 600, 0.70)
 
@@ -929,7 +935,11 @@ static func _seleccionar_niveles_desde_hof(
 		var r2 := s2[i]
 		var ot := sot[i]
 		var hv := shv[i]
+		var sv := s_sv[i]
+		var hd := s_hd[i]
+		var hh := s_hh[i]
 		var ed := se_d[i]
+		var edv := s_edv[i]
 		var ei := se_i[i]
 		var esc := s_esc[i]
 		var cps_o := int(o["checkpoints"])
@@ -938,7 +948,11 @@ static func _seleccionar_niveles_desde_hof(
 		var cps_2 := int(r2["checkpoints"])
 		var cps_ot := int(ot["checkpoints"])
 		var cps_hv := int(hv["checkpoints"])
+		var cps_sv := int(sv["checkpoints"])
+		var cps_hd := int(hd["checkpoints"])
+		var cps_hh := int(hh["checkpoints"])
 		var cps_ed := int(ed["checkpoints"])
+		var cps_edv := int(edv["checkpoints"])
 		var cps_ei := int(ei["checkpoints"])
 		var cps_esc := int(esc["checkpoints"])
 		var total_cps := cps_o + cps_s + cps_h
@@ -957,16 +971,33 @@ static func _seleccionar_niveles_desde_hof(
 			"v_s": int(s["vueltas"]),
 			"cps_h": cps_h,
 			"v_h": int(h["vueltas"]),
+			"fren_h": int(h["ticks_frenado"]),
 			"cps_2": cps_2,
 			"v_2": int(r2["vueltas"]),
 			"cps_ot": cps_ot,
 			"v_ot": int(ot["vueltas"]),
 			"cps_hv": cps_hv,
 			"v_hv": int(hv["vueltas"]),
+			"ch_hv": bool(hv["chocado"]),
+			"fren_hv": int(hv["ticks_frenado"]),
+			"cps_sv": cps_sv,
+			"v_sv": int(sv["vueltas"]),
+			"ch_sv": bool(sv["chocado"]),
+			"cps_hd": cps_hd,
+			"v_hd": int(hd["vueltas"]),
+			"ch_hd": bool(hd["chocado"]),
+			"cps_hh": cps_hh,
+			"v_hh": int(hh["vueltas"]),
+			"ch_hh": bool(hh["chocado"]),
+			"fren_hh": int(hh["ticks_frenado"]),
 			"cps_ed": cps_ed,
 			"v_ed": int(ed["vueltas"]),
 			"ch_ed": bool(ed["chocado"]),
 			"fren_ed": int(ed["ticks_frenado"]),
+			"cps_edv": cps_edv,
+			"v_edv": int(edv["vueltas"]),
+			"ch_edv": bool(edv["chocado"]),
+			"fren_edv": int(edv["ticks_frenado"]),
 			"cps_ei": cps_ei,
 			"v_ei": int(ei["vueltas"]),
 			"cps_esc": cps_esc,
@@ -997,7 +1028,7 @@ static func _seleccionar_niveles_desde_hof(
 	)
 	elegidos[1] = f1
 
-	# Nivel 10: Maestro Autonomo (domina 3x3 + 2x2 + Tecnico + Horquilla Velocista + Espolones + Escape Callejón)
+	# Nivel 10: Maestro Autonomo (domina 3x3 + 2x2 + Tecnico + Espolones + Escape + Alta Velocidad Velocista/Drift/Hiper)
 	var f10 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
 		var vueltas_3 := (int(f["v_o"]) >= 2 and int(f["v_s"]) >= 2 and int(f["v_h"]) >= 2)
 		var domina_2 := (int(f["v_2"]) >= 2)
@@ -1005,33 +1036,43 @@ static func _seleccionar_niveles_desde_hof(
 		var domina_ed := (int(f["v_ed"]) >= 2 and not bool(f["ch_ed"]))
 		var domina_ei := (int(f["v_ei"]) >= 2 or int(f["cps_ei"]) >= 18)
 		var domina_esc := (int(f["cps_esc"]) >= 6 and not bool(f["ch_esc"]) and (int(f["fren_esc"]) + int(f["rev_esc"]) > 0))
-		var domina_hv := (int(f["cps_hv"]) >= 20)
+		var domina_hv := (int(f["cps_hv"]) >= 20 and not bool(f["ch_hv"]))
+		var domina_sv := (int(f["v_sv"]) >= 2 and not bool(f["ch_sv"]))
+		var domina_hd := (int(f["v_hd"]) >= 2 and not bool(f["ch_hd"]))
+		var domina_hh := ((int(f["v_hh"]) >= 2 or int(f["cps_hh"]) >= 45) and not bool(f["ch_hh"]) and int(f["fren_hh"]) > 0)
+		var domina_edv := (int(f["v_edv"]) >= 2 and not bool(f["ch_edv"]) and int(f["fren_edv"]) > 0)
 		var bonus := (
 			(7000.0 if vueltas_3 else 0.0)
 			+ (5500.0 if domina_2 else 0.0)
 			+ (4500.0 if domina_tec else 0.0)
-			+ (8500.0 if domina_ed else 0.0)
+			+ (8000.0 if domina_ed else 0.0)
 			+ (4500.0 if domina_ei else 0.0)
-			+ (8500.0 if domina_esc else 0.0)
+			+ (8000.0 if domina_esc else 0.0)
 			+ (4500.0 if domina_hv else 0.0)
+			+ (6500.0 if domina_sv else 0.0)
+			+ (6500.0 if domina_hd else 0.0)
+			+ (8500.0 if domina_hh else 0.0)
+			+ (7500.0 if domina_edv else 0.0)
 		)
-		return bonus + float(f["total_cps"]) * 40.0 + float(f["cps_ed"]) * 70.0 + float(f["cps_ei"]) * 55.0 + float(f["cps_esc"]) * 110.0 + float(f["cps_2"]) * 30.0 + float(f["cps_ot"]) * 25.0 + float(f["cps_hv"]) * 65.0 + float(f["fit"]) * 0.35 - float(f["osc"]) * 100.0
+		return bonus + float(f["total_cps"]) * 35.0 + float(f["cps_ed"]) * 50.0 + float(f["cps_ei"]) * 45.0 + float(f["cps_esc"]) * 90.0 + float(f["cps_sv"]) * 45.0 + float(f["cps_hd"]) * 45.0 + float(f["cps_hh"]) * 65.0 + float(f["cps_edv"]) * 55.0 + float(f["cps_2"]) * 25.0 + float(f["cps_ot"]) * 20.0 + float(f["cps_hv"]) * 45.0 + float(f["fit"]) * 0.30 - float(f["osc"]) * 100.0
 	)
 	elegidos[10] = f10
 
-	# Nivel 9: Apice Optimo (domina 3x3 + 2x2 + Tecnico + Espolon Der con trazada limpia y buen escape)
+	# Nivel 9: Apice Optimo (domina 3x3 + 2x2 + Tecnico + Espolon Der + alta velocidad con trazada limpia)
 	var f9 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
 		var vueltas_3 := (int(f["v_o"]) >= 2 and int(f["v_s"]) >= 2 and int(f["v_h"]) >= 2)
 		var domina_2 := (int(f["v_2"]) >= 2)
 		var domina_tec := (int(f["v_ot"]) >= 2)
 		var domina_ed := (int(f["v_ed"]) >= 2)
+		var domina_vel := (int(f["v_sv"]) >= 2 and int(f["v_hd"]) >= 2)
 		var bonus := (
 			(6000.0 if vueltas_3 else 0.0)
 			+ (4000.0 if domina_2 else 0.0)
 			+ (3500.0 if domina_tec else 0.0)
 			+ (4500.0 if domina_ed else 0.0)
+			+ (4000.0 if domina_vel else 0.0)
 		)
-		return bonus + float(f["total_cps"]) * 40.0 + float(f["cps_ed"]) * 50.0 + float(f["cps_esc"]) * 45.0 + float(f["cps_2"]) * 25.0 + float(f["cps_ot"]) * 25.0 + float(f["cps_hv"]) * 35.0 - float(f["osc"]) * 1500.0 + float(f["fit"]) * 0.25
+		return bonus + float(f["total_cps"]) * 35.0 + float(f["cps_ed"]) * 45.0 + float(f["cps_esc"]) * 40.0 + float(f["cps_hh"]) * 35.0 + float(f["cps_2"]) * 25.0 + float(f["cps_ot"]) * 25.0 + float(f["cps_hv"]) * 35.0 - float(f["osc"]) * 1500.0 + float(f["fit"]) * 0.25
 	)
 	elegidos[9] = f9
 
@@ -1057,7 +1098,7 @@ static func _seleccionar_niveles_desde_hof(
 			score += 1800.0
 		if int(f["v_s"]) >= 2 or int(f["cps_s"]) >= 35:
 			score += 2200.0
-		if int(f["fren_ed"]) > 0 or int(f["fren_esc"]) > 0:
+		if int(f["fren_ed"]) > 0 or int(f["fren_esc"]) > 0 or int(f["fren_h"]) > 0 or int(f["fren_hv"]) > 0 or int(f["fren_hh"]) > 0:
 			score += 1400.0
 		if int(f["total_cps"]) >= int(f8["total_cps"]):
 			score -= 3000.0
@@ -1365,21 +1406,25 @@ static func _crear_semilla_brujula_frenado(variante: int = 0) -> RedNeuronal:
 	var red := RedNeuronal.new()
 	red._inicializar_buffers()
 
-	var tabla_muro := [2.4, 2.8, 2.2, 3.0, 2.6, 2.5]
-	var tabla_cp := [0.95, 0.85, 1.10, 1.00, 1.25, 0.90]
-	var tabla_b23 := [0.90, 1.10, 0.70, 1.20, 0.85, 1.00]
-	var tabla_w_cpx := [-5.5, -6.0, -5.0, -6.5, -5.5, -5.8]
-	var tabla_gain_h0 := [1.8, 2.0, 1.6, 2.2, 1.9, 1.85]
-	var tabla_b4 := [-1.25, -1.10, -1.35, -1.40, -1.15, -1.30]
-	var tabla_b5 := [-2.05, -1.85, -2.20, -1.95, -2.25, -2.10]
+	var tabla_muro := [2.4, 2.8, 2.5, 3.0, 2.6, 2.7]
+	var tabla_cp := [0.95, 0.85, 1.05, 1.00, 1.20, 0.90]
+	var tabla_b23 := [0.90, 1.10, 0.80, 1.20, 0.85, 1.00]
+	var tabla_w_cpx := [-5.5, -6.0, -5.2, -6.5, -5.5, -5.8]
+	var tabla_gain_h0 := [1.8, 2.0, 1.85, 2.2, 1.9, 1.95]
+	var tabla_wvel4 := [-6.8, -7.2, -7.6, -6.5, -7.0, -7.4]
+	var tabla_b4 := [3.65, 3.85, 4.05, 3.55, 3.75, 3.95]
+	var tabla_b5 := [-1.85, -1.75, -1.95, -1.80, -2.05, -1.90]
+	var tabla_b7 := [-1.85, -1.75, -1.95, -1.80, -2.05, -1.90]
 	var v_idx := clampi(variante, 0, 5)
 	var w_muro: float = tabla_muro[v_idx]
 	var w_cp: float = tabla_cp[v_idx]
 	var b23: float = tabla_b23[v_idx]
 	var w_cpx: float = tabla_w_cpx[v_idx]
 	var gain_h0: float = tabla_gain_h0[v_idx]
+	var w_vel_h4: float = tabla_wvel4[v_idx]
 	var b4: float = tabla_b4[v_idx]
 	var b5: float = tabla_b5[v_idx]
+	var b7: float = tabla_b7[v_idx]
 
 	# h0: evasion de muros (sensores izquierdos negativos, derechos positivos)
 	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 0] = -0.35 * gain_h0
@@ -1412,18 +1457,18 @@ static func _crear_semilla_brujula_frenado(variante: int = 0) -> RedNeuronal:
 	red.pesos_oculta[3 * RedNeuronal.NUM_ENTRADAS + 10] = -0.45
 	red.sesgos_oculta[3] = 2.4 + b23
 
-	# h4: frenado/reversa ante muro frontal
-	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 5] = 2.6
-	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 4] = 1.4
-	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 6] = 1.4
-	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 3] = 0.8
-	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 7] = 0.8
-	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 16] = -1.5
+	# h4: margen de frenado distancia frontal vs velocidad fisica real (entradas[16] sobre 180 px/s)
+	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 5] = 2.4
+	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 4] = 1.1
+	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 6] = 1.1
+	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 3] = 0.7
+	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 7] = 0.7
+	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 16] = w_vel_h4
 	red.sesgos_oculta[4] = b4
 
-	# h5: desaceleracion/frenado por desalineacion de brujula CPx
-	red.pesos_oculta[5 * RedNeuronal.NUM_ENTRADAS + 14] = 4.6
-	red.pesos_oculta[5 * RedNeuronal.NUM_ENTRADAS + 16] = -1.2
+	# h5: desaceleracion/frenado por desalineacion de brujula CPx y velocidad alta
+	red.pesos_oculta[5 * RedNeuronal.NUM_ENTRADAS + 14] = 4.8
+	red.pesos_oculta[5 * RedNeuronal.NUM_ENTRADAS + 16] = -1.8
 	red.sesgos_oculta[5] = b5
 
 	# h6: proteccion de muro trasero en reversa
@@ -1432,20 +1477,18 @@ static func _crear_semilla_brujula_frenado(variante: int = 0) -> RedNeuronal:
 	red.pesos_oculta[6 * RedNeuronal.NUM_ENTRADAS + 13] = 0.9
 	red.sesgos_oculta[6] = -1.2
 
-	# h7: crucero fluido en rectas y curvas suaves
-	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 5] = 1.2
-	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 3] = 0.6
-	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 7] = 0.6
-	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 14] = 1.5
-	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 17] = 0.4
-	red.sesgos_oculta[7] = -1.4
+	# h7: freno/reversa de emergencia por muro frontal inminente (independiente de velocidad)
+	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 5] = 7.5
+	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 4] = 3.0
+	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 6] = 3.0
+	red.sesgos_oculta[7] = b7
 
-	# Salida 0: aceleracion [-1, 1]
-	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 4] = 2.1
-	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 5] = 1.7
+	# Salida 0: compuerta AND estricta para aceleracion [-1, 1] (si h4, h5 o h7 baja de 0, frena)
+	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 4] = 3.2
+	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 5] = 3.2
 	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 6] = -0.45
-	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 7] = 0.70
-	red.sesgos_salida[0] = -0.20
+	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 7] = 2.8
+	red.sesgos_salida[0] = -5.90
 
 	# Salida 1: giro [-1, 1]
 	red.pesos_salida[1 * RedNeuronal.NUM_OCULTA + 0] = w_muro
@@ -1457,7 +1500,7 @@ static func _crear_semilla_brujula_frenado(variante: int = 0) -> RedNeuronal:
 	if variante > 0:
 		var rng_sem := RandomNumberGenerator.new()
 		rng_sem.seed = 9001 + variante * 131
-		red.mutar(0.12, 0.04, rng_sem)
+		red.mutar(0.10, 0.03, rng_sem)
 
 	return red
 
