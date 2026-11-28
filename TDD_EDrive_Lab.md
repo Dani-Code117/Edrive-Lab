@@ -200,13 +200,13 @@ extends Resource
 @export var fitness_alcanzado: float = 0.0
 ```
 
-#### Entrenamiento Genético Offline con Currículum de 3 Geometrías (`EntrenadorGenetico.gd`)
+#### Entrenamiento Genético Offline y Escenarios Adicionales (`EntrenadorGenetico.gd`)
 * Opera en modo seguro por defecto (cargar o verificar el script nunca dispara entrenamiento).
 * Reutiliza directamente `ArquetiposPista` en `crear_circuito_entrenamiento()` y `entrenar_en_arbol()` para evaluar **3 geometrías progresivas** con umbrales calculados mediante `calcular_umbrales_curriculum(max_generaciones)`:
   1. **Óvalo Clásico (`OVALO_CLASICO`):** Evaluado desde la generación `0`.
   2. **S-Enlazadas (`S_ENLAZADAS`):** Incorporado a partir de la generación `15` cuando `max_generaciones >= 100`, proporcionalmente en `mini(15, maxi(1, int(floor(max_generaciones * 0.15))))` cuando `3 <= max_generaciones < 100`, o desde `gen >= 0` cuando `max_generaciones <= 2`.
   3. **Horquilla Técnica (`HORQUILLA_TECNICA`):** Incorporado a partir de la generación `35` cuando `max_generaciones >= 100`, proporcionalmente en `mini(35, maxi(2, int(floor(max_generaciones * 0.35))))` cuando `3 <= max_generaciones < 100`, o desde `gen >= 0` cuando `max_generaciones <= 2`.
-  El fitness de cada individuo se promedia entre las pistas activas de la generación, y la captura progresiva de los niveles **6–9** queda bloqueada hasta que las **3 geometrías** estén activas simultáneamente (`todas_geometrias == true` y `gen >= gen_horquilla`).
+  El fitness de cada individuo se promedia entre las pistas activas de la generación, y la captura progresiva de los niveles **6–9** queda bloqueada hasta que las **3 geometrías** estén activas simultáneamente (`todas_geometrias == true` y `gen >= gen_horquilla`). Además, cuando `max_generaciones >= 20` evalúa **`crear_circuito_estrecho_2x2()`**, **`crear_circuito_espolon_agudo()`**, **`crear_circuito_horquilla_espolon_izq()`** y **`_evaluar_escape_callejon()`** (frenado, reversa y giro `180°` siguiendo la brújula `CPx/CPy` para salir de espolones sin salida), e inyecta semillas analíticas `_crear_semilla_brujula_frenado()` para acelerar la convergencia evolutiva.
 * Para re-entrenar o regenerar `nivel_01.tres` a `nivel_10.tres` en consola headless (`--pop`, `--gen`, `--ticks`, `--seed` opcionales):
   ```powershell
   godot --headless --path . --script res://Assets/Scripts/Ia/EntrenadorGenetico.gd -- --entrenar
@@ -225,18 +225,18 @@ extends Resource
 9. **Nivel 9 — Ápice Óptimo:** Busca el interior de las curvas para minimizar distancia.
 10. **Nivel 10 — Maestro Autónomo:** Conducción fluida, rápida y adaptable a cualquier circuito.
 
-| Nivel | Título | Óvalo Clásico (`3x3`) | S-Enlazadas (`3x3`) | Horquilla Técnica (`3x3`) | Inédito (`3x3`) | Estrecho (`2x2`) | Óvalo + Técnico | Horquilla + Velocista | Fitness prom. |
-| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **1** | Novato Caótico | `0 cp` · v1 · Chocado (`30.8 px/s`) | `0 cp` · v1 · Chocado | `0 cp` · v1 · Chocado | `0 cp` · v1 · Chocado | `0 cp` · v1 | `0 cp` · v1 | `0 cp` · v1 | `28.1` |
-| **2** | Primeros Reflejos | `2 cp` · v1 · Chocado (`92.6 px/s`) | `27 cp` · v1 · Chocado | `3 cp` · v1 · Chocado | `89 cp` · v3 · Corriendo | `1 cp` · v1 | `3 cp` · v1 | `3 cp` · v1 | `1405.7` |
-| **3** | Cauteloso Lento | `27 cp` · v1 · Chocado (`137.6 px/s`) | `24 cp` · v1 · Chocado | `19 cp` · v1 · Chocado | `20 cp` · v1 · Chocado | `5 cp` · v1 | `27 cp` · v1 | `11 cp` · v1 | `2994.9` |
-| **4** | Zig-Zag Nervioso | `89 cp` · v3 · Corriendo (`140.7 px/s`) | `0 cp` · v1 · Chocado | `8 cp` · v1 · Chocado | `4 cp` · v1 · Chocado | `6 cp` · v1 | `83 cp` · v3 | `9 cp` · v1 | `4373.9` |
-| **5** | Conductor Básico | `81 cp` · v3 · Corriendo (`136.0 px/s`) | `4 cp` · v1 · Chocado | `23 cp` · v1 · Chocado | `5 cp` · v1 · Chocado | `1 cp` · v1 | `75 cp` · v3 | `10 cp` · v1 | `4852.8` |
-| **6** | Trazada Estable | `85 cp` · v3 · Corriendo (`138.1 px/s`) | `38 cp` · v2 · Chocado | `25 cp` · v1 · Chocado | `20 cp` · v1 · Chocado | `5 cp` · v1 | `79 cp` · v3 | `14 cp` · v1 | `6651.7` |
-| **7** | Control de Frenada | `92 cp` · v3 · Corriendo (`142.3 px/s`) | `89 cp` · v3 · Corriendo | `40 cp` · v1 · Chocado | `92 cp` · v3 · Corriendo | `19 cp` · v1 | `85 cp` · v3 | `11 cp` · v1 | `9828.7` |
-| **8** | Piloto Ágil | `91 cp` · v3 · Corriendo (`142.7 px/s`) | `89 cp` · v3 · Corriendo | `100 cp` · v2 · Corriendo | `92 cp` · v3 · Corriendo | `89 cp` · v4 | `85 cp` · v3 | `25 cp` · v1 | `12429.4` |
-| **9** | Ápice Óptimo | `91 cp` · v3 · Corriendo (`142.7 px/s`) | `89 cp` · v3 · Corriendo | `100 cp` · v2 · Corriendo | `92 cp` · v3 · Corriendo | `89 cp` · v4 | `85 cp` · v3 | `108 cp` · v2 | `12430.8` |
-| **10** | Maestro Autónomo | `91 cp` · v3 · Corriendo (`142.6 px/s`) | `89 cp` · v3 · Corriendo | `100 cp` · v2 · Corriendo | `92 cp` · v3 · Corriendo | `89 cp` · v4 | `85 cp` · v3 | `109 cp` · v2 | `12426.9` |
+| Nivel | Título | Óvalo Clásico (`3x3`) | S-Enlazadas (`3x3`) | Horquilla Técnica (`3x3`) | Inédito (`3x3`) | Estrecho (`2x2`) | Espolón Der (`3x3`) | Espolón Izq (`3x3`) | Escape Callejón (`10 s`) | Óvalo + Técnico | Horquilla + Velocista | Fitness prom. |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **1** | Novato Caótico | `0 cp` · v1 · Chocado (`37.3 px/s`) | `0 cp` · v1 · Chocado | `0 cp` · v1 · Chocado | `0 cp` · v1 · Chocado | `0 cp` · v1 · CH | `0 cp` · v1 · CH | `0 cp` · v1 · CH | `0 cp` · CH (`f137/r137`) | `0 cp` · v1 | `0 cp` · v1 | `26.5` |
+| **2** | Primeros Reflejos | `2 cp` · v1 · Chocado (`92.6 px/s`) | `27 cp` · v1 · Chocado | `3 cp` · v1 · Chocado | `89 cp` · v3 · Corriendo | `1 cp` · v1 · CH | `86 cp` · v5 · OK | `3 cp` · v1 · CH | `0 cp` · CH (`f0/r0`) | `3 cp` · v1 | `3 cp` · v1 | `1405.7` |
+| **3** | Cauteloso Lento | `27 cp` · v1 · Chocado (`137.6 px/s`) | `24 cp` · v1 · Chocado | `19 cp` · v1 · Chocado | `20 cp` · v1 · Chocado | `5 cp` · v1 · CH | `4 cp` · v1 · CH | `13 cp` · v1 · CH | `0 cp` · CH (`f0/r0`) | `27 cp` · v1 | `11 cp` · v1 | `2994.9` |
+| **4** | Zig-Zag Nervioso | `89 cp` · v3 · Corriendo (`140.7 px/s`) | `0 cp` · v1 · Chocado | `8 cp` · v1 · Chocado | `4 cp` · v1 · Chocado | `6 cp` · v1 · CH | `4 cp` · v1 · CH | `11 cp` · v1 · CH | `0 cp` · CH (`f0/r0`) | `83 cp` · v3 | `9 cp` · v1 | `4373.9` |
+| **5** | Conductor Básico | `81 cp` · v3 · Corriendo (`136.0 px/s`) | `4 cp` · v1 · Chocado | `23 cp` · v1 · Chocado | `5 cp` · v1 · Chocado | `1 cp` · v1 · CH | `4 cp` · v1 · CH | `11 cp` · v1 · CH | `0 cp` · CH (`f44/r38`) | `75 cp` · v3 | `10 cp` · v1 | `4852.8` |
+| **6** | Trazada Estable | `85 cp` · v3 · Corriendo (`138.1 px/s`) | `38 cp` · v2 · Chocado | `25 cp` · v1 · Chocado | `20 cp` · v1 · Chocado | `5 cp` · v1 · CH | `83 cp` · v5 · OK | `13 cp` · v1 · CH | `0 cp` · CH (`f0/r0`) | `79 cp` · v3 | `14 cp` · v1 | `6651.7` |
+| **7** | Control de Frenada | `92 cp` · v3 · Corriendo (`142.3 px/s`) | `89 cp` · v3 · Corriendo | `40 cp` · v1 · Chocado | `92 cp` · v3 · Corriendo | `19 cp` · v1 · CH | `5 cp` · v1 · CH | `13 cp` · v1 · CH | `0 cp` · CH (`f0/r0`) | `85 cp` · v3 | `11 cp` · v1 | `9828.7` |
+| **8** | Piloto Ágil | `91 cp` · v3 · Corriendo (`142.5 px/s`) | `89 cp` · v3 · Corriendo | `97 cp` · v2 · Corriendo | `92 cp` · v3 · Corriendo | `87 cp` · v4 · OK | `86 cp` · v5 · OK | `86 cp` · v3 · OK | `0 cp` · CH (`f27/r25`) | `85 cp` · v3 | `106 cp` · v2 | `12309.6` |
+| **9** | Ápice Óptimo | `91 cp` · v3 · Corriendo (`142.5 px/s`) | `89 cp` · v3 · Corriendo | `97 cp` · v2 · Corriendo | `92 cp` · v3 · Corriendo | `87 cp` · v4 · OK | `86 cp` · v5 · OK | `86 cp` · v3 · OK | `23 cp` · OK (`f35/r35`) | `85 cp` · v3 | `107 cp` · v2 | `12309.0` |
+| **10** | Maestro Autónomo | `91 cp` · v3 · Corriendo (`142.5 px/s`) | `89 cp` · v3 · Corriendo | `97 cp` · v2 · Corriendo | `92 cp` · v3 · Corriendo | `88 cp` · v4 · OK | `86 cp` · v5 · OK | `86 cp` · v3 · OK | `23 cp` · OK (`f35/r34`) | `85 cp` · v3 | `107 cp` · v2 | `12311.1` |
 
 ---
 
@@ -317,13 +317,13 @@ res://
 
 ## 5. Pruebas Automatizadas y Verificación
 
-El proyecto incluye **4 suites de pruebas automatizadas** + **1 benchmark educativo** (**281 verificaciones** en total) ejecutables en Godot headless:
+El proyecto incluye **4 suites de pruebas automatizadas** + **1 benchmark educativo** (**286 verificaciones** en total) ejecutables en Godot headless:
 
 ```powershell
 godot --headless --path . --script res://tests/<archivo>.gd
 ```
 
-* `tests/benchmark_presets_ia.gd` (**16 verificaciones**): Evalúa `nivel_01.tres`..`nivel_10.tres` durante 30 s físicos reales (`60 Hz`) sobre los 3 arquetipos oficiales, un **4.º Circuito Inédito**, circuito estrecho **`2x2`**, perfil **`Técnico`** en Óvalo y perfil **`Velocista`** en Horquilla.
+* `tests/benchmark_presets_ia.gd` (**21 verificaciones**): Evalúa `nivel_01.tres`..`nivel_10.tres` durante 30 s físicos reales (`60 Hz`) sobre los 3 arquetipos oficiales, un **4.º Circuito Inédito**, circuito estrecho **`2x2`**, **`Espolón Agudo Der`**, **`Espolón Agudo Izq`**, **`Escape Callejón`** (10 s con frenado/reversa y giro 180°), perfil **`Técnico`** en Óvalo y perfil **`Velocista`** en Horquilla.
 * `tests/test_fase1_agente.gd` (**74 verificaciones**): Capas y escena de `VehiculoAgente`, 14 sensores `RayCast2D` y normalización, física de los 5 atributos, colisión con muros, no colisión entre vehículos, temporizador anti-atascos, conteo de vueltas/checkpoints, resistencia a `NaN`/`INF`, **Modo Piloto Humano** (`es_humano` ↔ `control_manual`, entradas `WASD`/Flechas, física compartida y `ultimas_entradas_ia`) y **`EstelaTelemetrica`** (`top_level`, `z_index = 1`, colores verde/amarillo-naranja/azul-cian, longitud configurable `[10..600]` y limpieza en reinicio).
 * `tests/test_fase2_ia.gd` (**53 verificaciones**): Topología `18 -> 8 -> 2`, inferencia feedforward con `tanh()`, serialización y round-trip temporal de `CerebroEntrenado`, casos borde `NaN`/`INF`, integración con `VehiculoAgente`, modo seguro de `EntrenadorGenetico` con evaluación sobre las **3 geometrías**, escalado proporcional de currículum (`3..99` y `max_generaciones=3`), compuerta multi-geometría para niveles `6..9`, validación de los 10 `.tres` entrenados en `Assets/Presets_ia/`, y **`ArquetiposPista` + Vista 2** (`creador_mapa.tscn`, carga editable de los 3 circuitos, layout `1280x720`/`1920x1080`, `BotonAnimado` y `tema_telemetria.tres`).
 * `tests/test_fase3_vista3.gd` (**78 verificaciones**): `GeneradorCheckpoints` (celdas `16 px` y regresión topológica), escenas Vista 1–3 (`BotonAnimado` y paridad `tema_edrive.tres`/`tema_telemetria.tres`), minimapa dinámico, 3 tarjetas/5 sliders/10 niveles IA entrenados, sanitización y persistencia en `DatosSimulacion`, layout multi-resolución (`1920x1080`, `1440x900`, `1280x960`, `1280x720`), **arquetipos de vehículo** (`Equilibrado`, `Velocista`, `Drift`, `Técnico`, `Personalizado`) y **selector `IA / Piloto Humano`** (exclusividad máx-1, `OptNivelIA.disabled`, regresiones de estado y normalización `1/2/4` ranuras).
