@@ -128,6 +128,7 @@ static func entrenar_en_arbol(
 	var circuito_2x2 := crear_circuito_estrecho_2x2()
 	var circuito_espolon := crear_circuito_espolon_agudo()
 	var circuito_espolon_izq := crear_circuito_horquilla_espolon_izq()
+	var circuito_peninsula := crear_circuito_lazo_peninsula()
 	if not circuito_ovalo.get("validacion", {}).get("valido", false):
 		push_error("EntrenadorGenetico: Circuito Óvalo inválido.")
 		return resultados
@@ -145,6 +146,9 @@ static func entrenar_en_arbol(
 		return resultados
 	if not circuito_espolon_izq.get("validacion", {}).get("valido", false):
 		push_error("EntrenadorGenetico: Circuito Espolón Agudo Izq inválido.")
+		return resultados
+	if not circuito_peninsula.get("validacion", {}).get("valido", false):
+		push_error("EntrenadorGenetico: Circuito Lazo Península inválido.")
 		return resultados
 
 	var poblacion: Array[RedNeuronal] = []
@@ -187,13 +191,12 @@ static func entrenar_en_arbol(
 							hof_buckets[niv_hof] = [] as Array[RedNeuronal]
 						(hof_buckets[niv_hof] as Array).append(RedNeuronal.new(rec_h))
 		for var_sem in range(6):
+			var red_br := _crear_semilla_brujula_frenado(var_sem)
+			if not hof_buckets.has(99):
+				hof_buckets[99] = [] as Array[RedNeuronal]
+			(hof_buckets[99] as Array).append(red_br.clonar())
 			if slot < tamano_poblacion:
-				var red_br := _crear_semilla_brujula_frenado(var_sem)
 				poblacion[slot] = red_br
-				if var_sem < 2:
-					if not hof_buckets.has(8):
-						hof_buckets[8] = [] as Array[RedNeuronal]
-					(hof_buckets[8] as Array).append(red_br.clonar())
 				slot += 1
 
 	var tps_orig := Engine.physics_ticks_per_second
@@ -214,6 +217,15 @@ static func entrenar_en_arbol(
 				var dst := tamano_poblacion - 1 - var_sem
 				if dst >= elitismo:
 					poblacion[dst] = _crear_semilla_brujula_frenado(var_sem)
+			if tamano_poblacion >= 16:
+				for k_s3 in range(2):
+					var dst_s3 := tamano_poblacion - 7 - k_s3
+					if dst_s3 >= elitismo:
+						var s3_mut := _crear_semilla_brujula_frenado(3)
+						var rng_s3 := RandomNumberGenerator.new()
+						rng_s3.seed = 202700 + k_s3 * 79
+						s3_mut.mutar(0.08, 0.03, rng_s3)
+						poblacion[dst_s3] = s3_mut
 
 		var eval_s := gen >= gen_s
 		var eval_horquilla := gen >= gen_horquilla
@@ -239,8 +251,9 @@ static func entrenar_en_arbol(
 		var stats_2x2: Array[Dictionary] = []
 		var stats_espolon: Array[Dictionary] = []
 		var stats_espolon_izq: Array[Dictionary] = []
+		var stats_peninsula: Array[Dictionary] = []
 		var stats_callejon: Array[Dictionary] = []
-		var eval_espolon_izq := (todas_geometrias and max_generaciones >= 20 and (gen % 2 == 0 or gen == max_generaciones - 1))
+		var eval_espolon_izq := (todas_geometrias and max_generaciones >= 20 and (gen % 2 == 0))
 		if todas_geometrias and max_generaciones >= 20:
 			var perfil_2x2: Variant = PERFIL_DRIFT if (usar_perfiles_alt and (gen % 4 == 3)) else 0.70
 			stats_2x2 = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_2x2, max_ticks, perfil_2x2)
@@ -248,6 +261,10 @@ static func entrenar_en_arbol(
 			stats_espolon = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_espolon, max_ticks, perfil_esp)
 			if eval_espolon_izq:
 				stats_espolon_izq = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_espolon_izq, max_ticks, 0.70)
+			else:
+				stats_peninsula = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_peninsula, max_ticks, PERFIL_VELOCISTA)
+			if gen % 2 == 0 or gen == max_generaciones - 1:
+				stats_peninsula = await _evaluar_poblacion_en_pista(arbol, poblacion, circuito_peninsula, max_ticks, 0.70) if stats_peninsula.is_empty() else stats_peninsula
 			stats_callejon = await _evaluar_escape_callejon(arbol, poblacion, circuito_espolon, mini(600, max_ticks), 0.70)
 
 		var mejor_idx := 0
@@ -315,21 +332,37 @@ static func entrenar_en_arbol(
 						fit_ed += minf(120.0, float(sed["ticks_frenado"]) * 2.0)
 
 					var tiene_ei := (not stats_espolon_izq.is_empty() and i < stats_espolon_izq.size())
+					var tiene_pen := (not stats_peninsula.is_empty() and i < stats_peninsula.size())
+					var fit_ei := 0.0
+					var fit_pen := 0.0
 					if tiene_ei:
 						var sei: Dictionary = stats_espolon_izq[i]
-						var fit_ei := float(sei["fitness"])
+						fit_ei = float(sei["fitness"])
 						if int(sei["checkpoints"]) == 0 and int(sei["ticks_reversa"]) > int(sei["ticks_vivos"]) * 0.5:
 							fit_ei *= 0.2
 						if int(sei["vueltas"]) >= 2:
 							fit_ei += 450.0
-						fit = 0.11 * fit_o + 0.14 * fit_s + 0.16 * fit_h + 0.14 * fit_2 + 0.18 * fit_ed + 0.12 * fit_ei + 0.15 * fit_esc
-						total_cps_i += int(ss["checkpoints"]) + int(sh["checkpoints"]) + int(s2["checkpoints"]) + int(sed["checkpoints"]) + int(sei["checkpoints"]) + int(sesc["checkpoints"])
-					else:
-						fit = 0.12 * fit_o + 0.15 * fit_s + 0.18 * fit_h + 0.15 * fit_2 + 0.22 * fit_ed + 0.18 * fit_esc
-						total_cps_i += int(ss["checkpoints"]) + int(sh["checkpoints"]) + int(s2["checkpoints"]) + int(sed["checkpoints"]) + int(sesc["checkpoints"])
+						total_cps_i += int(sei["checkpoints"])
+					if tiene_pen:
+						var spen: Dictionary = stats_peninsula[i]
+						fit_pen = float(spen["fitness"])
+						if int(spen["checkpoints"]) == 0 and int(spen["ticks_reversa"]) > int(spen["ticks_vivos"]) * 0.5:
+							fit_pen *= 0.2
+						if int(spen["vueltas"]) >= 2 and not bool(spen["chocado"]):
+							fit_pen += 550.0
+						total_cps_i += int(spen["checkpoints"])
 
-					if vueltas >= 2 and int(ss["vueltas"]) >= 2 and int(sh["vueltas"]) >= 2 and int(s2["vueltas"]) >= 2 and int(sed["vueltas"]) >= 2 and int(sesc["checkpoints"]) >= 4 and not bool(sesc["chocado"]):
-						fit += 900.0
+					if tiene_ei and tiene_pen:
+						fit = 0.09 * fit_o + 0.12 * fit_s + 0.14 * fit_h + 0.12 * fit_2 + 0.15 * fit_ed + 0.10 * fit_ei + 0.15 * fit_pen + 0.13 * fit_esc
+					elif tiene_pen:
+						fit = 0.09 * fit_o + 0.12 * fit_s + 0.14 * fit_h + 0.12 * fit_2 + 0.16 * fit_ed + 0.24 * fit_pen + 0.13 * fit_esc
+					else:
+						fit = 0.11 * fit_o + 0.14 * fit_s + 0.16 * fit_h + 0.14 * fit_2 + 0.18 * fit_ed + 0.12 * fit_ei + 0.15 * fit_esc
+					total_cps_i += int(ss["checkpoints"]) + int(sh["checkpoints"]) + int(s2["checkpoints"]) + int(sed["checkpoints"]) + int(sesc["checkpoints"])
+
+					var pen_ok := (not tiene_pen) or (int(stats_peninsula[i]["vueltas"]) >= 2 and not bool(stats_peninsula[i]["chocado"]))
+					if vueltas >= 2 and int(ss["vueltas"]) >= 2 and int(sh["vueltas"]) >= 2 and int(s2["vueltas"]) >= 2 and int(sed["vueltas"]) >= 2 and pen_ok and int(sesc["checkpoints"]) >= 4 and not bool(sesc["chocado"]):
+						fit += 1000.0
 				elif not stats_2x2.is_empty() and i < stats_2x2.size():
 					var s2: Dictionary = stats_2x2[i]
 					var fit_2 := float(s2["fitness"])
@@ -379,13 +412,14 @@ static func entrenar_en_arbol(
 		)
 
 		if max_generaciones >= 20:
-			_acumular_candidatos_hof(hof_buckets, poblacion, fitnesses, mejor_idx, mejor_total_cps)
+			_acumular_candidatos_hof(hof_buckets, poblacion, fitnesses, mejor_idx, mejor_total_cps, not todas_geometrias)
 
 		if imprimir_progreso and (gen == 0 or (gen + 1) % 5 == 0 or gen == max_generaciones - 1):
 			var msg_s := "-"
 			var msg_h := "-"
 			var msg_2 := "-"
 			var msg_ed := "-"
+			var msg_pen := "-"
 			var msg_esc := "-"
 			if eval_s and mejor_idx < stats_s.size():
 				msg_s = "%dcp/v%d" % [int(stats_s[mejor_idx]["checkpoints"]), int(stats_s[mejor_idx]["vueltas"])]
@@ -395,10 +429,12 @@ static func entrenar_en_arbol(
 				msg_2 = "%dcp/v%d" % [int(stats_2x2[mejor_idx]["checkpoints"]), int(stats_2x2[mejor_idx]["vueltas"])]
 			if not stats_espolon.is_empty() and mejor_idx < stats_espolon.size():
 				msg_ed = "%dcp/v%d" % [int(stats_espolon[mejor_idx]["checkpoints"]), int(stats_espolon[mejor_idx]["vueltas"])]
+			if not stats_peninsula.is_empty() and mejor_idx < stats_peninsula.size():
+				msg_pen = "%dcp/v%d(%s)" % [int(stats_peninsula[mejor_idx]["checkpoints"]), int(stats_peninsula[mejor_idx]["vueltas"]), ("CH" if bool(stats_peninsula[mejor_idx]["chocado"]) else "OK")]
 			if not stats_callejon.is_empty() and mejor_idx < stats_callejon.size():
 				msg_esc = "%dcp/%s" % [int(stats_callejon[mejor_idx]["checkpoints"]), ("CH" if bool(stats_callejon[mejor_idx]["chocado"]) else "OK")]
-			print("[Gen %3d/%3d] (%s) fit=%.1f | Ovalo=%dcp/v%d | S=%s | Horq=%s | 2x2=%s | EspD=%s | Esc=%s" % [
-				gen + 1, max_generaciones, ("ALT" if usar_perfiles_alt else "STD"), mejor_fit, mejor_cps, mejor_vueltas, msg_s, msg_h, msg_2, msg_ed, msg_esc
+			print("[Gen %3d/%3d] (%s) fit=%.1f | Ovalo=%dcp/v%d | S=%s | Horq=%s | 2x2=%s | EspD=%s | Pen=%s | Esc=%s" % [
+				gen + 1, max_generaciones, ("ALT" if usar_perfiles_alt else "STD"), mejor_fit, mejor_cps, mejor_vueltas, msg_s, msg_h, msg_2, msg_ed, msg_pen, msg_esc
 			])
 
 		if gen < max_generaciones - 1:
@@ -421,6 +457,7 @@ static func entrenar_en_arbol(
 			circuito_2x2,
 			circuito_espolon,
 			circuito_espolon_izq,
+			circuito_peninsula,
 			maxi(1800, max_ticks),
 			imprimir_progreso
 		)
@@ -825,7 +862,8 @@ static func _acumular_candidatos_hof(
 	poblacion: Array[RedNeuronal],
 	fitnesses: PackedFloat64Array,
 	mejor_idx: int,
-	mejor_total_cps: int
+	mejor_total_cps: int,
+	es_temprana: bool = false
 ) -> void:
 	var indices: Array[int] = []
 	for i in range(poblacion.size()):
@@ -834,8 +872,9 @@ static func _acumular_candidatos_hof(
 		return fitnesses[a] > fitnesses[b]
 	)
 	var muestras: Array[int] = [mejor_idx]
-	for frac in [0.10, 0.25, 0.45, 0.65, 0.80]:
-		var pos := clampi(int(floor(float(indices.size()) * frac)), 0, indices.size() - 1)
+	var fracs := [0.15, 0.35, 0.55, 0.75, 0.90] if es_temprana else [0.10, 0.25, 0.45, 0.65, 0.80]
+	for frac in fracs:
+		var pos := clampi(int(floor(float(indices.size()) * float(frac))), 0, indices.size() - 1)
 		if not (indices[pos] in muestras):
 			muestras.append(indices[pos])
 
@@ -855,7 +894,7 @@ static func _acumular_candidatos_hof(
 				ya_esta = true
 				break
 		if not ya_esta:
-			if lista.size() >= 10:
+			if lista.size() >= 5:
 				lista.remove_at(0)
 			lista.append(cand.clonar())
 
@@ -892,19 +931,26 @@ static func _seleccionar_niveles_desde_hof(
 	circuito_2x2: Dictionary,
 	circuito_espolon_d: Dictionary,
 	circuito_espolon_i: Dictionary,
+	circuito_peninsula: Dictionary,
 	max_ticks: int,
 	imprimir: bool
 ) -> void:
-	# Incluir tambien capturas progresivas por si tienen mejores representantes intermedios
+	# Incluir candidatos del HoF y capturas progresivas evitando duplicados (< 0.08) entre bandas
 	var candidatos: Array[RedNeuronal] = []
 	for r in hof:
-		candidatos.append(r.clonar())
+		var dup_h := false
+		for c in candidatos:
+			if _distancia_pesos(c, r) < 0.08:
+				dup_h = true
+				break
+		if not dup_h:
+			candidatos.append(r.clonar())
 	for niv in range(1, 11):
 		if capturas.has(niv):
 			var r_cap: RedNeuronal = capturas[niv]["red"]
 			var dup := false
 			for c in candidatos:
-				if _distancia_pesos(c, r_cap) < 0.05:
+				if _distancia_pesos(c, r_cap) < 0.08:
 					dup = true
 					break
 			if not dup:
@@ -925,6 +971,8 @@ static func _seleccionar_niveles_desde_hof(
 	var se_d := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_espolon_d, max_ticks, 0.70)
 	var s_edv := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_espolon_d, max_ticks, PERFIL_VELOCISTA)
 	var se_i := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_espolon_i, max_ticks, 0.70)
+	var s_pen := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_peninsula, max_ticks, 0.70)
+	var s_pen_v := await _evaluar_poblacion_en_pista(arbol, candidatos, circuito_peninsula, max_ticks, PERFIL_VELOCISTA)
 	var s_esc := await _evaluar_escape_callejon(arbol, candidatos, circuito_espolon_d, 600, 0.70)
 
 	var fichas: Array[Dictionary] = []
@@ -941,6 +989,8 @@ static func _seleccionar_niveles_desde_hof(
 		var ed := se_d[i]
 		var edv := s_edv[i]
 		var ei := se_i[i]
+		var pen := s_pen[i]
+		var penv := s_pen_v[i]
 		var esc := s_esc[i]
 		var cps_o := int(o["checkpoints"])
 		var cps_s := int(s["checkpoints"])
@@ -954,6 +1004,8 @@ static func _seleccionar_niveles_desde_hof(
 		var cps_ed := int(ed["checkpoints"])
 		var cps_edv := int(edv["checkpoints"])
 		var cps_ei := int(ei["checkpoints"])
+		var cps_pen := int(pen["checkpoints"])
+		var cps_penv := int(penv["checkpoints"])
 		var cps_esc := int(esc["checkpoints"])
 		var total_cps := cps_o + cps_s + cps_h
 		var fit_total := (float(o["fitness"]) + float(s["fitness"]) + float(h["fitness"])) / 3.0
@@ -1000,6 +1052,12 @@ static func _seleccionar_niveles_desde_hof(
 			"fren_edv": int(edv["ticks_frenado"]),
 			"cps_ei": cps_ei,
 			"v_ei": int(ei["vueltas"]),
+			"cps_pen": cps_pen,
+			"v_pen": int(pen["vueltas"]),
+			"ch_pen": bool(pen["chocado"]),
+			"cps_penv": cps_penv,
+			"v_penv": int(penv["vueltas"]),
+			"ch_penv": bool(penv["chocado"]),
 			"cps_esc": cps_esc,
 			"ch_esc": bool(esc["chocado"]),
 			"fren_esc": int(esc["ticks_frenado"]),
@@ -1028,33 +1086,27 @@ static func _seleccionar_niveles_desde_hof(
 	)
 	elegidos[1] = f1
 
-	# Nivel 10: Maestro Autonomo (domina 3x3 + 2x2 + Tecnico + Espolones + Escape + Alta Velocidad Velocista/Drift/Hiper)
+	# Nivel 10: Maestro Autonomo (jerarquia estricta 13/13 criterios objetivos + desempate por desempeno)
 	var f10 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
 		var vueltas_3 := (int(f["v_o"]) >= 2 and int(f["v_s"]) >= 2 and int(f["v_h"]) >= 2)
 		var domina_2 := (int(f["v_2"]) >= 2)
 		var domina_tec := (int(f["v_ot"]) >= 2)
 		var domina_ed := (int(f["v_ed"]) >= 2 and not bool(f["ch_ed"]))
 		var domina_ei := (int(f["v_ei"]) >= 2 or int(f["cps_ei"]) >= 18)
+		var domina_pen := (int(f["v_pen"]) >= 2 and not bool(f["ch_pen"]))
+		var domina_penv := ((int(f["v_penv"]) >= 2 or int(f["cps_penv"]) >= 20) and not bool(f["ch_penv"]))
 		var domina_esc := (int(f["cps_esc"]) >= 6 and not bool(f["ch_esc"]) and (int(f["fren_esc"]) + int(f["rev_esc"]) > 0))
 		var domina_hv := (int(f["cps_hv"]) >= 20 and not bool(f["ch_hv"]))
 		var domina_sv := (int(f["v_sv"]) >= 2 and not bool(f["ch_sv"]))
 		var domina_hd := (int(f["v_hd"]) >= 2 and not bool(f["ch_hd"]))
 		var domina_hh := ((int(f["v_hh"]) >= 2 or int(f["cps_hh"]) >= 45) and not bool(f["ch_hh"]) and int(f["fren_hh"]) > 0)
 		var domina_edv := (int(f["v_edv"]) >= 2 and not bool(f["ch_edv"]) and int(f["fren_edv"]) > 0)
-		var bonus := (
-			(7000.0 if vueltas_3 else 0.0)
-			+ (5500.0 if domina_2 else 0.0)
-			+ (4500.0 if domina_tec else 0.0)
-			+ (8000.0 if domina_ed else 0.0)
-			+ (4500.0 if domina_ei else 0.0)
-			+ (8000.0 if domina_esc else 0.0)
-			+ (4500.0 if domina_hv else 0.0)
-			+ (6500.0 if domina_sv else 0.0)
-			+ (6500.0 if domina_hd else 0.0)
-			+ (8500.0 if domina_hh else 0.0)
-			+ (7500.0 if domina_edv else 0.0)
-		)
-		return bonus + float(f["total_cps"]) * 35.0 + float(f["cps_ed"]) * 50.0 + float(f["cps_ei"]) * 45.0 + float(f["cps_esc"]) * 90.0 + float(f["cps_sv"]) * 45.0 + float(f["cps_hd"]) * 45.0 + float(f["cps_hh"]) * 65.0 + float(f["cps_edv"]) * 55.0 + float(f["cps_2"]) * 25.0 + float(f["cps_ot"]) * 20.0 + float(f["cps_hv"]) * 45.0 + float(f["fit"]) * 0.30 - float(f["osc"]) * 100.0
+		var criterios := [vueltas_3, domina_2, domina_tec, domina_ed, domina_ei, domina_pen, domina_penv, domina_esc, domina_hv, domina_sv, domina_hd, domina_hh, domina_edv]
+		var criterios_n10 := 0
+		for c in criterios:
+			if c:
+				criterios_n10 += 1
+		return float(criterios_n10) * 15000.0 + float(f["total_cps"]) * 30.0 + float(f["cps_pen"]) * 40.0 + float(f["cps_penv"]) * 45.0 + float(f["cps_edv"]) * 45.0 + float(f["cps_hh"]) * 45.0 + float(f["fit"]) * 0.20 - float(f["osc"]) * 250.0
 	)
 	elegidos[10] = f10
 
@@ -1064,21 +1116,23 @@ static func _seleccionar_niveles_desde_hof(
 		var domina_2 := (int(f["v_2"]) >= 2)
 		var domina_tec := (int(f["v_ot"]) >= 2)
 		var domina_ed := (int(f["v_ed"]) >= 2)
+		var domina_pen := (int(f["v_pen"]) >= 2 and not bool(f["ch_pen"]))
 		var domina_vel := (int(f["v_sv"]) >= 2 and int(f["v_hd"]) >= 2)
 		var bonus := (
 			(6000.0 if vueltas_3 else 0.0)
 			+ (4000.0 if domina_2 else 0.0)
 			+ (3500.0 if domina_tec else 0.0)
 			+ (4500.0 if domina_ed else 0.0)
+			+ (4500.0 if domina_pen else 0.0)
 			+ (4000.0 if domina_vel else 0.0)
 		)
-		return bonus + float(f["total_cps"]) * 35.0 + float(f["cps_ed"]) * 45.0 + float(f["cps_esc"]) * 40.0 + float(f["cps_hh"]) * 35.0 + float(f["cps_2"]) * 25.0 + float(f["cps_ot"]) * 25.0 + float(f["cps_hv"]) * 35.0 - float(f["osc"]) * 1500.0 + float(f["fit"]) * 0.25
+		return bonus + float(f["total_cps"]) * 35.0 + float(f["cps_ed"]) * 45.0 + float(f["cps_pen"]) * 45.0 + float(f["cps_esc"]) * 40.0 + float(f["cps_hh"]) * 35.0 + float(f["cps_2"]) * 25.0 + float(f["cps_ot"]) * 25.0 + float(f["cps_hv"]) * 35.0 - float(f["osc"]) * 1500.0 + float(f["fit"]) * 0.25
 	)
 	elegidos[9] = f9
 
 	# Nivel 8: Piloto Agil (completa los 3 arquetipos 3x3 y navega parte del espolon)
 	var f8 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
-		var score := float(f["cps_h"]) * 50.0 + float(f["cps_s"]) * 15.0 + float(f["vel"]) * 2.0 + float(f["cps_2"]) * 10.0 + float(f["cps_ed"]) * 18.0
+		var score := float(f["cps_h"]) * 50.0 + float(f["cps_s"]) * 15.0 + float(f["vel"]) * 2.0 + float(f["cps_2"]) * 10.0 + float(f["cps_ed"]) * 18.0 + float(f["cps_pen"]) * 20.0
 		if int(f["v_o"]) >= 2 and int(f["v_s"]) >= 2:
 			score += 2500.0
 		if int(f["v_h"]) >= 2:
@@ -1106,14 +1160,14 @@ static func _seleccionar_niveles_desde_hof(
 	)
 	elegidos[7] = f7
 
-	# Nivel 6: Trazada Estable (domina Ovalo y progresa fuerte en S-Enlazadas >= 18cp, falla en Horquilla)
+	# Nivel 6: Trazada Estable (completa Ovalo y progresa fuerte en S-Enlazadas, falla en Horquilla)
 	var f6 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
 		var score := -absf(float(f["cps_s"]) - 40.0) * 65.0
 		if int(f["cps_s"]) >= 18:
 			score += 3200.0
 		if int(f["v_o"]) >= 2:
-			score += 1800.0
-		if int(f["cps_h"]) > 35:
+			score += 3500.0
+		if int(f["cps_h"]) > 45:
 			score -= 1500.0
 		if int(f["total_cps"]) >= int(f7["total_cps"]):
 			score -= 3000.0
@@ -1122,14 +1176,14 @@ static func _seleccionar_niveles_desde_hof(
 	)
 	elegidos[6] = f6
 
-	# Nivel 5: Conductor Basico (completa vuelta en Ovalo, falla temprano en S-Enlazadas)
+	# Nivel 5: Conductor Basico (completa vuelta en Ovalo, avanza menos en S-Enlazadas que Nivel 6)
 	var f5 := _tomar_candidato(fichas, usados, func(f: Dictionary) -> float:
 		var score := 0.0
 		if int(f["v_o"]) >= 2:
-			score += 3000.0
-		elif int(f["cps_o"]) >= 28:
-			score += 1500.0
-		if int(f["cps_s"]) < 20:
+			score += 4500.0
+		elif int(f["cps_o"]) >= 25:
+			score += 2200.0
+		if int(f["cps_s"]) <= int(f6["cps_s"]):
 			score += 1200.0
 		score -= absf(float(f["total_cps"]) - lerpf(float(f1["total_cps"]), float(f6["total_cps"]), 0.72)) * 25.0
 		if int(f["total_cps"]) >= int(f6["total_cps"]):
@@ -1138,7 +1192,7 @@ static func _seleccionar_niveles_desde_hof(
 	)
 	elegidos[5] = f5
 
-	# Niveles 2, 3, 4: escalera entre Nivel 1 y Nivel 5
+	# Niveles 2, 3, 4: escalera entre Nivel 1 y Nivel 5 (Nivel 4 penalizado si ya completa Ovalo para mantener orden N4 < N5 < N6)
 	var prev_cps := int(f1["total_cps"])
 	var max_n5 := maxi(prev_cps + 4, int(f5["total_cps"]))
 	for niv in [2, 3, 4]:
@@ -1153,12 +1207,16 @@ static func _seleccionar_niveles_desde_hof(
 				score -= 1800.0
 			if niv == 3:
 				score -= float(f["vel_o"]) * 2.0
-				if int(f["cps_o"]) < 8:
+				if int(f["cps_o"]) < 6:
 					score -= 1200.0
 			if niv == 4:
 				score += float(f["osc"]) * 450.0
-				if int(f["cps_o"]) < 22:
+				if int(f["v_o"]) >= 2 and int(f["cps_o"]) >= 60:
+					score -= 2500.0
+				if int(f["cps_o"]) < 14:
 					score -= 1200.0
+				if int(f["cps_o"]) < int(elegidos[3]["cps_o"]):
+					score -= 3500.0
 			return score
 		)
 		elegidos[niv] = fniv
@@ -1168,7 +1226,7 @@ static func _seleccionar_niveles_desde_hof(
 		var fe: Dictionary = elegidos[niv]
 		capturas[niv] = {"red": (fe["red"] as RedNeuronal).clonar(), "fitness": float(fe["fit"])}
 		if imprimir:
-			print("  -> Nivel %02d | Ovalo=%2dcp(v%d) | S=%2dcp(v%d) | Horq=%2dcp(v%d) | 2x2=%2dcp(v%d) | Tec=%2dcp | HorqVel=%2dcp | EspD=%2dcp(v%d) | EspI=%2dcp(v%d) | Esc=%2dcp(%s,f%d/r%d) | osc=%.3f" % [
+			print("  -> Nivel %02d | Ovalo=%2dcp(v%d) | S=%2dcp(v%d) | Horq=%2dcp(v%d) | 2x2=%2dcp(v%d) | Tec=%2dcp | HorqVel=%2dcp | EspD=%2dcp(v%d) | Pen=%2dcp(v%d,%s) | Esc=%2dcp(%s,f%d/r%d) | osc=%.3f" % [
 				niv,
 				int(fe["cps_o"]), int(fe["v_o"]),
 				int(fe["cps_s"]), int(fe["v_s"]),
@@ -1177,7 +1235,7 @@ static func _seleccionar_niveles_desde_hof(
 				int(fe["cps_ot"]),
 				int(fe["cps_hv"]),
 				int(fe["cps_ed"]), int(fe["v_ed"]),
-				int(fe["cps_ei"]), int(fe["v_ei"]),
+				int(fe["cps_pen"]), int(fe["v_pen"]), ("CH" if bool(fe["ch_pen"]) else "OK"),
 				int(fe["cps_esc"]), ("CH" if bool(fe["ch_esc"]) else "OK"), int(fe["fren_esc"]), int(fe["rev_esc"]),
 				float(fe["osc"]),
 			])
@@ -1402,60 +1460,104 @@ static func crear_circuito_horquilla_espolon_izq() -> Dictionary:
 	}
 
 
+static func crear_circuito_lazo_peninsula() -> Dictionary:
+	var tam_celda := _obtener_tamanio_celda()
+	var waypoints_lazo: Array[Vector2i] = [
+		Vector2i(5, 11),
+		Vector2i(5, 5),
+		Vector2i(14, 4),
+		Vector2i(24, 5),
+	]
+	var celdas := ArquetiposPista.construir_celdas_trazo(waypoints_lazo, 1)
+
+	# Paso estrecho 2x2 descendiendo desde (24, 5) junto a la peninsula interior
+	for y in range(6, 11):
+		celdas[Vector2i(23, y)] = true
+		celdas[Vector2i(24, y)] = true
+
+	var tramo_inf := ArquetiposPista.construir_celdas_trazo([
+		Vector2i(24, 10),
+		Vector2i(29, 10),
+		Vector2i(28, 17),
+		Vector2i(21, 18),
+		Vector2i(18, 14),
+		Vector2i(15, 19),
+		Vector2i(7, 21),
+		Vector2i(4, 16),
+		Vector2i(5, 11),
+	], 1)
+	for c in tramo_inf.keys():
+		celdas[c] = true
+
+	# Gran lobulo ancho sin salida a la derecha separado por peninsula de pasto (>= 2 celdas)
+	var cuello_lobulo := ArquetiposPista.construir_celdas_trazo([Vector2i(24, 5), Vector2i(35, 5)], 1)
+	for c in cuello_lobulo.keys():
+		celdas[c] = true
+	var bulbo_lobulo := ArquetiposPista.construir_celdas_trazo([Vector2i(35, 5), Vector2i(38, 9), Vector2i(36, 12)], 2)
+	for c in bulbo_lobulo.keys():
+		celdas[c] = true
+
+	var meta := Vector2i(5, 11)
+	var val := GeneradorCheckpoints.validar_y_generar(celdas, meta, true, tam_celda)
+	return {
+		"id": 95,
+		"clave": "lazo_peninsula",
+		"nombre": "Lazo Península",
+		"celdas": celdas,
+		"celda_meta": meta,
+		"tam_celda": tam_celda,
+		"ancho_pista": 48.0,
+		"validacion": val,
+	}
+
+
 static func _crear_semilla_brujula_frenado(variante: int = 0) -> RedNeuronal:
 	var red := RedNeuronal.new()
 	red._inicializar_buffers()
 
-	var tabla_muro := [2.4, 2.8, 2.5, 3.0, 2.6, 2.7]
-	var tabla_cp := [0.95, 0.85, 1.05, 1.00, 1.20, 0.90]
-	var tabla_b23 := [0.90, 1.10, 0.80, 1.20, 0.85, 1.00]
-	var tabla_w_cpx := [-5.5, -6.0, -5.2, -6.5, -5.5, -5.8]
-	var tabla_gain_h0 := [1.8, 2.0, 1.85, 2.2, 1.9, 1.95]
-	var tabla_wvel4 := [-6.8, -7.2, -7.6, -6.5, -7.0, -7.4]
-	var tabla_b4 := [3.65, 3.85, 4.05, 3.55, 3.75, 3.95]
-	var tabla_b5 := [-1.85, -1.75, -1.95, -1.80, -2.05, -1.90]
-	var tabla_b7 := [-1.85, -1.75, -1.95, -1.80, -2.05, -1.90]
+	var tabla_rep := [2.25, 2.45, 2.10, 2.60, 2.35, 2.50]
+	var tabla_brep := [2.35, 2.25, 2.45, 2.20, 2.40, 2.30]
+	var tabla_cp := [2.10, 1.95, 2.25, 2.15, 2.30, 2.05]
+	var tabla_wvel4 := [-7.2, -7.5, -7.0, -7.8, -7.3, -7.6]
+	var tabla_b4 := [3.85, 4.00, 3.75, 4.15, 3.90, 4.05]
+	var tabla_b5 := [1.20, 1.10, 1.30, 1.15, 1.25, 1.05]
+	var tabla_b7 := [-1.15, -1.05, -1.25, -1.10, -1.20, -1.15]
 	var v_idx := clampi(variante, 0, 5)
-	var w_muro: float = tabla_muro[v_idx]
+	var w_rep: float = tabla_rep[v_idx]
+	var b_rep: float = tabla_brep[v_idx]
 	var w_cp: float = tabla_cp[v_idx]
-	var b23: float = tabla_b23[v_idx]
-	var w_cpx: float = tabla_w_cpx[v_idx]
-	var gain_h0: float = tabla_gain_h0[v_idx]
 	var w_vel_h4: float = tabla_wvel4[v_idx]
 	var b4: float = tabla_b4[v_idx]
 	var b5: float = tabla_b5[v_idx]
 	var b7: float = tabla_b7[v_idx]
 
-	# h0: evasion de muros (sensores izquierdos negativos, derechos positivos)
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 0] = -0.35 * gain_h0
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 1] = -0.55 * gain_h0
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 2] = -0.85 * gain_h0
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 3] = -1.05 * gain_h0
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 4] = -0.70 * gain_h0
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 6] = 0.70 * gain_h0
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 7] = 1.05 * gain_h0
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 8] = 0.85 * gain_h0
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 9] = 0.55 * gain_h0
-	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 10] = 0.35 * gain_h0
-	red.sesgos_oculta[0] = 0.0
+	# h0: repulsor muro izquierdo SOLO corto alcance (< ~45 px, satura en -1 en espacios abiertos)
+	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 1] = -3.0
+	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 2] = -6.0
+	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 3] = -7.0
+	red.pesos_oculta[0 * RedNeuronal.NUM_ENTRADAS + 4] = -6.0
+	red.sesgos_oculta[0] = b_rep
 
-	# h1: brujula proporcional CPy
-	red.pesos_oculta[1 * RedNeuronal.NUM_ENTRADAS + 15] = 4.2
-	red.sesgos_oculta[1] = -2.1
+	# h1: repulsor muro derecho simetrico SOLO corto alcance
+	red.pesos_oculta[1 * RedNeuronal.NUM_ENTRADAS + 9] = -3.0
+	red.pesos_oculta[1 * RedNeuronal.NUM_ENTRADAS + 8] = -6.0
+	red.pesos_oculta[1 * RedNeuronal.NUM_ENTRADAS + 7] = -7.0
+	red.pesos_oculta[1 * RedNeuronal.NUM_ENTRADAS + 6] = -6.0
+	red.sesgos_oculta[1] = b_rep
 
-	# h2: giro agudo derecha cuando CPx bajo (< 0.45)
-	red.pesos_oculta[2 * RedNeuronal.NUM_ENTRADAS + 14] = w_cpx
-	red.pesos_oculta[2 * RedNeuronal.NUM_ENTRADAS + 15] = 2.4
-	red.pesos_oculta[2 * RedNeuronal.NUM_ENTRADAS + 10] = 0.45
-	red.pesos_oculta[2 * RedNeuronal.NUM_ENTRADAS + 0] = -0.45
-	red.sesgos_oculta[2] = b23 - 0.05
+	# h2: brujula derecha 360 deg + desempate leve a 180 deg
+	red.pesos_oculta[2 * RedNeuronal.NUM_ENTRADAS + 15] = 3.4
+	red.pesos_oculta[2 * RedNeuronal.NUM_ENTRADAS + 14] = -2.6
+	red.pesos_oculta[2 * RedNeuronal.NUM_ENTRADAS + 10] = 0.75
+	red.pesos_oculta[2 * RedNeuronal.NUM_ENTRADAS + 0] = -0.75
+	red.sesgos_oculta[2] = -0.30
 
-	# h3: giro agudo izquierda cuando CPx bajo (simetrica salvo +0.05 para romper empates a 180 deg)
-	red.pesos_oculta[3 * RedNeuronal.NUM_ENTRADAS + 14] = w_cpx
-	red.pesos_oculta[3 * RedNeuronal.NUM_ENTRADAS + 15] = -2.4
-	red.pesos_oculta[3 * RedNeuronal.NUM_ENTRADAS + 0] = 0.45
-	red.pesos_oculta[3 * RedNeuronal.NUM_ENTRADAS + 10] = -0.45
-	red.sesgos_oculta[3] = 2.4 + b23
+	# h3: brujula izquierda 360 deg (simetrica respecto a h2)
+	red.pesos_oculta[3 * RedNeuronal.NUM_ENTRADAS + 15] = -3.4
+	red.pesos_oculta[3 * RedNeuronal.NUM_ENTRADAS + 14] = -2.6
+	red.pesos_oculta[3 * RedNeuronal.NUM_ENTRADAS + 0] = 0.75
+	red.pesos_oculta[3 * RedNeuronal.NUM_ENTRADAS + 10] = -0.75
+	red.sesgos_oculta[3] = 3.00
 
 	# h4: margen de frenado distancia frontal vs velocidad fisica real (entradas[16] sobre 180 px/s)
 	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 5] = 2.4
@@ -1466,41 +1568,41 @@ static func _crear_semilla_brujula_frenado(variante: int = 0) -> RedNeuronal:
 	red.pesos_oculta[4 * RedNeuronal.NUM_ENTRADAS + 16] = w_vel_h4
 	red.sesgos_oculta[4] = b4
 
-	# h5: desaceleracion/frenado por desalineacion de brujula CPx y velocidad alta
-	red.pesos_oculta[5 * RedNeuronal.NUM_ENTRADAS + 14] = 4.8
-	red.pesos_oculta[5 * RedNeuronal.NUM_ENTRADAS + 16] = -1.8
+	# h5: desaceleracion en curva acoplada a velocidad real (anti-paralisis a baja velocidad)
+	red.pesos_oculta[5 * RedNeuronal.NUM_ENTRADAS + 14] = 4.5
+	red.pesos_oculta[5 * RedNeuronal.NUM_ENTRADAS + 16] = -5.5
 	red.sesgos_oculta[5] = b5
 
 	# h6: proteccion de muro trasero en reversa
 	red.pesos_oculta[6 * RedNeuronal.NUM_ENTRADAS + 12] = 2.2
 	red.pesos_oculta[6 * RedNeuronal.NUM_ENTRADAS + 11] = 0.9
 	red.pesos_oculta[6 * RedNeuronal.NUM_ENTRADAS + 13] = 0.9
-	red.sesgos_oculta[6] = -1.2
+	red.sesgos_oculta[6] = -1.1
 
-	# h7: freno/reversa de emergencia por muro frontal inminente (independiente de velocidad)
-	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 5] = 7.5
+	# h7: reversa de emergencia SOLO a distancia de parachoques (< ~20 px)
+	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 5] = 9.0
 	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 4] = 3.0
 	red.pesos_oculta[7 * RedNeuronal.NUM_ENTRADAS + 6] = 3.0
 	red.sesgos_oculta[7] = b7
 
-	# Salida 0: compuerta AND estricta para aceleracion [-1, 1] (si h4, h5 o h7 baja de 0, frena)
-	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 4] = 3.2
-	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 5] = 3.2
+	# Salida 0: compuerta AND anti-paralisis para aceleracion [-1, 1]
+	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 4] = 3.0
+	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 5] = 2.8
 	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 6] = -0.45
 	red.pesos_salida[0 * RedNeuronal.NUM_OCULTA + 7] = 2.8
-	red.sesgos_salida[0] = -5.90
+	red.sesgos_salida[0] = -4.90
 
-	# Salida 1: giro [-1, 1]
-	red.pesos_salida[1 * RedNeuronal.NUM_OCULTA + 0] = w_muro
-	red.pesos_salida[1 * RedNeuronal.NUM_OCULTA + 1] = w_cp
-	red.pesos_salida[1 * RedNeuronal.NUM_OCULTA + 2] = 1.7
-	red.pesos_salida[1 * RedNeuronal.NUM_OCULTA + 3] = -1.7
+	# Salida 1: giro [-1, 1] (repulsores cortos + brujula 360)
+	red.pesos_salida[1 * RedNeuronal.NUM_OCULTA + 0] = w_rep
+	red.pesos_salida[1 * RedNeuronal.NUM_OCULTA + 1] = -w_rep
+	red.pesos_salida[1 * RedNeuronal.NUM_OCULTA + 2] = w_cp
+	red.pesos_salida[1 * RedNeuronal.NUM_OCULTA + 3] = -w_cp
 	red.sesgos_salida[1] = 0.0
 
 	if variante > 0:
 		var rng_sem := RandomNumberGenerator.new()
 		rng_sem.seed = 9001 + variante * 131
-		red.mutar(0.10, 0.03, rng_sem)
+		red.mutar(0.08, 0.025, rng_sem)
 
 	return red
 
