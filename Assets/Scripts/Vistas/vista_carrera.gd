@@ -11,12 +11,17 @@ const ESCENA_CHECKPOINT := "res://Assets/Escenas/Componentes/checkpoint.tscn"
 const RUTA_BANDERA_META := "res://Assets/Sprites/bandera_meta.png"
 const RUTA_SPRITE_COCHE := "res://Assets/Sprites/coche_base.png"
 const FACTOR_ZOOM_INSPECCION: float = 3.0
+const FACTOR_ZOOM_CARRERA_HUMANA: float = 2.2
+const LOOK_AHEAD_BASE: float = 22.0
+const LOOK_AHEAD_VELOCIDAD: float = 28.0
 const VEL_SUAVIZADO_CAMARA: float = 10.0
+const VEL_SUAVIZADO_ROTACION_CAMARA: float = 8.0
 
 @onready var btn_vel_1x: Button = $Layout/BarraSuperior/Margin/HBox/ControlesVelocidad/BtnVel1x
 @onready var btn_vel_2x: Button = $Layout/BarraSuperior/Margin/HBox/ControlesVelocidad/BtnVel2x
 @onready var btn_vel_4x: Button = $Layout/BarraSuperior/Margin/HBox/ControlesVelocidad/BtnVel4x
 @onready var btn_rayos: Button = $Layout/BarraSuperior/Margin/HBox/BtnRayos
+@onready var btn_estela: Button = $Layout/BarraSuperior/Margin/HBox/BtnEstela
 @onready var btn_reiniciar: Button = $Layout/BarraSuperior/Margin/HBox/BtnReiniciar
 @onready var btn_volver_config: Button = $Layout/BarraSuperior/Margin/HBox/BtnVolverConfig
 @onready var btn_editar_mapa: Button = $Layout/BarraSuperior/Margin/HBox/BtnEditarMapa
@@ -34,6 +39,7 @@ const VEL_SUAVIZADO_CAMARA: float = 10.0
 @onready var nodo_vehiculos: Node2D = $Layout/Cuerpo/AreaPista/ViewportPista/SubViewportPista/Escenario/Vehiculos
 
 @onready var contenedor_tarjetas: VBoxContainer = $Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria
+@onready var lbl_seccion_visor: Label = $Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/LblSeccionVisor
 @onready var visor_red: VisorRedNeuronal = $Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/VisorRed
 
 var _celdas_activas: Dictionary = {}
@@ -50,7 +56,8 @@ var _vehiculos: Array[VehiculoAgente] = []
 var _checkpoints: Array[CheckpointArea] = []
 var _tarjetas_ui: Array[Dictionary] = []
 var _indice_inspeccionado: int = -1
-var _mostrar_sensores_activo: bool = true
+var _mostrar_sensores_activo: bool = false
+var _mostrar_estela_activo: bool = false
 var _cam_pos_completa: Vector2 = Vector2.ZERO
 var _cam_zoom_completo: float = 1.0
 var _estilo_tarjeta_normal: StyleBoxFlat = null
@@ -58,13 +65,14 @@ var _estilo_tarjeta_activa: StyleBoxFlat = null
 
 
 func _ready() -> void:
-	Engine.time_scale = 1.0
+	_restaurar_reloj_motor()
 	if sub_viewport_pista != null:
 		sub_viewport_pista.world_2d = World2D.new()
 		sub_viewport_pista.transparent_bg = true
 		sub_viewport_pista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if camara_pista != null:
 		camara_pista.enabled = true
+		camara_pista.ignore_rotation = false
 		camara_pista.make_current()
 	if escenario != null:
 		escenario.position = Vector2.ZERO
@@ -82,18 +90,26 @@ func _ready() -> void:
 	_reconstruir_pista()
 	_instanciar_checkpoints()
 	_configurar_meta_visual()
+	DatosSimulacion.sanitizar_config_vehiculos()
 	_instanciar_vehiculos()
 	_configurar_tarjetas_hud()
 	_seleccionar_vehiculo_inspeccion(-1)
 	_establecer_velocidad(1.0)
 	_actualizar_boton_rayos()
+	_actualizar_boton_estela()
 
 	_ajustar_escenario()
 	call_deferred("_ajustar_escenario")
 
 
 func _exit_tree() -> void:
+	_restaurar_reloj_motor()
+
+
+func _restaurar_reloj_motor() -> void:
+	Engine.physics_ticks_per_second = 60
 	Engine.time_scale = 1.0
+	Engine.max_physics_steps_per_frame = 8
 
 
 func _process(delta: float) -> void:
@@ -131,10 +147,24 @@ func _preparar_estilos_tarjetas() -> void:
 
 
 func _conectar_controles_barra() -> void:
+	for btn: Button in [
+		btn_vel_1x,
+		btn_vel_2x,
+		btn_vel_4x,
+		btn_rayos,
+		btn_estela,
+		btn_reiniciar,
+		btn_volver_config,
+		btn_editar_mapa,
+	]:
+		if btn != null:
+			btn.focus_mode = Control.FOCUS_NONE
 	btn_vel_1x.pressed.connect(func(): _establecer_velocidad(1.0))
 	btn_vel_2x.pressed.connect(func(): _establecer_velocidad(2.0))
 	btn_vel_4x.pressed.connect(func(): _establecer_velocidad(4.0))
 	btn_rayos.toggled.connect(_on_rayos_toggled)
+	if btn_estela != null:
+		btn_estela.toggled.connect(_on_estela_toggled)
 	btn_reiniciar.pressed.connect(_on_reiniciar_pressed)
 	btn_volver_config.pressed.connect(_on_volver_config_pressed)
 	btn_editar_mapa.pressed.connect(_on_editar_mapa_pressed)
@@ -292,8 +322,12 @@ func _instanciar_vehiculos() -> void:
 		nodo_vehiculos.add_child(coche)
 		coche.configurar(cfg)
 		coche.posiciones_checkpoints = pos_cps
-		coche.cerebro = RedNeuronal.cargar_nivel_o_fallback(coche.nivel_ia)
+		if coche.es_humano or coche.control_manual:
+			coche.cerebro = null
+		else:
+			coche.cerebro = RedNeuronal.cargar_nivel_o_fallback(coche.nivel_ia)
 		coche.mostrar_sensores = _mostrar_sensores_activo
+		coche.mostrar_estela = _mostrar_estela_activo
 		coche.reiniciar_estado(pos_global, _rot_salida_activa, cant_cps)
 		coche.position = _pos_salida_activa
 		coche.chocado.connect(_on_vehiculo_chocado)
@@ -322,6 +356,8 @@ func _configurar_tarjetas_hud() -> void:
 		var lbl_estado: Label = tarjeta.get_node("VBox/Margin/Col/TopRow/LblEstado")
 		var lbl_nivel: Label = tarjeta.get_node("VBox/Margin/Col/MidRow/LblNivelIA")
 		var btn_insp: Button = tarjeta.get_node("VBox/Margin/Col/MidRow/BtnInspeccionar")
+		if btn_insp != null:
+			btn_insp.focus_mode = Control.FOCUS_NONE
 		var lbl_vuelta: Label = tarjeta.get_node("VBox/Margin/Col/StatsRow/LblVuelta")
 		var lbl_cps: Label = tarjeta.get_node("VBox/Margin/Col/StatsRow/LblCheckpoints")
 
@@ -333,8 +369,13 @@ func _configurar_tarjetas_hud() -> void:
 		lbl_nombre.text = coche.nombre_vehiculo
 		lbl_nombre.add_theme_color_override("font_color", coche.color_vehiculo.lightened(0.28))
 
-		var titulo_ia := _obtener_titulo_nivel(coche.nivel_ia)
-		lbl_nivel.text = "Nivel %d — %s" % [coche.nivel_ia, titulo_ia]
+		if coche.es_humano or coche.control_manual:
+			lbl_nivel.text = "Piloto Humano"
+			lbl_nivel.add_theme_color_override("font_color", Color(0.0, 0.898, 1.0, 1.0))
+		else:
+			var titulo_ia := _obtener_titulo_nivel(coche.nivel_ia)
+			lbl_nivel.text = "Nivel %d — %s" % [coche.nivel_ia, titulo_ia]
+			lbl_nivel.add_theme_color_override("font_color", Color(0.7, 0.78, 0.88, 1.0))
 
 		var idx_local := i
 		for con in btn_insp.pressed.get_connections():
@@ -390,6 +431,18 @@ func _seleccionar_vehiculo_inspeccion(indice: int) -> void:
 		if btn != null:
 			btn.text = "Inspeccionando" if activo else "Inspeccionar"
 
+	_actualizar_titulo_visor()
+
+
+func _actualizar_titulo_visor() -> void:
+	if lbl_seccion_visor == null:
+		return
+	var obj: VehiculoAgente = visor_red.vehiculo_objetivo if visor_red != null else null
+	var es_hum := obj != null and is_instance_valid(obj) and (obj.es_humano or obj.control_manual)
+	var texto_objetivo := "CONTROL MANUAL EN VIVO" if es_hum else "RED NEURONAL EN VIVO (18 → 8 → 2)"
+	if lbl_seccion_visor.text != texto_objetivo:
+		lbl_seccion_visor.text = texto_objetivo
+
 
 func _actualizar_telemetria_hud() -> void:
 	var cant_cps := _checkpoints_activos.size()
@@ -413,6 +466,8 @@ func _actualizar_telemetria_hud() -> void:
 		lbl_vuelta.text = "Vuelta: %d" % coche.vuelta_actual
 		lbl_cps.text = "Checkpoints: %d (%d/vta)" % [coche.checkpoints_cruzados, cant_cps]
 
+	_actualizar_titulo_visor()
+
 
 func _on_vehiculo_chocado(_vehiculo: VehiculoAgente, _motivo: String) -> void:
 	_actualizar_telemetria_hud()
@@ -423,13 +478,16 @@ func _on_vehiculo_checkpoint(_vehiculo: VehiculoAgente, _id_cp: int, _vuelta: in
 
 
 func _establecer_velocidad(escala: float) -> void:
-	Engine.time_scale = escala
+	var escala_segura := clampf(escala, 1.0, 4.0)
+	Engine.physics_ticks_per_second = int(round(60.0 * escala_segura))
+	Engine.time_scale = escala_segura
+	Engine.max_physics_steps_per_frame = maxi(8, int(ceil(escala_segura * 4.0)))
 	if btn_vel_1x != null:
-		btn_vel_1x.set_pressed_no_signal(is_equal_approx(escala, 1.0))
+		btn_vel_1x.set_pressed_no_signal(is_equal_approx(escala_segura, 1.0))
 	if btn_vel_2x != null:
-		btn_vel_2x.set_pressed_no_signal(is_equal_approx(escala, 2.0))
+		btn_vel_2x.set_pressed_no_signal(is_equal_approx(escala_segura, 2.0))
 	if btn_vel_4x != null:
-		btn_vel_4x.set_pressed_no_signal(is_equal_approx(escala, 4.0))
+		btn_vel_4x.set_pressed_no_signal(is_equal_approx(escala_segura, 4.0))
 
 
 func _on_rayos_toggled(activo: bool) -> void:
@@ -449,6 +507,20 @@ func _actualizar_boton_rayos() -> void:
 		btn_rayos.text = "Rayos: ON" if _mostrar_sensores_activo else "Rayos: OFF"
 
 
+func _on_estela_toggled(activo: bool) -> void:
+	_mostrar_estela_activo = activo
+	for coche in _vehiculos:
+		if coche != null and is_instance_valid(coche):
+			coche.mostrar_estela = activo
+	_actualizar_boton_estela()
+
+
+func _actualizar_boton_estela() -> void:
+	if btn_estela != null:
+		btn_estela.set_pressed_no_signal(_mostrar_estela_activo)
+		btn_estela.text = "Estela: ON" if _mostrar_estela_activo else "Estela: OFF"
+
+
 func _on_reiniciar_pressed() -> void:
 	var cant_cps := _checkpoints_activos.size()
 	var pos_global := escenario.to_global(_pos_salida_activa)
@@ -457,21 +529,23 @@ func _on_reiniciar_pressed() -> void:
 			coche.reiniciar_estado(pos_global, _rot_salida_activa, cant_cps)
 			coche.position = _pos_salida_activa
 			coche.mostrar_sensores = _mostrar_sensores_activo
+			coche.mostrar_estela = _mostrar_estela_activo
 			if coche.cerebro is RedNeuronal:
 				(coche.cerebro as RedNeuronal)._reiniciar_instantaneas()
 	_actualizar_telemetria_hud()
+	_actualizar_camara(0.0, true)
 	if visor_red != null:
 		visor_red.actualizar_visor()
 
 
 func _on_volver_config_pressed() -> void:
-	Engine.time_scale = 1.0
+	_restaurar_reloj_motor()
 	if ResourceLoader.exists(ESCENA_CONFIGURACION):
 		get_tree().change_scene_to_file(ESCENA_CONFIGURACION)
 
 
 func _on_editar_mapa_pressed() -> void:
-	Engine.time_scale = 1.0
+	_restaurar_reloj_motor()
 	if ResourceLoader.exists(ESCENA_CREADOR):
 		get_tree().change_scene_to_file(ESCENA_CREADOR)
 
@@ -504,26 +578,75 @@ func _ajustar_escenario() -> void:
 	_actualizar_camara(0.0, true)
 
 
+func _obtener_indice_vehiculo_humano() -> int:
+	for i in range(_vehiculos.size()):
+		var coche := _vehiculos[i]
+		if coche != null and is_instance_valid(coche) and (coche.es_humano or coche.control_manual):
+			return i
+	return -1
+
+
+func esta_en_camara_carreras() -> bool:
+	if _indice_inspeccionado >= 0:
+		if _indice_inspeccionado < _vehiculos.size():
+			var coche_sel := _vehiculos[_indice_inspeccionado]
+			return coche_sel != null and is_instance_valid(coche_sel) and (coche_sel.es_humano or coche_sel.control_manual)
+		return false
+	return _obtener_indice_vehiculo_humano() >= 0
+
+
+func _calcular_objetivo_camara_carreras(coche: VehiculoAgente) -> Dictionary:
+	var dir_frente := Vector2.RIGHT.rotated(coche.rotation)
+	var factor_vel := clampf(coche.velocidad_actual / maxf(coche.vel_max, 1.0), 0.0, 1.0)
+	var look_ahead := LOOK_AHEAD_BASE + LOOK_AHEAD_VELOCIDAD * factor_vel
+	var zoom_carr := _cam_zoom_completo * FACTOR_ZOOM_CARRERA_HUMANA
+	return {
+		"pos": coche.position + dir_frente * look_ahead,
+		"zoom": Vector2(zoom_carr, zoom_carr),
+		"rot": coche.rotation + PI * 0.5,
+	}
+
+
 func _actualizar_camara(delta: float, inmediato: bool = false) -> void:
 	if camara_pista == null:
 		return
 	camara_pista.enabled = true
+	camara_pista.ignore_rotation = false
 
 	var objetivo_pos := _cam_pos_completa
 	var objetivo_zoom := Vector2(_cam_zoom_completo, _cam_zoom_completo)
+	var objetivo_rot := 0.0
 
 	if _indice_inspeccionado >= 0:
 		if _indice_inspeccionado < _vehiculos.size() and is_instance_valid(_vehiculos[_indice_inspeccionado]):
-			objetivo_pos = _vehiculos[_indice_inspeccionado].position
-			var zoom_insp := _cam_zoom_completo * FACTOR_ZOOM_INSPECCION
-			objetivo_zoom = Vector2(zoom_insp, zoom_insp)
+			var coche_insp := _vehiculos[_indice_inspeccionado]
+			if coche_insp.es_humano or coche_insp.control_manual:
+				var obj_carr := _calcular_objetivo_camara_carreras(coche_insp)
+				objetivo_pos = obj_carr["pos"]
+				objetivo_zoom = obj_carr["zoom"]
+				objetivo_rot = obj_carr["rot"]
+			else:
+				objetivo_pos = coche_insp.position
+				var zoom_insp := _cam_zoom_completo * FACTOR_ZOOM_INSPECCION
+				objetivo_zoom = Vector2(zoom_insp, zoom_insp)
+				objetivo_rot = 0.0
 		else:
 			_seleccionar_vehiculo_inspeccion(-1)
+	else:
+		var idx_humano := _obtener_indice_vehiculo_humano()
+		if idx_humano >= 0:
+			var obj_carr := _calcular_objetivo_camara_carreras(_vehiculos[idx_humano])
+			objetivo_pos = obj_carr["pos"]
+			objetivo_zoom = obj_carr["zoom"]
+			objetivo_rot = obj_carr["rot"]
 
 	if inmediato:
 		camara_pista.position = objetivo_pos
 		camara_pista.zoom = objetivo_zoom
+		camara_pista.rotation = objetivo_rot
 	else:
 		var t := clampf(delta * VEL_SUAVIZADO_CAMARA, 0.0, 1.0)
+		var t_rot := clampf(delta * VEL_SUAVIZADO_ROTACION_CAMARA, 0.0, 1.0)
 		camara_pista.position = camara_pista.position.lerp(objetivo_pos, t)
 		camara_pista.zoom = camara_pista.zoom.lerp(objetivo_zoom, t)
+		camara_pista.rotation = lerp_angle(camara_pista.rotation, objetivo_rot, t_rot)

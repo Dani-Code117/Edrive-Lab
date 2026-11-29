@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CerebroEntrenado" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Ia/CerebroEntrenado.gd" id="1_1l2v8"]
+
+[resource]
+script = ExtResource("1_1l2v8")
+nivel = 6
+titulo = "Nivel 6 — Trazada Estable"
+descripcion_educativa = "Estabiliza la dirección usando los sensores laterales de ±45°."
+pesos_oculta = PackedFloat64Array(-0.035891246, -2.99107529129833, -6, -7, -6, 0, 0, 0, 0, 0, 0, 0, 0, -0.02489286, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.030197315, -6, -7, -6, -3, 0, 0, 0, 0, 0, 0, 0, 0, -0.75, 0, 0, 0, 0, 0, 0.003011197, 0, 0, 0, 0.7153540663421154, 0, 0, -0.012890866, -2.6, 3.4, 0.027193364, 0, 0.75, 0, 0, 0, 0, 0, 0, 0, 0, 0.016955279, -0.75, 0, 0, 0, -2.6, -3.4, 0, 0, 0, 0, 0, 0.7, 1.1, 2.4, 1.1, 0.7, 0, 0, 0, 0, 0, 0, 0, 0, -7.8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4.5, 0.0026001048, -5.5, 0, 0, 0, 0, 0, 0.0005505204, 0, 0, 0, 0, 0, 0, 0.9, 2.2, 0.9461619794368744, 0, 0, 0, 0, 0, 0, 0, 0, 3, 8.987103479914367, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+sesgos_oculta = PackedFloat64Array(2.2, 2.2, -0.3, 3, 4.15, 1.15, -1.1, -1.1)
+pesos_salida = PackedFloat64Array(0, -0.008182931, 0, 0, 3, 2.8, -0.45, 2.8, 2.6, -2.6, 2.15, -2.15, 0, 0, 0, 0)
+sesgos_salida = PackedFloat64Array(-4.9, 0)
+fitness_alcanzado = 8895.03867706566
