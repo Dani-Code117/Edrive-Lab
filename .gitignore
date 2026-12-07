@@ -7,3 +7,6 @@ export_presets.cfg
 # Godot MCP Toolkit & configuración local
 addons/godot_mcp_toolkit/
 .mcp.json
+
+# Binarios exportados (>100 MB, fuera de GitHub)
+Build/

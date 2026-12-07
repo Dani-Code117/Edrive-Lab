@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_yitit"]
+
+[resource]
+script = ExtResource("1_yitit")
+id = 50
+clave = "superdeportivo_duro"
+nombre = "Superdeportivo Duro"
+categoria = "Estratificado"
+descripcion = "Prestaciones altísimas de motor y freno con agarre limitado y control intermedio."
+velocidad_maxima = 0.92
+aceleracion = 0.86
+frenado = 0.92
+control = 0.52
+agarre = 0.36

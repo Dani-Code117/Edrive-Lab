@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_it81w"]
+
+[resource]
+script = ExtResource("1_it81w")
+id = 43
+clave = "clasico_pesado"
+nombre = "Clásico Pesado"
+categoria = "Estratificado"
+descripcion = "Velocidad media con respuesta lenta de acelerador, freno y dirección."
+velocidad_maxima = 0.54
+aceleracion = 0.14
+frenado = 0.34
+control = 0.34
+agarre = 0.44

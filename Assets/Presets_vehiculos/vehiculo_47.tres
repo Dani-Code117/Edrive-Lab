@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_n3t2m"]
+
+[resource]
+script = ExtResource("1_n3t2m")
+id = 47
+clave = "roadster_brisa"
+nombre = "Roadster Brisa"
+categoria = "Estratificado"
+descripcion = "Velocidad media-alta con respuesta moderada y tendencia a deslizar."
+velocidad_maxima = 0.72
+aceleracion = 0.58
+frenado = 0.52
+control = 0.38
+agarre = 0.18

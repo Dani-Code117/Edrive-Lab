@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_k13ke"]
+
+[resource]
+script = ExtResource("1_k13ke")
+id = 48
+clave = "gran_turismo"
+nombre = "Gran Turismo"
+categoria = "Estratificado"
+descripcion = "Alto crucero en recta con dirección muy pesada y buen equilibrio de frenada."
+velocidad_maxima = 0.82
+aceleracion = 0.54
+frenado = 0.68
+control = 0.14
+agarre = 0.62

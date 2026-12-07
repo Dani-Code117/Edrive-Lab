@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_ncrhi"]
+
+[resource]
+script = ExtResource("1_ncrhi")
+id = 30
+clave = "arrancador_sin_freno"
+nombre = "Arrancador Sin Freno"
+categoria = "Esquina/Asimétrico"
+descripcion = "Asimetría extrema aceleración máxima (1.00) frente a frenado casi nulo (0.05)."
+velocidad_maxima = 0.65
+aceleracion = 1.0
+frenado = 0.05
+control = 0.65
+agarre = 0.7

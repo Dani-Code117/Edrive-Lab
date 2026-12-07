@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_vmcyy"]
+
+[resource]
+script = ExtResource("1_vmcyy")
+id = 36
+clave = "furgon_inercia"
+nombre = "Furgón de Inercia"
+categoria = "Estratificado"
+descripcion = "Perfil lento y pesado en todas las respuestas con adherencia media-baja."
+velocidad_maxima = 0.16
+aceleracion = 0.18
+frenado = 0.22
+control = 0.28
+agarre = 0.42

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_vqrp8"]
+
+[resource]
+script = ExtResource("1_vqrp8")
+id = 8
+clave = "crucero_lento_arranque"
+nombre = "Crucero Lento Arranque"
+categoria = "Extremo"
+descripcion = "Velocidad punta máxima con aceleración mínima (0.00) y sólida capacidad de frenado y agarre."
+velocidad_maxima = 1.0
+aceleracion = 0.0
+frenado = 0.8
+control = 0.7
+agarre = 0.8

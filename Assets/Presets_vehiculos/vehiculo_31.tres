@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_1v18u"]
+
+[resource]
+script = ExtResource("1_1v18u")
+id = 31
+clave = "freno_ancla_diesel"
+nombre = "Freno Ancla Diésel"
+categoria = "Esquina/Asimétrico"
+descripcion = "Asimetría inversa: aceleración mínima (0.08) con frenada máxima instantánea (1.00)."
+velocidad_maxima = 0.72
+aceleracion = 0.08
+frenado = 1.0
+control = 0.6
+agarre = 0.75

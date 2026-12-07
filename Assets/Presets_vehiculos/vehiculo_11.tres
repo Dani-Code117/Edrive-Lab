@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_5el1v"]
+
+[resource]
+script = ExtResource("1_5el1v")
+id = 11
+clave = "micro_tecnico"
+nombre = "Micro Técnico"
+categoria = "Agarre/Lento"
+descripcion = "Compacto ágil de velocidad moderada-baja y agarre elevado para pasillos estrechos."
+velocidad_maxima = 0.35
+aceleracion = 0.65
+frenado = 0.75
+control = 0.85
+agarre = 0.88

@@ -14,7 +14,7 @@ config/name="Edrive-Lab"
 run/main_scene="res://Assets/Escenas/Vistas/menu_principal.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/image="uid://berbcpwwvhogd"
-config/icon="res://App/icon.svg"
+config/icon="uid://boyv8ofv87xpv"
 
 [autoload]
 

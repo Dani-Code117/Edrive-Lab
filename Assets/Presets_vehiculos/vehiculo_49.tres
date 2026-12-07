@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_28oqq"]
+
+[resource]
+script = ExtResource("1_28oqq")
+id = 49
+clave = "monoplaza_medio"
+nombre = "Monoplaza Medio"
+categoria = "Estratificado"
+descripcion = "Alta velocidad, aceleración y agarre con frenado muy débil que exige soltar pronto."
+velocidad_maxima = 0.86
+aceleracion = 0.82
+frenado = 0.12
+control = 0.74
+agarre = 0.88

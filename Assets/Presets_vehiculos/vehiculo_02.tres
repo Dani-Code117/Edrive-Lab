@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_wu6yr"]
+
+[resource]
+script = ExtResource("1_wu6yr")
+id = 2
+clave = "maximo_absoluto"
+nombre = "Máximo Absoluto"
+categoria = "Extremo"
+descripcion = "Todos los atributos al máximo absoluto (1.00); máxima velocidad, aceleración, frenada, giro y adherencia."
+velocidad_maxima = 1.0
+aceleracion = 1.0
+frenado = 1.0
+control = 1.0
+agarre = 1.0

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_4trfd"]
+
+[resource]
+script = ExtResource("1_4trfd")
+clave = "minimo_absoluto"
+nombre = "Mínimo Absoluto"
+categoria = "Extremo"
+descripcion = "Todos los atributos al mínimo absoluto (0.00); prueba límite inferior de velocidad, giro, frenado y agarre."
+velocidad_maxima = 0.0
+aceleracion = 0.0
+frenado = 0.0
+control = 0.0
+agarre = 0.0

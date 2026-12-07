@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_b35wq"]
+
+[resource]
+script = ExtResource("1_b35wq")
+id = 20
+clave = "turbo_deslizante"
+nombre = "Turbo Deslizante"
+categoria = "Velocidad/Deriva"
+descripcion = "Aceleración casi máxima con deslizamiento acusado y buena recuperación de frenada."
+velocidad_maxima = 0.8
+aceleracion = 0.95
+frenado = 0.7
+control = 0.8
+agarre = 0.2

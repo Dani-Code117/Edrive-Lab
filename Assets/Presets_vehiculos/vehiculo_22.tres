@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_3e3ft"]
+
+[resource]
+script = ExtResource("1_3e3ft")
+id = 22
+clave = "cometa_resbaladizo"
+nombre = "Cometa Resbaladizo"
+categoria = "Velocidad/Deriva"
+descripcion = "Alta velocidad con freno muy débil, dirección ágil y mínima sujeción lateral."
+velocidad_maxima = 0.76
+frenado = 0.15
+control = 0.85
+agarre = 0.1

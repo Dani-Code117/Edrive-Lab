@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_tdvdw"]
+
+[resource]
+script = ExtResource("1_tdvdw")
+id = 35
+clave = "ciclomotor_urbano"
+nombre = "Ciclomotor Urbano"
+categoria = "Estratificado"
+descripcion = "Velocidad muy baja con agilidad media-alta y buen agarre en ciudad."
+velocidad_maxima = 0.12
+aceleracion = 0.34
+frenado = 0.48
+control = 0.62
+agarre = 0.74

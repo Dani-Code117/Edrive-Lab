@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_eh4r4"]
+
+[resource]
+script = ExtResource("1_eh4r4")
+id = 10
+clave = "oruga_precisa"
+nombre = "Oruga Precisa"
+categoria = "Agarre/Lento"
+descripcion = "Velocidad muy contenida, frenado casi instantáneo y altísima adherencia lateral."
+velocidad_maxima = 0.1
+aceleracion = 0.45
+frenado = 0.95
+control = 0.75
+agarre = 0.95

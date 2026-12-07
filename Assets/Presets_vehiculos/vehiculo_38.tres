@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_45ow7"]
+
+[resource]
+script = ExtResource("1_45ow7")
+id = 38
+clave = "coupe_sereno"
+nombre = "Cupé Sereno"
+categoria = "Estratificado"
+descripcion = "Ritmo contenido, frenada fiable y comportamiento predecible en curva."
+velocidad_maxima = 0.24
+aceleracion = 0.28
+frenado = 0.64
+control = 0.44
+agarre = 0.68

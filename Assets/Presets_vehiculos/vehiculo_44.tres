@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_vsr0c"]
+
+[resource]
+script = ExtResource("1_vsr0c")
+id = 44
+clave = "rally_tierra"
+nombre = "Rally de Tierra"
+categoria = "Estratificado"
+descripcion = "Ritmo medio-alto con dirección rápida y baja adherencia estilo gravilla."
+velocidad_maxima = 0.58
+aceleracion = 0.72
+frenado = 0.44
+control = 0.78
+agarre = 0.12

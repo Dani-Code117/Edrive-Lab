@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_egwd6"]
+
+[resource]
+script = ExtResource("1_egwd6")
+id = 45
+clave = "resistencia_alpina"
+nombre = "Resistencia Alpina"
+categoria = "Estratificado"
+descripcion = "Equilibrio de resistencia: buena frenada y alto agarre con aceleración moderada."
+velocidad_maxima = 0.6
+aceleracion = 0.48
+frenado = 0.74
+control = 0.56
+agarre = 0.84

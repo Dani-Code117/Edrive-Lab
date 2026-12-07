@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_27bnn"]
+
+[resource]
+script = ExtResource("1_27bnn")
+id = 34
+clave = "agilidad_pura_base"
+nombre = "Agilidad Pura Base"
+categoria = "Esquina/Asimétrico"
+descripcion = "Base media (0.50) con giro máximo (1.00) y agarre mínimo (0.05) para probar sobreviraje."
+control = 1.0
+agarre = 0.05
