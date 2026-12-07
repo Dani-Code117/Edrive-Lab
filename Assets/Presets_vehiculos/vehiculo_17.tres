@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_h8qma"]
+
+[resource]
+script = ExtResource("1_h8qma")
+id = 17
+clave = "drifter_extremo"
+nombre = "Drifter Extremo"
+categoria = "Velocidad/Deriva"
+descripcion = "Alta velocidad, giro máximo casi instantáneo y agarre mínimo para derrapes prolongados."
+velocidad_maxima = 0.85
+aceleracion = 0.9
+frenado = 0.45
+control = 0.95
+agarre = 0.05

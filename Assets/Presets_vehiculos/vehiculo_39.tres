@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_rmihx"]
+
+[resource]
+script = ExtResource("1_rmihx")
+id = 39
+clave = "sedan_prudente"
+nombre = "Sedán Prudente"
+categoria = "Estratificado"
+descripcion = "Velocidad media-baja, frenado débil y buen agarre general."
+velocidad_maxima = 0.38
+aceleracion = 0.42
+frenado = 0.14
+control = 0.48
+agarre = 0.72

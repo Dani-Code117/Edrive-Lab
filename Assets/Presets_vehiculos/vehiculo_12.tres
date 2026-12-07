@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_pvfid"]
+
+[resource]
+script = ExtResource("1_pvfid")
+id = 12
+clave = "tractor_anclado"
+nombre = "Tractor Anclado"
+categoria = "Agarre/Lento"
+descripcion = "Casi mínima velocidad con agarre absoluto y freno potente; giro lento y estable."
+velocidad_maxima = 0.05
+aceleracion = 0.25
+frenado = 0.9
+control = 0.3
+agarre = 1.0

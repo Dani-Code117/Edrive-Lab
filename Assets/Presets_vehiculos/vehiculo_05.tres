@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_fcioc"]
+
+[resource]
+script = ExtResource("1_fcioc")
+id = 5
+clave = "bala_inercia_pura"
+nombre = "Bala Inercia Pura"
+categoria = "Extremo"
+descripcion = "Velocidad punta máxima con aceleración y frenado mínimos; exige anticipación extrema al frenar."
+velocidad_maxima = 1.0
+aceleracion = 0.0
+frenado = 0.0

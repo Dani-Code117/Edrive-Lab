@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_yhaj1"]
+
+[resource]
+script = ExtResource("1_yhaj1")
+id = 40
+clave = "berlineta_agil"
+nombre = "Berlineta Ágil"
+categoria = "Estratificado"
+descripcion = "Buena aceleración y giro vivo combinados con baja adherencia lateral."
+velocidad_maxima = 0.32
+aceleracion = 0.68
+frenado = 0.36
+control = 0.86
+agarre = 0.16

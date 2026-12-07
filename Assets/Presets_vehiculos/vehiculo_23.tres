@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_eq8am"]
+
+[resource]
+script = ExtResource("1_eq8am")
+id = 23
+clave = "bobsled_asfalto"
+nombre = "Bobsled de Asfalto"
+categoria = "Velocidad/Deriva"
+descripcion = "Rápido, con giro lento, freno bajo y deriva amplia de radio largo."
+velocidad_maxima = 0.88
+aceleracion = 0.4
+frenado = 0.3
+control = 0.25
+agarre = 0.18

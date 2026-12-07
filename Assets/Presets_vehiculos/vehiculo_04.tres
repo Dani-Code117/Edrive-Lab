@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_vgeqm"]
+
+[resource]
+script = ExtResource("1_vgeqm")
+id = 4
+clave = "tortuga_hiperreactiva"
+nombre = "Tortuga Hiperreactiva"
+categoria = "Extremo"
+descripcion = "Velocidad mínima con respuesta máxima en aceleración, frenado, giro y agarre; ideal para curvas cerradas."
+velocidad_maxima = 0.0
+aceleracion = 1.0
+frenado = 1.0
+control = 1.0
+agarre = 1.0

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_uelud"]
+
+[resource]
+script = ExtResource("1_uelud")
+id = 26
+clave = "lancha_pesada"
+nombre = "Lancha Pesada"
+categoria = "Esquina/Asimétrico"
+descripcion = "Dirección muy lenta combinada con poco freno y bajo agarre; anticipación obligatoria."
+velocidad_maxima = 0.7
+aceleracion = 0.55
+frenado = 0.2
+control = 0.1
+agarre = 0.25

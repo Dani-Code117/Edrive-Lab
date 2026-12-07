@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_5xbws"]
+
+[resource]
+script = ExtResource("1_5xbws")
+id = 37
+clave = "carguero_compacto"
+nombre = "Carguero Compacto"
+categoria = "Estratificado"
+descripcion = "Velocidad baja con frenado muy potente, giro lento y agarre intermedio."
+velocidad_maxima = 0.18
+aceleracion = 0.52
+frenado = 0.84
+control = 0.16
+agarre = 0.58

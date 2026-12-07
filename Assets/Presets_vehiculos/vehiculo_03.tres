@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_ynx62"]
+
+[resource]
+script = ExtResource("1_ynx62")
+id = 3
+clave = "cohete_sin_control"
+nombre = "Cohete Sin Control"
+categoria = "Extremo"
+descripcion = "Velocidad y aceleración máximas con frenado, control y agarre en cero; caso extremo de deriva e inercia."
+velocidad_maxima = 1.0
+aceleracion = 1.0
+frenado = 0.0
+control = 0.0
+agarre = 0.0

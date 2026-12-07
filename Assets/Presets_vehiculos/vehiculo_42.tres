@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_sgbfh"]
+
+[resource]
+script = ExtResource("1_sgbfh")
+id = 42
+clave = "buggy_dunas"
+nombre = "Buggy de Dunas"
+categoria = "Estratificado"
+descripcion = "Aceleración alta sobre superficie suelta con frenado suave y velocidad media."
+velocidad_maxima = 0.48
+aceleracion = 0.88
+frenado = 0.26
+control = 0.64
+agarre = 0.28

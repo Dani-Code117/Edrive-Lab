@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_s1614"]
+
+[resource]
+script = ExtResource("1_s1614")
+id = 14
+clave = "compacto_ferreo"
+nombre = "Compacto Férreo"
+categoria = "Agarre/Lento"
+descripcion = "Giro muy rápido, alta adherencia y frenada moderada para maniobras cerradas."
+velocidad_maxima = 0.2
+frenado = 0.4
+control = 0.95
+agarre = 0.9

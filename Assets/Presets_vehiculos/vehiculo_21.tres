@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_4qtxe"]
+
+[resource]
+script = ExtResource("1_4qtxe")
+id = 21
+clave = "flecha_trasera"
+nombre = "Flecha Trasera"
+categoria = "Velocidad/Deriva"
+descripcion = "Muy rápido y con buen freno, pero dirección pesada y agarre bajo en apoyos fuertes."
+velocidad_maxima = 0.9
+aceleracion = 0.6
+frenado = 0.85
+control = 0.4
+agarre = 0.3

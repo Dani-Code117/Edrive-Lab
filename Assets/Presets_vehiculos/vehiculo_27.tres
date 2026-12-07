@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_y4d3p"]
+
+[resource]
+script = ExtResource("1_y4d3p")
+id = 27
+clave = "transatlantico_lento"
+nombre = "Transatlántico Lento"
+categoria = "Esquina/Asimétrico"
+descripcion = "Velocidad media-baja con giro muy pesado (0.15) y estabilidad direccional moderada."
+velocidad_maxima = 0.4
+aceleracion = 0.3
+control = 0.15
+agarre = 0.65

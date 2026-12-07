@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_6qk3r"]
+
+[resource]
+script = ExtResource("1_6qk3r")
+id = 18
+clave = "interceptor_hielo"
+nombre = "Interceptor en Hielo"
+categoria = "Velocidad/Deriva"
+descripcion = "Casi máxima velocidad con agarre cero (0.00) y frenado bajo; comportamiento tipo hielo."
+velocidad_maxima = 0.95
+aceleracion = 0.8
+frenado = 0.25
+control = 0.6
+agarre = 0.0

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_qu7kk"]
+
+[resource]
+script = ExtResource("1_qu7kk")
+id = 29
+clave = "libelula_inestable"
+nombre = "Libélula Inestable"
+categoria = "Esquina/Asimétrico"
+descripcion = "Aceleración y control muy altos sobre chasis ligero de escasa adherencia."
+velocidad_maxima = 0.68
+aceleracion = 0.9
+frenado = 0.4
+control = 0.96
+agarre = 0.22

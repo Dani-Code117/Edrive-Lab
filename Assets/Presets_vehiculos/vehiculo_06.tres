@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_40aut"]
+
+[resource]
+script = ExtResource("1_40aut")
+id = 6
+clave = "rail_sin_frenos"
+nombre = "Raíl Sin Frenos"
+categoria = "Extremo"
+descripcion = "Alta velocidad y agarre total sobre raíles, pero sin capacidad de frenado activo adicional (0.00)."
+velocidad_maxima = 0.9
+aceleracion = 0.9
+frenado = 0.0
+control = 0.9
+agarre = 1.0

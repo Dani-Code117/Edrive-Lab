@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_tipbk"]
+
+[resource]
+script = ExtResource("1_tipbk")
+id = 15
+clave = "tanque_adherente"
+nombre = "Tanque Adherente"
+categoria = "Agarre/Lento"
+descripcion = "Muy lento en aceleración y giro, pero con agarre sólido y frenada contundente."
+velocidad_maxima = 0.15
+aceleracion = 0.15
+frenado = 0.8
+control = 0.2
+agarre = 0.82

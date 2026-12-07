@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_5x768"]
+
+[resource]
+script = ExtResource("1_5x768")
+id = 7
+clave = "hiper_patin_agil"
+nombre = "Hiper Patín Ágil"
+categoria = "Extremo"
+descripcion = "Velocidad máxima y giro instantáneo con agarre nulo; rotación rápida sobre superficie deslizante."
+velocidad_maxima = 1.0
+aceleracion = 0.9
+frenado = 0.2
+control = 1.0
+agarre = 0.0

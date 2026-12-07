@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_wl77k"]
+
+[resource]
+script = ExtResource("1_wl77k")
+id = 13
+clave = "escalador_urbano"
+nombre = "Escalador Urbano"
+categoria = "Agarre/Lento"
+descripcion = "Arranque explosivo a baja velocidad punta con alto agarre en salidas de curva."
+velocidad_maxima = 0.3
+aceleracion = 0.95
+frenado = 0.6
+control = 0.7
+agarre = 0.85

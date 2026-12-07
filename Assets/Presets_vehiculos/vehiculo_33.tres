@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_g2gc2"]
+
+[resource]
+script = ExtResource("1_g2gc2")
+id = 33
+clave = "frenado_maximo_base"
+nombre = "Frenado Máximo Base"
+categoria = "Esquina/Asimétrico"
+descripcion = "Base equilibrada (0.50) con pico exclusivo en frenado máximo (1.00)."
+frenado = 1.0

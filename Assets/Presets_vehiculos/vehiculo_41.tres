@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PresetVehiculo" format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/Vehiculos/PresetVehiculo.gd" id="1_yldrb"]
+
+[resource]
+script = ExtResource("1_yldrb")
+id = 41
+clave = "compacto_nervioso"
+nombre = "Compacto Nervioso"
+categoria = "Estratificado"
+descripcion = "Velocidad media con dirección muy reactiva y agarre medio-bajo."
+velocidad_maxima = 0.42
+aceleracion = 0.66
+frenado = 0.58
+control = 0.92
+agarre = 0.38
