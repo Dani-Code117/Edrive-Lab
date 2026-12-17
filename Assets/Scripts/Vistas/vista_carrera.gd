@@ -23,20 +23,20 @@ const VEL_SUAVIZADO_ROTACION_CAMARA: float = 8.0
 @onready var btn_vel_1x: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad/BtnVel1x
 @onready var btn_vel_2x: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad/BtnVel2x
 @onready var btn_vel_4x: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad/BtnVel4x
-@onready var btn_rayos: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnRayos
-@onready var btn_estela: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnEstela
 @onready var btn_reiniciar: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnReiniciar
 @onready var btn_volver_config: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnVolverConfig
 @onready var btn_editar_mapa: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnEditarMapa
+@onready var btn_pausa: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnPausa
+@onready var btn_paso: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnPaso
+@onready var btn_audio: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnAudio
+@onready var btn_lab_ml: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnLabML
+@onready var btn_ayuda: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnAyuda
 
-@onready var btn_pausa: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnPausa
-@onready var btn_paso: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnPaso
+@onready var btn_rayos: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnRayos
+@onready var btn_estela: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnEstela
 @onready var opt_meta_vueltas: OptionButton = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/OptMetaVueltas
 @onready var btn_modo_estela: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnModoEstela
 @onready var btn_ruido: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnRuido
-@onready var btn_audio: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnAudio
-@onready var btn_lab_ml: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnLabML
-@onready var btn_ayuda: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnAyuda
 @onready var lbl_estado_carrera: Label = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/LblEstadoCarrera
 
 @onready var area_pista: Control = $Layout/Cuerpo/AreaPista
@@ -679,6 +679,7 @@ func _seleccionar_vehiculo_inspeccion(indice: int) -> void:
 			btn.text = "Inspeccionando" if activo else "Inspeccionar"
 
 	_actualizar_titulo_visor()
+	_actualizar_estado_barra()
 
 
 func _actualizar_titulo_visor() -> void:
@@ -825,6 +826,7 @@ func _actualizar_telemetria_hud() -> void:
 			ui["ultimos_tiempos_txt"] = tiempos_txt
 
 	_actualizar_titulo_visor()
+	_actualizar_estado_barra()
 
 
 func _buscar_indice_vehiculo(vehiculo: VehiculoAgente) -> int:
@@ -1048,6 +1050,8 @@ func _on_ciclar_modo_estela_pressed() -> void:
 	var nombres := ["Acción", "Velocidad", "Muros", "Giro"]
 	if btn_modo_estela != null:
 		btn_modo_estela.text = "Estela: %s" % nombres[_modo_estela_activo]
+	if not _mostrar_estela_activo:
+		_on_estela_toggled(true)
 
 
 func _on_ciclar_ruido_pressed() -> void:
@@ -1107,7 +1111,9 @@ func _actualizar_estado_barra() -> void:
 	if _carrera_finalizada:
 		lbl_estado_carrera.text = "Carrera finalizada"
 	elif _carrera_pausada:
-		lbl_estado_carrera.text = "PAUSADO"
+		lbl_estado_carrera.text = "Pausada — usa +1 Tick o clic en nodos del visor"
+	elif _indice_inspeccionado < 0:
+		lbl_estado_carrera.text = "Pulsa «Inspeccionar» en un coche para ver su red 18→8→2"
 	elif _meta_vueltas_activa > 0:
 		lbl_estado_carrera.text = "Meta: %d vueltas" % _meta_vueltas_activa
 	else:
@@ -1156,6 +1162,8 @@ func _actualizar_boton_estela() -> void:
 	if btn_estela != null:
 		btn_estela.set_pressed_no_signal(_mostrar_estela_activo)
 		btn_estela.text = "Estela: ON" if _mostrar_estela_activo else "Estela: OFF"
+	if btn_modo_estela != null:
+		btn_modo_estela.modulate.a = 1.0 if _mostrar_estela_activo else 0.60
 
 
 func _on_reiniciar_pressed() -> void:

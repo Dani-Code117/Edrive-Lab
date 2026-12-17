@@ -160,32 +160,102 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="BtnVolverConfig" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Volver a configurar vehículos e IA"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "← Config"
+script = ExtResource("3_boton")
+
+[node name="BtnEditarMapa" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Editar el circuito actual"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Circuito"
+script = ExtResource("3_boton")
+
+[node name="BtnLabML" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(88, 28)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Abrir Estudio de Machine Learning"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Estudio ML"
+script = ExtResource("3_boton")
+
+[node name="VSepNav" type="VSeparator" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+layout_mode = 2
+
 [node name="LblTitulo" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
-theme_override_font_sizes/font_size = 17
-text = "Simulación en Vivo"
+theme_override_font_sizes/font_size = 16
+text = "③ Simulación en Vivo"
 vertical_alignment = 1
 clip_text = true
 
+[node name="BtnPausa" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(84, 28)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Pausar o reanudar la simulación"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+toggle_mode = true
+text = "Pausa"
+script = ExtResource("3_boton")
+
+[node name="BtnPaso" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(74, 28)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Avanzar exactamente 1 tick físico (útil en pausa)"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "+1 Tick"
+script = ExtResource("3_boton")
+
 [node name="ControlesVelocidad" type="HBoxContainer" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="LblVel" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.74, 0.84, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Vel:"
 vertical_alignment = 1
 
 [node name="BtnVel1x" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad"]
-custom_minimum_size = Vector2(36, 28)
+custom_minimum_size = Vector2(34, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -195,11 +265,11 @@ text = "1x"
 script = ExtResource("3_boton")
 
 [node name="BtnVel2x" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad"]
-custom_minimum_size = Vector2(36, 28)
+custom_minimum_size = Vector2(34, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -208,11 +278,11 @@ text = "2x"
 script = ExtResource("3_boton")
 
 [node name="BtnVel4x" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad"]
-custom_minimum_size = Vector2(36, 28)
+custom_minimum_size = Vector2(34, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -220,138 +290,24 @@ toggle_mode = true
 text = "4x"
 script = ExtResource("3_boton")
 
-[node name="BtnRayos" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
-custom_minimum_size = Vector2(92, 28)
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-toggle_mode = true
-text = "Rayos: OFF"
-script = ExtResource("3_boton")
-
-[node name="BtnEstela" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
-custom_minimum_size = Vector2(96, 28)
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-toggle_mode = true
-text = "Estela: OFF"
-script = ExtResource("3_boton")
-
 [node name="BtnReiniciar" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(82, 28)
 layout_mode = 2
 focus_mode = 0
+tooltip_text = "Reiniciar todos los vehículos en la salida"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "Reiniciar Carrera"
+text = "Reiniciar"
 script = ExtResource("3_boton")
 
-[node name="BtnVolverConfig" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
-custom_minimum_size = Vector2(0, 28)
+[node name="VSepUtil" type="VSeparator" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
 layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "← Volver a Configuración"
-script = ExtResource("3_boton")
 
-[node name="BtnEditarMapa" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "Editar Mapa"
-script = ExtResource("3_boton")
-
-[node name="HBoxSecundaria" type="HBoxContainer" parent="Layout/BarraSuperior/Margin/VBoxBarra"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="BtnPausa" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(84, 26)
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-toggle_mode = true
-text = "Pausa"
-script = ExtResource("3_boton")
-
-[node name="BtnPaso" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(76, 26)
-layout_mode = 2
-focus_mode = 0
-tooltip_text = "Avanzar exactamente 1 tick físico"
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "+1 Tick"
-script = ExtResource("3_boton")
-
-[node name="OptMetaVueltas" type="OptionButton" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(140, 26)
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-clip_text = true
-fit_to_longest_item = false
-
-[node name="BtnModoEstela" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(120, 26)
-layout_mode = 2
-focus_mode = 0
-tooltip_text = "Cambiar modo de coloración de la estela"
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "Estela: Acción"
-script = ExtResource("3_boton")
-
-[node name="BtnRuido" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(96, 26)
-layout_mode = 2
-focus_mode = 0
-tooltip_text = "Inyectar ruido gaussiano en los 14 sensores RayCast2D"
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "Ruido: 0%"
-script = ExtResource("3_boton")
-
-[node name="BtnAudio" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(88, 26)
+[node name="BtnAudio" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(84, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -363,38 +319,120 @@ toggle_mode = true
 text = "Audio: ON"
 script = ExtResource("3_boton")
 
-[node name="BtnLabML" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(82, 26)
+[node name="BtnAyuda" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(64, 28)
 layout_mode = 2
 focus_mode = 0
-tooltip_text = "Abrir Laboratorio ML"
+tooltip_text = "¿Qué está pasando? Guía y Glosario ML (pausa la carrera)"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "Lab ML"
+text = "? Guía"
 script = ExtResource("3_boton")
 
-[node name="BtnAyuda" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(34, 26)
+[node name="HBoxSecundaria" type="HBoxContainer" parent="Layout/BarraSuperior/Margin/VBoxBarra"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblGrupoVisual" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "Visual:"
+vertical_alignment = 1
+
+[node name="BtnRayos" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(90, 26)
 layout_mode = 2
 focus_mode = 0
-tooltip_text = "¿Qué está pasando? Glosario ML"
+tooltip_text = "Mostrar u ocultar los 14 sensores RayCast2D de los coches"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "?"
+toggle_mode = true
+text = "Rayos: OFF"
 script = ExtResource("3_boton")
+
+[node name="BtnEstela" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(92, 26)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Dibujar la estela de telemetría detrás de cada coche"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+toggle_mode = true
+text = "Estela: OFF"
+script = ExtResource("3_boton")
+
+[node name="BtnModoEstela" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(118, 26)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Cambia qué mide el color de la estela (Acción, Velocidad, Muros o Giro)"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Estela: Acción"
+script = ExtResource("3_boton")
+
+[node name="VSepExp" type="VSeparator" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+layout_mode = 2
+
+[node name="LblGrupoExp" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.35, 0.9)
+theme_override_font_sizes/font_size = 11
+text = "Experimento:"
+vertical_alignment = 1
+
+[node name="BtnRuido" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(92, 26)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Inyectar ruido gaussiano en los 14 sensores RayCast2D"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Ruido: 0%"
+script = ExtResource("3_boton")
+
+[node name="LblMeta" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.74, 0.84, 1)
+theme_override_font_sizes/font_size = 11
+text = "Meta:"
+vertical_alignment = 1
+
+[node name="OptMetaVueltas" type="OptionButton" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(132, 26)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+clip_text = true
+fit_to_longest_item = false
 
 [node name="LblEstadoCarrera" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.7, 0.78, 0.88, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = ""
+horizontal_alignment = 2
 vertical_alignment = 1
 clip_text = true
 

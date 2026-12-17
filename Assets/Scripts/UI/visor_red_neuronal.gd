@@ -89,7 +89,12 @@ func _gui_input(event: InputEvent) -> void:
 			queue_redraw()
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			if _tiene_ablacion_cache:
+				limpiar_ablacion()
+				accept_event()
+				return
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			var pos: Vector2 = mb.position
 			if _tiene_ablacion_cache and _rect_reset_abl.has_point(pos):
 				limpiar_ablacion()
@@ -478,6 +483,21 @@ func _draw() -> void:
 	draw_string(fuente, Vector2(x_in - 32.0, y_pie), "Sensores", HORIZONTAL_ALIGNMENT_CENTER, 64.0, 10, COLOR_TEXTO_TENUE)
 	draw_string(fuente, Vector2(x_hid - 32.0, y_pie), "Oculta", HORIZONTAL_ALIGNMENT_CENTER, 64.0, 10, COLOR_TEXTO_TENUE)
 	draw_string(fuente, Vector2(x_out - 32.0, y_pie), "Salida", HORIZONTAL_ALIGNMENT_CENTER, 64.0, 10, COLOR_TEXTO_TENUE)
+
+	if not tiene_vehiculo:
+		var ov_w := minf(size.x - 24.0, 250.0)
+		var ov_h := 88.0
+		var ov_rect := Rect2((size.x - ov_w) * 0.5, area_top + (area_h - ov_h) * 0.5, ov_w, ov_h)
+		draw_rect(ov_rect, Color(0.04, 0.065, 0.105, 0.92), true)
+		draw_rect(ov_rect, Color(0.0, 0.898, 1.0, 0.75), false, 1.3)
+		draw_string(fuente, Vector2(ov_rect.position.x + 8.0, ov_rect.position.y + 22.0), "Pulsa «Inspeccionar» en una tarjeta", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 11, COLOR_POSITIVO)
+		draw_string(fuente, Vector2(ov_rect.position.x + 8.0, ov_rect.position.y + 38.0), "para ver su red neuronal en vivo", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 10, COLOR_TEXTO)
+		draw_string(fuente, Vector2(ov_rect.position.x + 8.0, ov_rect.position.y + 58.0), "• Hover en nodo: fórmula matemática", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 10, COLOR_TEXTO_TENUE)
+		draw_string(fuente, Vector2(ov_rect.position.x + 8.0, ov_rect.position.y + 74.0), "• Clic en nodo: apagar (ablación)", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 10, COLOR_TEXTO_TENUE)
+	elif tiene_red:
+		var guia_txt := "Ablación activa (clic der. = restaurar)" if _tiene_ablacion_cache else "Clic = apagar nodo · Hover = fórmula"
+		var guia_col := Color(0.98, 0.72, 0.28, 0.95) if _tiene_ablacion_cache else Color(0.56, 0.68, 0.78, 0.85)
+		draw_string(fuente, Vector2(8.0, header_h + 12.0), guia_txt, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 9, guia_col)
 
 	if not _aviso_temporal.is_empty():
 		var r_aviso := Rect2(8.0, header_h + 4.0, size.x - 16.0, 20.0)

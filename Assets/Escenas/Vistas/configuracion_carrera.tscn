@@ -258,15 +258,22 @@ theme_override_constants/separation = 12
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 17
-text = "← Editar Mapa"
+theme_override_font_sizes/font_size = 15
+text = "← Circuito"
 script = ExtResource("3_1uoyc")
+
+[node name="LblPasosV3" type="Label" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1797426385]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "① Circuito  ›  ② Vehículos e IA  ›  ③ Carrera"
+vertical_alignment = 1
 
 [node name="LblTitulo" type="Label" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1232574096]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
-text = "Personalización de Vehículos"
+theme_override_font_sizes/font_size = 20
+text = "② Configurar Vehículos e IA"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -274,19 +281,19 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_verde_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_verde_hover")
-text = "INICIAR SIMULACIÓN →"
+text = "Iniciar Carrera →"
 script = ExtResource("3_1uoyc")
 
 [node name="BtnAyuda" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=605652646]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(68, 34)
 layout_mode = 2
-tooltip_text = "¿Qué está pasando? Glosario ML"
+tooltip_text = "¿Qué está pasando? Guía y Glosario ML"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
-text = "?"
+theme_override_font_sizes/font_size = 14
+text = "? Guía"
 script = ExtResource("3_1uoyc")
 
 [node name="Contenido" type="MarginContainer" parent="Layout" unique_id=314234883]
@@ -372,9 +379,23 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="OptPresetMapaVista3" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304430]
+[node name="FilaMapa" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304432]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblFilaMapa" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/FilaMapa" unique_id=1921304433]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.74, 0.85, 1)
+theme_override_font_sizes/font_size = 12
+text = "Pista:"
+vertical_alignment = 1
+
+[node name="OptPresetMapaVista3" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/FilaMapa" unique_id=1921304430]
 custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Cambia rápidamente a cualquiera de los 50 circuitos predefinidos"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
@@ -384,9 +405,23 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
 clip_text = true
 fit_to_longest_item = false
 
-[node name="OptMetaVueltasVista3" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304431]
+[node name="FilaVueltas" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304434]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblFilaVueltas" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/FilaVueltas" unique_id=1921304435]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.74, 0.85, 1)
+theme_override_font_sizes/font_size = 12
+text = "Meta:"
+vertical_alignment = 1
+
+[node name="OptMetaVueltasVista3" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/FilaVueltas" unique_id=1921304431]
 custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Define cuántas vueltas se necesitan para ganar o elige Modo Libre"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
@@ -488,7 +523,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
 theme_override_font_sizes/font_size = 11
-text = "ARQUETIPO"
+text = "FÍSICA (ARQUETIPO)"
 
 [node name="LblArquetipo" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionArquetipos/HeaderArq" unique_id=2100000104]
 layout_mode = 2
@@ -568,9 +603,23 @@ toggle_mode = true
 text = "Técnico"
 script = ExtResource("3_1uoyc")
 
-[node name="OptPresetVehiculo" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000120]
+[node name="HBoxPresetVeh" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000130]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblPresetVeh" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionArquetipos/HBoxPresetVeh" unique_id=2100000131]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.74, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Preset:"
+vertical_alignment = 1
+
+[node name="OptPresetVehiculo" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionArquetipos/HBoxPresetVeh" unique_id=2100000120]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Carga una combinación física predefinida de 50 vehículos"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
@@ -633,7 +682,7 @@ script = ExtResource("3_1uoyc")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
 theme_override_font_sizes/font_size = 11
-text = "NIVEL DE INTELIGENCIA (IA)"
+text = "PILOTO / CEREBRO IA"
 
 [node name="OptNivelIA" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA" unique_id=1212177813]
 custom_minimum_size = Vector2(0, 26)
@@ -647,9 +696,23 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
 clip_text = true
 fit_to_longest_item = false
 
-[node name="OptCerebroCustom" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000121]
+[node name="HBoxCerebroCustom" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000132]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblCerebroProp" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA/HBoxCerebroCustom" unique_id=2100000133]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.74, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Propio:"
+vertical_alignment = 1
+
+[node name="OptCerebroCustom" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA/HBoxCerebroCustom" unique_id=2100000121]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Selecciona un cerebro entrenado por ti en el Estudio ML"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
@@ -740,7 +803,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
 theme_override_font_sizes/font_size = 11
-text = "ARQUETIPO"
+text = "FÍSICA (ARQUETIPO)"
 
 [node name="LblArquetipo" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionArquetipos/HeaderArq" unique_id=2100000204]
 layout_mode = 2
@@ -820,9 +883,23 @@ toggle_mode = true
 text = "Técnico"
 script = ExtResource("3_1uoyc")
 
-[node name="OptPresetVehiculo" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000220]
+[node name="HBoxPresetVeh" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000230]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblPresetVeh" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionArquetipos/HBoxPresetVeh" unique_id=2100000231]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.74, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Preset:"
+vertical_alignment = 1
+
+[node name="OptPresetVehiculo" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionArquetipos/HBoxPresetVeh" unique_id=2100000220]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Carga una combinación física predefinida de 50 vehículos"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
@@ -885,7 +962,7 @@ script = ExtResource("3_1uoyc")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
 theme_override_font_sizes/font_size = 11
-text = "NIVEL DE INTELIGENCIA (IA)"
+text = "PILOTO / CEREBRO IA"
 
 [node name="OptNivelIA" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA" unique_id=1095702988]
 custom_minimum_size = Vector2(0, 26)
@@ -899,9 +976,23 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
 clip_text = true
 fit_to_longest_item = false
 
-[node name="OptCerebroCustom" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000221]
+[node name="HBoxCerebroCustom" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000232]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblCerebroProp" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA/HBoxCerebroCustom" unique_id=2100000233]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.74, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Propio:"
+vertical_alignment = 1
+
+[node name="OptCerebroCustom" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA/HBoxCerebroCustom" unique_id=2100000221]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Selecciona un cerebro entrenado por ti en el Estudio ML"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
@@ -992,7 +1083,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
 theme_override_font_sizes/font_size = 11
-text = "ARQUETIPO"
+text = "FÍSICA (ARQUETIPO)"
 
 [node name="LblArquetipo" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionArquetipos/HeaderArq" unique_id=2100000304]
 layout_mode = 2
@@ -1072,9 +1163,23 @@ toggle_mode = true
 text = "Técnico"
 script = ExtResource("3_1uoyc")
 
-[node name="OptPresetVehiculo" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000320]
+[node name="HBoxPresetVeh" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000330]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblPresetVeh" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionArquetipos/HBoxPresetVeh" unique_id=2100000331]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.74, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Preset:"
+vertical_alignment = 1
+
+[node name="OptPresetVehiculo" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionArquetipos/HBoxPresetVeh" unique_id=2100000320]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Carga una combinación física predefinida de 50 vehículos"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
@@ -1137,7 +1242,7 @@ script = ExtResource("3_1uoyc")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
 theme_override_font_sizes/font_size = 11
-text = "NIVEL DE INTELIGENCIA (IA)"
+text = "PILOTO / CEREBRO IA"
 
 [node name="OptNivelIA" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA" unique_id=305965445]
 custom_minimum_size = Vector2(0, 26)
@@ -1151,9 +1256,23 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
 clip_text = true
 fit_to_longest_item = false
 
-[node name="OptCerebroCustom" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000321]
+[node name="HBoxCerebroCustom" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000332]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblCerebroProp" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA/HBoxCerebroCustom" unique_id=2100000333]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.74, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Propio:"
+vertical_alignment = 1
+
+[node name="OptCerebroCustom" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA/HBoxCerebroCustom" unique_id=2100000321]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Selecciona un cerebro entrenado por ti en el Estudio ML"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")

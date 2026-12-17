@@ -19,8 +19,8 @@ const ATRIBUTOS_FISICOS: Array[Dictionary] = [
 @onready var panel_glosario: Control = $PanelGlosario
 @onready var lienzo_minimapa: Control = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/MarcoMinimapa/LienzoMinimapa
 @onready var lbl_minimapa_vacio: Label = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/MarcoMinimapa/LienzoMinimapa/LblMinimapaVacio
-@onready var opt_preset_mapa: OptionButton = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/OptPresetMapaVista3
-@onready var opt_meta_vueltas: OptionButton = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/OptMetaVueltasVista3
+@onready var opt_preset_mapa: OptionButton = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/FilaMapa/OptPresetMapaVista3
+@onready var opt_meta_vueltas: OptionButton = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/FilaVueltas/OptMetaVueltasVista3
 @onready var lbl_stats_pista: Label = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/LblStatsPista
 @onready var lbl_aviso: Label = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/LblAviso
 @onready var contenedor_tarjetas: HBoxContainer = $Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas
@@ -243,8 +243,8 @@ func _configurar_tarjeta(tarjeta: PanelContainer, indice: int, textura_coche: Te
 	var btn_modo_ia: Button = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/HBoxModo/BtnModoIA")
 	var btn_modo_humano: Button = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/HBoxModo/BtnModoHumano")
 	var opt_ia: OptionButton = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/OptNivelIA")
-	var opt_preset_veh: OptionButton = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionArquetipos/OptPresetVehiculo")
-	var opt_cerebro_custom: OptionButton = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/OptCerebroCustom")
+	var opt_preset_veh: OptionButton = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionArquetipos/HBoxPresetVeh/OptPresetVehiculo")
+	var opt_cerebro_custom: OptionButton = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/HBoxCerebroCustom/OptCerebroCustom")
 	var lbl_estado_ia: Label = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/LblEstadoIA")
 	var lbl_desc_ia: Label = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/LblDescIA")
 
@@ -294,6 +294,14 @@ func _configurar_tarjeta(tarjeta: PanelContainer, indice: int, textura_coche: Te
 		slider.value = valor_inicial
 		lbl_val.text = "%.2f" % slider.value
 		slider.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var tooltips_atr := {
+			"velocidad_maxima": "Velocidad máxima punta que puede alcanzar el vehículo.",
+			"aceleracion": "Qué tan rápido gana velocidad al acelerar.",
+			"frenado": "Capacidad de deceleración antes de curvas cerradas.",
+			"control": "Velocidad de giro angular del volante.",
+			"agarre": "Adherencia lateral en curva (valores bajos producen drift).",
+		}
+		slider.tooltip_text = str(tooltips_atr.get(clave, etiqueta))
 		slider.value_changed.connect(func(v: float):
 			DatosSimulacion.config_vehiculos[indice][clave] = v
 			lbl_val.text = "%.2f" % v
@@ -332,7 +340,7 @@ func _configurar_tarjeta(tarjeta: PanelContainer, indice: int, textura_coche: Te
 
 	# Selector de los 50 presets de vehículo
 	opt_preset_veh.clear()
-	opt_preset_veh.add_item("Preset 1..50 (Opcional)", 0)
+	opt_preset_veh.add_item("50 perfiles físicos...", 0)
 	for preset_v: PresetVehiculo in _presets_vehiculos:
 		opt_preset_veh.add_item("#%02d %s" % [preset_v.id, preset_v.nombre], preset_v.id)
 	opt_preset_veh.select(0)
@@ -357,7 +365,10 @@ func _configurar_tarjeta(tarjeta: PanelContainer, indice: int, textura_coche: Te
 	_actualizar_estado_ia(nivel_actual, lbl_desc_ia, lbl_estado_ia)
 
 	opt_cerebro_custom.clear()
-	opt_cerebro_custom.add_item("Cerebro: Por Nivel (1..10)", 0)
+	if _cerebros_custom.is_empty():
+		opt_cerebro_custom.add_item("Ninguno (entrena en Estudio ML)", 0)
+	else:
+		opt_cerebro_custom.add_item("Usar Nivel IA (1–10)", 0)
 	for c_idx in range(_cerebros_custom.size()):
 		opt_cerebro_custom.add_item("Lab: %s" % str(_cerebros_custom[c_idx]["nombre"]), c_idx + 1)
 	var cerebro_activo: Variant = cfg.get("cerebro_custom", null)
@@ -693,7 +704,7 @@ func _on_iniciar_pressed() -> void:
 func _configurar_controles_minimapa() -> void:
 	if opt_preset_mapa != null:
 		opt_preset_mapa.clear()
-		opt_preset_mapa.add_item("Seleccionar Mapa (1..50)...", 0)
+		opt_preset_mapa.add_item("Cambiar (50 presets)...", 0)
 		for preset: MapaPreset in _presets_mapas:
 			opt_preset_mapa.add_item("#%02d %s (%dx%d)" % [preset.id, preset.nombre, preset.grosor_celdas, preset.grosor_celdas], preset.id)
 		opt_preset_mapa.select(0)
