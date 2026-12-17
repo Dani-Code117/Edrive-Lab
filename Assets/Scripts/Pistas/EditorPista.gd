@@ -632,6 +632,20 @@ func _on_overlay_draw() -> void:
 			if not celdas_asfalto.has(c + Vector2i(1, 0)):
 				overlay.draw_line(p + Vector2(tam, 0), p + Vector2(tam, tam), col_borde, 2.0)
 
+		# 2b. Guía visual cuando el tablero está vacío
+		if celdas_asfalto.is_empty():
+			var fuente := ThemeDB.fallback_font
+			if fuente != null:
+				var caja_w := 340.0
+				var caja_h := 112.0
+				var caja_rect := Rect2((ancho_px - caja_w) * 0.5, (alto_px - caja_h) * 0.5, caja_w, caja_h)
+				overlay.draw_rect(caja_rect, Color(0.055, 0.082, 0.125, 0.88), true)
+				overlay.draw_rect(caja_rect, Color(0.0, 0.898, 1.0, 0.72), false, 1.5)
+				overlay.draw_string(fuente, Vector2(caja_rect.position.x + 12.0, caja_rect.position.y + 28.0), "Lienzo vacío — Crea o elige tu circuito", HORIZONTAL_ALIGNMENT_CENTER, caja_w - 24.0, 14, Color(0.0, 0.898, 1.0, 1.0))
+				overlay.draw_string(fuente, Vector2(caja_rect.position.x + 14.0, caja_rect.position.y + 52.0), "1. Dibuja un lazo cerrado con el Pincel (clic der. borra)", HORIZONTAL_ALIGNMENT_CENTER, caja_w - 28.0, 11, Color(0.88, 0.92, 0.97, 1.0))
+				overlay.draw_string(fuente, Vector2(caja_rect.position.x + 14.0, caja_rect.position.y + 72.0), "2. Selecciona «Colocar Meta» y haz clic sobre el asfalto", HORIZONTAL_ALIGNMENT_CENTER, caja_w - 28.0, 11, Color(0.88, 0.92, 0.97, 1.0))
+				overlay.draw_string(fuente, Vector2(caja_rect.position.x + 14.0, caja_rect.position.y + 94.0), "— o elige un circuito listo en el panel izquierdo —", HORIZONTAL_ALIGNMENT_CENTER, caja_w - 28.0, 11, Color(0.62, 0.74, 0.86, 1.0))
+
 	# 3. Previsualización de checkpoints generados si la pista es válida
 	if ultima_validacion.get("valido", false):
 		var cps: Array = ultima_validacion.get("checkpoints", [])

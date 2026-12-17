@@ -18,7 +18,7 @@ const ESCENA_CONFIGURACION := "res://Assets/Escenas/Vistas/configuracion_carrera
 @onready var btn_pincel: Button = $Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/BtnPincel
 @onready var btn_borrador: Button = $Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/BtnBorrador
 @onready var btn_meta: Button = $Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/BtnMeta
-@onready var opt_grosor: OptionButton = $Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/OptGrosor
+@onready var opt_grosor: OptionButton = $Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/HBoxGrosor/OptGrosor
 @onready var btn_arq_ovalo: Button = $Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/BtnArqOvalo
 @onready var btn_arq_enlazadas: Button = $Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/BtnArqEnlazadas
 @onready var btn_arq_horquilla: Button = $Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/BtnArqHorquilla
@@ -125,7 +125,7 @@ func _configurar_selector_grosor() -> void:
 func _configurar_selector_presets_mapas() -> void:
 	_presets_mapas = MapaPreset.cargar_todos()
 	opt_preset_mapa.clear()
-	opt_preset_mapa.add_item("Preset 1..50...", 0)
+	opt_preset_mapa.add_item("50 circuitos rápidos...", 0)
 	for preset: MapaPreset in _presets_mapas:
 		opt_preset_mapa.add_item("#%02d %s (%dx%d)" % [preset.id, preset.nombre, preset.grosor_celdas, preset.grosor_celdas], preset.id)
 	opt_preset_mapa.select(0)
@@ -282,7 +282,7 @@ func _on_confirmar_pressed() -> void:
 		_en_vista_previa = true
 		panel_lateral.visible = false
 		btn_editar.visible = true
-		btn_confirmar.text = "Continuar →"
+		btn_confirmar.text = "Continuar a Vehículos →"
 		editor_pista.mostrar_vista_previa_tilemap()
 		lbl_estado.text = "¡Pista suavizada lista! (%d checkpoints)" % validacion["checkpoints"].size()
 		lbl_estado.modulate = Color(0.45, 0.95, 0.55)

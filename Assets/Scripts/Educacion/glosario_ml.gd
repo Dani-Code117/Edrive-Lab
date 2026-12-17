@@ -64,11 +64,25 @@ const TARJETAS_GLOSARIO: Array[Dictionary] = [
 @onready var _btn_entendido: BotonAnimado = $Centro/TarjetaModal/Margen/VBoxPrincipal/Pie/BtnEntendidoGlosario
 
 var _tarjetas_nodos: Dictionary = {}
+var _estilo_tarjeta_normal: StyleBoxFlat = null
+var _estilo_tarjeta_activa: StyleBoxFlat = null
 
 
 func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_estilo_tarjeta_normal = StyleBoxFlat.new()
+	_estilo_tarjeta_normal.bg_color = Color(0.071, 0.094, 0.133, 0.94)
+	_estilo_tarjeta_normal.border_color = Color(0.165, 0.212, 0.282, 1.0)
+	_estilo_tarjeta_normal.set_border_width_all(1)
+	_estilo_tarjeta_normal.set_corner_radius_all(6)
+	_estilo_tarjeta_normal.set_content_margin_all(10)
+
+	_estilo_tarjeta_activa = _estilo_tarjeta_normal.duplicate() as StyleBoxFlat
+	_estilo_tarjeta_activa.bg_color = Color(0.06, 0.14, 0.21, 0.98)
+	_estilo_tarjeta_activa.border_color = Color(0.0, 0.898, 1.0, 1.0)
+	_estilo_tarjeta_activa.set_border_width_all(2)
+
 	_construir_tarjetas()
 	if _btn_cerrar != null:
 		_btn_cerrar.focus_mode = Control.FOCUS_NONE
@@ -100,7 +114,10 @@ func abrir(tema_clave: String = "") -> void:
 	for k in _tarjetas_nodos.keys():
 		var panel: PanelContainer = _tarjetas_nodos[k]
 		if is_instance_valid(panel):
-			panel.self_modulate = Color(1.12, 1.18, 1.25, 1.0) if (not clave.is_empty() and str(k) == clave) else Color.WHITE
+			var es_activa := (not clave.is_empty() and str(k) == clave)
+			panel.self_modulate = Color(1.12, 1.18, 1.25, 1.0) if es_activa else Color.WHITE
+			if _estilo_tarjeta_activa != null and _estilo_tarjeta_normal != null:
+				panel.add_theme_stylebox_override("panel", _estilo_tarjeta_activa if es_activa else _estilo_tarjeta_normal)
 	if not clave.is_empty() and _tarjetas_nodos.has(clave) and _scroll_tarjetas != null:
 		var objetivo: Control = _tarjetas_nodos[clave]
 		call_deferred("_desplazar_a_tarjeta", objetivo)
