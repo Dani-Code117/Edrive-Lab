@@ -192,6 +192,7 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Entrenamiento genético en vivo con 15–30 vehículos"
 mouse_default_cursor_shape = 2
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
@@ -200,13 +201,15 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_activo")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_tab_activo")
 toggle_mode = true
 button_pressed = true
-text = "1. Entrenar IA en Vivo"
+text = "1. Entrenar IA"
+clip_text = true
 script = ExtResource("3_boton")
 
 [node name="BtnTab2" type="Button" parent="Layout/BarraSuperior/Margin/HBox/TabsNav"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Matriz de Generalización 5×4 y Demo de Overfitting"
 mouse_default_cursor_shape = 2
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
@@ -214,13 +217,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_activo")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_tab_activo")
 toggle_mode = true
-text = "2. Generalización y Overfitting"
+text = "2. Generalización"
+clip_text = true
 script = ExtResource("3_boton")
 
 [node name="BtnTab3" type="Button" parent="Layout/BarraSuperior/Margin/HBox/TabsNav"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Histograma de 170 genes y comparativa Humano vs. IA"
 mouse_default_cursor_shape = 2
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
@@ -228,13 +233,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_activo")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_tab_activo")
 toggle_mode = true
-text = "3. Análisis de Genes y Carrera"
+text = "3. Genes y Carrera"
+clip_text = true
 script = ExtResource("3_boton")
 
 [node name="BtnTab4" type="Button" parent="Layout/BarraSuperior/Margin/HBox/TabsNav"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "3 retos prácticos interactivos verificables"
 mouse_default_cursor_shape = 2
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
@@ -242,7 +249,8 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_activo")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_tab_activo")
 toggle_mode = true
-text = "4. Retos Prácticos"
+text = "4. Retos"
+clip_text = true
 script = ExtResource("3_boton")
 
 [node name="VSepBarra" type="VSeparator" parent="Layout/BarraSuperior/Margin/HBox"]
@@ -320,7 +328,7 @@ horizontal_scroll_mode = 0
 [node name="VBox" type="VBoxContainer" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 5
+theme_override_constants/separation = 6
 
 [node name="LblCirc" type="Label" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 layout_mode = 2
@@ -487,9 +495,13 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_cian_btn")
 text = "Probar en Carrera"
 script = ExtResource("3_boton")
 
-[node name="LblEstadoLab" type="Label" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
+[node name="PanelEstadoLab" type="PanelContainer" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.84, 0.94, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner_guia")
+
+[node name="LblEstadoLab" type="Label" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/PanelEstadoLab"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.90, 0.97, 1)
 theme_override_font_sizes/font_size = 11
 text = "Listo para entrenar 20 agentes simultáneos."
 autowrap_mode = 2

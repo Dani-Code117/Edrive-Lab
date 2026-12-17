@@ -33,6 +33,10 @@ window/stretch/aspect="expand"
 
 enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
 
+[gui]
+
+theme/custom="res://Assets/Temas/tema_telemetria.tres"
+
 [layer_names]
 
 2d_physics/layer_1="Muros_Pasto"

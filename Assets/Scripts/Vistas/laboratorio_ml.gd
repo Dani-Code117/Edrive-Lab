@@ -54,7 +54,7 @@ const VELOCIDADES_LAB: Array[float] = [1.0, 2.0, 4.0, 8.0]
 @onready var input_nombre_cerebro: LineEdit = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/InputNombreCerebro
 @onready var btn_guardar_cerebro: Button = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesExport/BtnGuardarCerebro
 @onready var btn_probar_carrera: Button = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesExport/BtnProbarCarrera
-@onready var lbl_estado_lab: Label = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/LblEstadoLab
+@onready var lbl_estado_lab: Label = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/PanelEstadoLab/LblEstadoLab
 
 @onready var area_sim_lab: Control = $Layout/Cuerpo/TabStack/TabEntrenamiento/VBoxVisual/PanelViewport/AreaSimLab
 @onready var vp_container_lab: SubViewportContainer = $Layout/Cuerpo/TabStack/TabEntrenamiento/VBoxVisual/PanelViewport/AreaSimLab/ViewportLab
@@ -622,7 +622,7 @@ func _cerrar_y_evolucionar_generacion() -> void:
 	_instanciar_coches_generacion(not _pausado_lab)
 	_actualizar_botones_lab()
 	_aplicar_velocidad_lab()
-	lbl_estado_lab.text = "Gen %d completada | Mejor: %.0f | Prom: %.0f | Peor: %.0f" % [_generacion_actual, mejor, prom, peor]
+	lbl_estado_lab.text = "Gen %d completada\nMejor: %.0f  ·  Prom: %.0f  ·  Peor: %.0f" % [_generacion_actual, mejor, prom, peor]
 
 
 func _exportar_mejor_cerebro_recurso() -> CerebroEntrenado:
