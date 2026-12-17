@@ -258,7 +258,7 @@ func _instanciar_checkpoints() -> void:
 
 		var idx_eje := _eje_activo.find(cp_celda)
 		var radio_local := float(_radios_activos[idx_eje]) if idx_eje >= 0 and idx_eje < _radios_activos.size() else 0.0
-		var radio_cp := clampf(maxf(radio_local, _ancho_activo * 0.5) + 2.0, 16.0, 48.0)
+		var radio_cp := clampf(maxf(radio_local, _ancho_activo * 0.5) + 2.0, 16.0, 56.0)
 
 		var col_shape := cp.get_node_or_null("CollisionShape2D") as CollisionShape2D
 		if col_shape != null:
@@ -388,6 +388,11 @@ func _configurar_tarjetas_hud() -> void:
 			"lbl_vuelta": lbl_vuelta,
 			"lbl_cps": lbl_cps,
 			"btn_insp": btn_insp,
+			"ultimo_chocado": null,
+			"ultimo_estado_texto": "",
+			"ultima_vuelta": -1,
+			"ultimos_cps": -1,
+			"ultimo_cant_cps": -1,
 		})
 
 	_actualizar_telemetria_hud()
@@ -455,16 +460,29 @@ func _actualizar_telemetria_hud() -> void:
 		var lbl_vuelta: Label = ui["lbl_vuelta"]
 		var lbl_cps: Label = ui["lbl_cps"]
 
+		var estado_texto: String
 		if coche.esta_chocado:
-			var motivo := coche.motivo_choque if not coche.motivo_choque.is_empty() else "Chocado"
-			lbl_estado.text = motivo
-			lbl_estado.add_theme_color_override("font_color", Color(0.98, 0.36, 0.36, 1.0))
+			estado_texto = coche.motivo_choque if not coche.motivo_choque.is_empty() else "Chocado"
 		else:
-			lbl_estado.text = "Corriendo"
-			lbl_estado.add_theme_color_override("font_color", Color(0.32, 0.92, 0.56, 1.0))
+			estado_texto = "Corriendo"
 
-		lbl_vuelta.text = "Vuelta: %d" % coche.vuelta_actual
-		lbl_cps.text = "Checkpoints: %d (%d/vta)" % [coche.checkpoints_cruzados, cant_cps]
+		if ui.get("ultimo_chocado") != coche.esta_chocado or ui.get("ultimo_estado_texto", "") != estado_texto:
+			lbl_estado.text = estado_texto
+			if coche.esta_chocado:
+				lbl_estado.add_theme_color_override("font_color", Color(0.98, 0.36, 0.36, 1.0))
+			else:
+				lbl_estado.add_theme_color_override("font_color", Color(0.32, 0.92, 0.56, 1.0))
+			ui["ultimo_chocado"] = coche.esta_chocado
+			ui["ultimo_estado_texto"] = estado_texto
+
+		if ui.get("ultima_vuelta", -1) != coche.vuelta_actual:
+			lbl_vuelta.text = "Vuelta: %d" % coche.vuelta_actual
+			ui["ultima_vuelta"] = coche.vuelta_actual
+
+		if ui.get("ultimos_cps", -1) != coche.checkpoints_cruzados or ui.get("ultimo_cant_cps", -1) != cant_cps:
+			lbl_cps.text = "Checkpoints: %d (%d/vta)" % [coche.checkpoints_cruzados, cant_cps]
+			ui["ultimos_cps"] = coche.checkpoints_cruzados
+			ui["ultimo_cant_cps"] = cant_cps
 
 	_actualizar_titulo_visor()
 
@@ -645,8 +663,9 @@ func _actualizar_camara(delta: float, inmediato: bool = false) -> void:
 		camara_pista.zoom = objetivo_zoom
 		camara_pista.rotation = objetivo_rot
 	else:
-		var t := clampf(delta * VEL_SUAVIZADO_CAMARA, 0.0, 1.0)
-		var t_rot := clampf(delta * VEL_SUAVIZADO_ROTACION_CAMARA, 0.0, 1.0)
+		var delta_real := minf(delta / maxf(Engine.time_scale, 0.001), 0.1)
+		var t := clampf(delta_real * VEL_SUAVIZADO_CAMARA, 0.0, 1.0)
+		var t_rot := clampf(delta_real * VEL_SUAVIZADO_ROTACION_CAMARA, 0.0, 1.0)
 		camara_pista.position = camara_pista.position.lerp(objetivo_pos, t)
 		camara_pista.zoom = camara_pista.zoom.lerp(objetivo_zoom, t)
 		camara_pista.rotation = lerp_angle(camara_pista.rotation, objetivo_rot, t_rot)

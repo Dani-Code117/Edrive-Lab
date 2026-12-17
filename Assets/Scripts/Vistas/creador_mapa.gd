@@ -66,6 +66,8 @@ func _configurar_selector_grosor() -> void:
 	opt_grosor.add_item("3x3 (Estándar)", 3)
 	opt_grosor.add_item("4x4", 4)
 	opt_grosor.add_item("5x5 (Ancho)", 5)
+	opt_grosor.add_item("6x6", 6)
+	opt_grosor.add_item("7x7 (Muy Ancho)", 7)
 	opt_grosor.select(2) # 3x3 por defecto
 
 

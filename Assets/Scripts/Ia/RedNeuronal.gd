@@ -73,7 +73,7 @@ func evaluar(entradas: PackedFloat64Array) -> PackedFloat64Array:
 			v = 0.0
 		ultimas_entradas[i] = v
 
-	# 2. Capa oculta (6 neuronas): tanh(dot + bias)
+	# 2. Capa oculta (8 neuronas): tanh(dot + bias)
 	for j in range(NUM_OCULTA):
 		var suma: float = _leer_param_seguro(sesgos_oculta, j)
 		var base_idx := j * NUM_ENTRADAS
@@ -84,7 +84,7 @@ func evaluar(entradas: PackedFloat64Array) -> PackedFloat64Array:
 		ultimas_ocultas[j] = act if is_finite(act) else 0.0
 
 	# 3. Capa de salida (2 neuronas):
-	#    aceleracion = clampf((tanh(raw_0) + 1.0) * 0.5, 0.0, 1.0)
+	#    aceleracion = clampf(tanh(raw_0), -1.0, 1.0)
 	#    giro = clampf(tanh(raw_1), -1.0, 1.0)
 	var raw_salidas: Array[float] = [0.0, 0.0]
 	for k in range(NUM_SALIDA):

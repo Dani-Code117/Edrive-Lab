@@ -116,7 +116,7 @@ func establecer_herramienta(h: Herramienta) -> void:
 
 
 func establecer_grosor(grosor: int) -> void:
-	grosor_pincel = clampi(grosor, 1, 5)
+	grosor_pincel = clampi(grosor, 1, 7)
 	overlay.queue_redraw()
 
 
@@ -147,7 +147,7 @@ func cargar_arquetipo(celdas: Dictionary, meta: Vector2i, grosor: int = 3) -> vo
 	_borrando_rapido = false
 	_ultima_celda_trazo = Vector2i(-1, -1)
 
-	grosor_pincel = clampi(grosor, 1, 5)
+	grosor_pincel = clampi(grosor, 1, 7)
 	celdas_asfalto.clear()
 	_rellenar_pasto()
 

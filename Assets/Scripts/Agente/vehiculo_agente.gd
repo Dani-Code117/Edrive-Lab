@@ -262,7 +262,7 @@ func _physics_process(delta: float) -> void:
 	if esta_chocado:
 		return
 
-	if total_checkpoints > 0:
+	if total_checkpoints > 0 and not (es_humano or control_manual):
 		if not is_finite(tiempo_sin_checkpoint) or tiempo_sin_checkpoint < 0.0:
 			tiempo_sin_checkpoint = 0.0
 		tiempo_sin_checkpoint += delta
@@ -270,6 +270,8 @@ func _physics_process(delta: float) -> void:
 		if tiempo_sin_checkpoint >= max_sin_cp:
 			_marcar_chocado("Atascado")
 			return
+	elif es_humano or control_manual:
+		tiempo_sin_checkpoint = 0.0
 
 	var entradas_tick := _construir_entradas_ia()
 	ultimas_entradas_ia = entradas_tick
@@ -288,7 +290,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocidad_actual = move_toward(velocidad_actual, 0.0, tasa_frenado * delta)
 
-	rotation += giro_cmd * vel_rotacion * delta
+	if not (es_humano or control_manual) or absf(velocidad_actual) > 0.01:
+		rotation += giro_cmd * vel_rotacion * delta
 
 	var vel_objetivo := transform.x * velocidad_actual
 	velocity = velocity.lerp(vel_objetivo, clampf(factor_agarre * delta, 0.0, 1.0))
