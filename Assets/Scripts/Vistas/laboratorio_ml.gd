@@ -67,11 +67,11 @@ const VELOCIDADES_LAB: Array[float] = [1.0, 2.0, 4.0, 8.0]
 @onready var grafica_fitness: Control = $Layout/Cuerpo/TabStack/TabEntrenamiento/VBoxVisual/GraficaFitness
 
 # Tab 2: Generalización y Overfitting
-@onready var opt_cerebro_gen: OptionButton = $Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen/OptCerebroGen
-@onready var btn_ejecutar_matriz: Button = $Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen/BtnEjecutarMatriz
-@onready var btn_cancelar_eval: Button = $Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen/BtnCancelarEval
-@onready var opt_gen_overfitting: OptionButton = $Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen/OptGenOverfitting
-@onready var btn_demo_overfitting: Button = $Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen/BtnDemoOverfitting
+@onready var opt_cerebro_gen: OptionButton = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/ControlesMatriz/OptCerebroGen
+@onready var btn_ejecutar_matriz: Button = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/ControlesMatriz/BtnEjecutarMatriz
+@onready var btn_cancelar_eval: Button = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/ControlesMatriz/BtnCancelarEval
+@onready var opt_gen_overfitting: OptionButton = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox/ControlesOverfitting/OptGenOverfitting
+@onready var btn_demo_overfitting: Button = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox/ControlesOverfitting/BtnDemoOverfitting
 @onready var lbl_progreso_matriz: Label = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/LblProgresoMatriz
 @onready var grid_matriz: GridContainer = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/ScrollMatriz/GridMatriz
 @onready var lbl_resumen_overfitting: Label = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox/LblResumenOverfitting
@@ -497,11 +497,11 @@ func _on_siguiente_gen_pressed() -> void:
 
 func _actualizar_botones_lab() -> void:
 	if not _entrenando_activo:
-		btn_entrenar_pausar.text = "Iniciar"
+		btn_entrenar_pausar.text = "▶ Iniciar"
 	elif _pausado_lab:
-		btn_entrenar_pausar.text = "Reanudar"
+		btn_entrenar_pausar.text = "▶ Reanudar"
 	else:
-		btn_entrenar_pausar.text = "Pausar"
+		btn_entrenar_pausar.text = "⏸ Pausar"
 
 
 func _physics_process(_delta: float) -> void:
@@ -887,6 +887,13 @@ func _actualizar_tabla_comparativa() -> void:
 		lbl.add_theme_color_override("font_color", Color(0.7, 0.78, 0.88))
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox_tabla_comparativa.add_child(lbl)
+		var btn_ir := BotonAnimado.new()
+		btn_ir.text = "Configurar carrera Humano vs IA →"
+		btn_ir.custom_minimum_size = Vector2(260, 30)
+		btn_ir.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		btn_ir.add_theme_font_size_override("font_size", 12)
+		btn_ir.pressed.connect(_on_ir_carrera_pressed)
+		vbox_tabla_comparativa.add_child(btn_ir)
 		return
 
 	for row: Dictionary in resumen:

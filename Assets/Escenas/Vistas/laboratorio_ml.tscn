@@ -51,6 +51,86 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_activo"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.06, 0.22, 0.30, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.898, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_verde_primario"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.13, 0.40, 0.24, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.82, 0.52, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_verde_hover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.18, 0.50, 0.30, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.95, 0.65, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cian_btn"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.06, 0.17, 0.25, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.898, 1, 0.78)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner_guia"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.055, 0.10, 0.155, 0.92)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.898, 1, 0.75)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [node name="LaboratorioML" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -100,7 +180,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Laboratorio ML"
+text = "Estudio ML"
 vertical_alignment = 1
 
 [node name="TabsNav" type="HBoxContainer" parent="Layout/BarraSuperior/Margin/HBox"]
@@ -113,11 +193,14 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_activo")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_tab_activo")
 toggle_mode = true
 button_pressed = true
-text = "1. Entrenamiento"
+text = "1. Entrenar IA en Vivo"
 script = ExtResource("3_boton")
 
 [node name="BtnTab2" type="Button" parent="Layout/BarraSuperior/Margin/HBox/TabsNav"]
@@ -125,10 +208,13 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_activo")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_tab_activo")
 toggle_mode = true
-text = "2. Generalización"
+text = "2. Generalización y Overfitting"
 script = ExtResource("3_boton")
 
 [node name="BtnTab3" type="Button" parent="Layout/BarraSuperior/Margin/HBox/TabsNav"]
@@ -136,10 +222,13 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_activo")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_tab_activo")
 toggle_mode = true
-text = "3. 170 Genes"
+text = "3. Análisis de Genes y Carrera"
 script = ExtResource("3_boton")
 
 [node name="BtnTab4" type="Button" parent="Layout/BarraSuperior/Margin/HBox/TabsNav"]
@@ -147,38 +236,45 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_activo")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_tab_activo")
 toggle_mode = true
-text = "4. Retos Guiados"
+text = "4. Retos Prácticos"
 script = ExtResource("3_boton")
 
-[node name="BtnGlosario" type="Button" parent="Layout/BarraSuperior/Margin/HBox"]
-custom_minimum_size = Vector2(36, 32)
+[node name="VSepBarra" type="VSeparator" parent="Layout/BarraSuperior/Margin/HBox"]
 layout_mode = 2
-tooltip_text = "¿Qué está pasando? Glosario ML"
+
+[node name="BtnGlosario" type="Button" parent="Layout/BarraSuperior/Margin/HBox"]
+custom_minimum_size = Vector2(72, 32)
+layout_mode = 2
+tooltip_text = "¿Qué está pasando? Guía y Glosario ML"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "?"
+text = "? Guía"
 script = ExtResource("3_boton")
 
 [node name="BtnIrCarrera" type="Button" parent="Layout/BarraSuperior/Margin/HBox"]
 custom_minimum_size = Vector2(106, 32)
 layout_mode = 2
+tooltip_text = "Ir a Configurar Carrera"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cian_btn")
 text = "Config. Carrera"
 script = ExtResource("3_boton")
 
 [node name="BtnVolverMenu" type="Button" parent="Layout/BarraSuperior/Margin/HBox"]
-custom_minimum_size = Vector2(76, 32)
+custom_minimum_size = Vector2(78, 32)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Menú"
+text = "← Menú"
 script = ExtResource("3_boton")
 
 [node name="Cuerpo" type="MarginContainer" parent="Layout"]
@@ -230,14 +326,21 @@ theme_override_constants/separation = 5
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
 theme_override_font_sizes/font_size = 12
-text = "CIRCUITO DE ENTRENAMIENTO"
+text = "1. CIRCUITO DE ENTRENAMIENTO"
 
 [node name="OptCircuitoLab" type="OptionButton" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
+tooltip_text = "Elige el circuito sobre el que aprenderán los coches"
 theme_override_font_sizes/font_size = 12
 clip_text = true
 fit_to_longest_item = false
+
+[node name="LblParams" type="Label" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "2. HIPERPARÁMETROS GENÉTICOS"
 
 [node name="LblPoblacion" type="Label" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 layout_mode = 2
@@ -246,6 +349,7 @@ text = "Población: 20 coches"
 
 [node name="SliderPoblacion" type="HSlider" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 layout_mode = 2
+tooltip_text = "Cantidad de cerebros simultáneos por generación (más = mayor diversidad)"
 min_value = 15.0
 max_value = 30.0
 value = 20.0
@@ -257,6 +361,7 @@ text = "Tasa de mutación: 0.16"
 
 [node name="SliderTasaMut" type="HSlider" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 layout_mode = 2
+tooltip_text = "Probabilidad de mutar cada gen (muy alta = caos; muy baja = estancamiento)"
 min_value = 0.02
 max_value = 0.5
 step = 0.02
@@ -269,6 +374,7 @@ text = "Intensidad (σ): 0.30"
 
 [node name="SliderSigma" type="HSlider" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 layout_mode = 2
+tooltip_text = "Tamaño de los cambios aleatorios en los pesos sinápticos"
 min_value = 0.05
 max_value = 1.0
 step = 0.05
@@ -281,9 +387,16 @@ text = "Elitismo: 2"
 
 [node name="SliderElitismo" type="HSlider" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 layout_mode = 2
+tooltip_text = "Mejores individuos que pasan intactos a la siguiente generación"
 min_value = 1.0
 max_value = 6.0
 value = 2.0
+
+[node name="LblControlEv" type="Label" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "3. CONTROL DE EVOLUCIÓN"
 
 [node name="OptVelLab" type="OptionButton" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 custom_minimum_size = Vector2(0, 28)
@@ -297,11 +410,13 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="BtnEntrenarPausar" type="Button" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesRun"]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
-text = "Iniciar"
+theme_override_styles/normal = SubResource("StyleBoxFlat_verde_primario")
+theme_override_styles/hover = SubResource("StyleBoxFlat_verde_hover")
+text = "▶ Iniciar"
 script = ExtResource("3_boton")
 
 [node name="BtnSiguienteGen" type="Button" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesRun"]
@@ -341,7 +456,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
 theme_override_font_sizes/font_size = 12
-text = "EXPORTAR MEJOR CEREBRO"
+text = "4. GUARDAR Y PROBAR"
 
 [node name="InputNombreCerebro" type="LineEdit" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 layout_mode = 2
@@ -357,6 +472,7 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Exportar el mejor cerebro actual como archivo .tres"
 theme_override_font_sizes/font_size = 12
 text = "Guardar .tres"
 script = ExtResource("3_boton")
@@ -365,7 +481,9 @@ script = ExtResource("3_boton")
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Carga este cerebro en la próxima carrera y abre Configuración"
 theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_cian_btn")
 text = "Probar en Carrera"
 script = ExtResource("3_boton")
 
@@ -380,6 +498,17 @@ autowrap_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
+
+[node name="BannerTab1" type="PanelContainer" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/VBoxVisual"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner_guia")
+
+[node name="LblBanner1" type="Label" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/VBoxVisual/BannerTab1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.91, 0.97, 1)
+theme_override_font_sizes/font_size = 12
+text = "Entrena 15–30 coches desde cero en vivo. Pulsa «▶ Iniciar» para ver cómo evolucionan generación tras generación y guarda tu mejor cerebro."
+autowrap_mode = 2
 
 [node name="PanelViewport" type="PanelContainer" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/VBoxVisual"]
 layout_mode = 2
@@ -434,49 +563,16 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
 
-[node name="TopGen" type="HBoxContainer" parent="Layout/Cuerpo/TabStack/TabGeneralizacion"]
+[node name="BannerTab2" type="PanelContainer" parent="Layout/Cuerpo/TabStack/TabGeneralizacion"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner_guia")
 
-[node name="OptCerebroGen" type="OptionButton" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen"]
-custom_minimum_size = Vector2(220, 30)
+[node name="LblBanner2" type="Label" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BannerTab2"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.91, 0.97, 1)
 theme_override_font_sizes/font_size = 12
-clip_text = true
-fit_to_longest_item = false
-
-[node name="BtnEjecutarMatriz" type="Button" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen"]
-custom_minimum_size = Vector2(180, 30)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Evaluar Matriz 5×4"
-script = ExtResource("3_boton")
-
-[node name="BtnCancelarEval" type="Button" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen"]
-custom_minimum_size = Vector2(90, 30)
-layout_mode = 2
-disabled = true
-theme_override_font_sizes/font_size = 12
-text = "Cancelar"
-script = ExtResource("3_boton")
-
-[node name="VSep" type="VSeparator" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen"]
-layout_mode = 2
-
-[node name="OptGenOverfitting" type="OptionButton" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen"]
-custom_minimum_size = Vector2(150, 30)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-clip_text = true
-fit_to_longest_item = false
-
-[node name="BtnDemoOverfitting" type="Button" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/TopGen"]
-custom_minimum_size = Vector2(200, 30)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 12
-text = "Demo Overfitting (Óvalo → Horquilla)"
-script = ExtResource("3_boton")
+text = "Dos experimentos independientes: a la izquierda mide si una IA generaliza en 20 escenarios nuevos; a la derecha provoca Overfitting entrenando en una sola pista."
+autowrap_mode = 2
 
 [node name="BodyGen" type="HBoxContainer" parent="Layout/Cuerpo/TabStack/TabGeneralizacion"]
 layout_mode = 2
@@ -499,11 +595,52 @@ theme_override_constants/margin_bottom = 8
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="LblProgresoMatriz" type="Label" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox"]
+[node name="LblTitMatriz" type="Label" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
 theme_override_font_sizes/font_size = 13
-text = "Matriz de Generalización (5 mapas × 4 perfiles físicos = 20 escenarios)"
+text = "1. PRUEBA DE GENERALIZACIÓN (Matriz 5 mapas × 4 físicas)"
+
+[node name="ControlesMatriz" type="HBoxContainer" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="OptCerebroGen" type="OptionButton" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/ControlesMatriz"]
+custom_minimum_size = Vector2(180, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+clip_text = true
+fit_to_longest_item = false
+
+[node name="BtnEjecutarMatriz" type="Button" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/ControlesMatriz"]
+custom_minimum_size = Vector2(150, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_verde_primario")
+theme_override_styles/hover = SubResource("StyleBoxFlat_verde_hover")
+text = "▶ Evaluar Matriz 5×4"
+script = ExtResource("3_boton")
+
+[node name="BtnCancelarEval" type="Button" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/ControlesMatriz"]
+custom_minimum_size = Vector2(82, 30)
+layout_mode = 2
+disabled = true
+theme_override_font_sizes/font_size = 12
+text = "Cancelar"
+script = ExtResource("3_boton")
+
+[node name="LeyendaMatriz" type="Label" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 11
+text = "Leyenda:  Verde = Completó vuelta   |   Ámbar = Avance parcial   |   Rojo = Chocó"
+
+[node name="LblProgresoMatriz" type="Label" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "Elige un cerebro y pulsa «Evaluar Matriz 5×4» para medir su generalización."
 
 [node name="ScrollMatriz" type="ScrollContainer" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox"]
 layout_mode = 2
@@ -517,7 +654,7 @@ theme_override_constants/v_separation = 6
 columns = 5
 
 [node name="PanelOverfitting" type="PanelContainer" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen"]
-custom_minimum_size = Vector2(390, 0)
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
@@ -536,13 +673,33 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
 theme_override_font_sizes/font_size = 13
-text = "DEMOSTRACIÓN DE OVERFITTING"
+text = "2. DEMO DE OVERFITTING (Óvalo → Horquilla)"
 
-[node name="LblResumenOverfitting" type="Label" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox"]
-custom_minimum_size = Vector2(0, 96)
+[node name="ControlesOverfitting" type="HBoxContainer" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="OptGenOverfitting" type="OptionButton" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox/ControlesOverfitting"]
+custom_minimum_size = Vector2(130, 30)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Entrena un cerebro solo en Óvalo Clásico y comprueba cómo cae su desempeño en Horquilla Técnica."
+clip_text = true
+fit_to_longest_item = false
+
+[node name="BtnDemoOverfitting" type="Button" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox/ControlesOverfitting"]
+custom_minimum_size = Vector2(180, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_cian_btn")
+text = "▶ Iniciar Demo Overfitting"
+script = ExtResource("3_boton")
+
+[node name="LblResumenOverfitting" type="Label" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Entrena un cerebro solo en Óvalo Clásico y comprueba cómo cae su desempeño al enfrentar Horquilla Técnica."
 autowrap_mode = 2
 
 [node name="GraficaOverfitting" type="Control" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox"]
@@ -561,6 +718,17 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
 
+[node name="BannerTab3" type="PanelContainer" parent="Layout/Cuerpo/TabStack/TabTelemetria"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner_guia")
+
+[node name="LblBanner3" type="Label" parent="Layout/Cuerpo/TabStack/TabTelemetria/BannerTab3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.91, 0.97, 1)
+theme_override_font_sizes/font_size = 12
+text = "Analiza qué aprendió una red: compara la distribución de los 170 pesos entre dos cerebros (arriba) y revisa los tiempos de tu última carrera (abajo)."
+autowrap_mode = 2
+
 [node name="TopTel" type="HBoxContainer" parent="Layout/Cuerpo/TabStack/TabTelemetria"]
 layout_mode = 2
 theme_override_constants/separation = 8
@@ -571,9 +739,10 @@ theme_override_font_sizes/font_size = 12
 text = "Cerebro A:"
 
 [node name="OptCerebroHistA" type="OptionButton" parent="Layout/Cuerpo/TabStack/TabTelemetria/TopTel"]
-custom_minimum_size = Vector2(240, 30)
+custom_minimum_size = Vector2(220, 30)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Ej.: Nivel 1 (pesos iniciales aleatorios)"
 theme_override_font_sizes/font_size = 12
 clip_text = true
 fit_to_longest_item = false
@@ -584,9 +753,10 @@ theme_override_font_sizes/font_size = 12
 text = "Cerebro B:"
 
 [node name="OptCerebroHistB" type="OptionButton" parent="Layout/Cuerpo/TabStack/TabTelemetria/TopTel"]
-custom_minimum_size = Vector2(240, 30)
+custom_minimum_size = Vector2(220, 30)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Ej.: Nivel 10 (pesos especializados tras neuroevolución)"
 theme_override_font_sizes/font_size = 12
 clip_text = true
 fit_to_longest_item = false
@@ -644,6 +814,18 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="BannerTab4" type="PanelContainer" parent="Layout/Cuerpo/TabStack/TabRetos"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner_guia")
+
+[node name="LblBanner4" type="Label" parent="Layout/Cuerpo/TabStack/TabRetos/BannerTab4"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.91, 0.97, 1)
+theme_override_font_sizes/font_size = 12
+text = "3 prácticas interactivas para comprobar lo aprendido. Cada reto se evalúa automáticamente con simulación real."
+autowrap_mode = 2
 
 [node name="ScrollRetos" type="ScrollContainer" parent="Layout/Cuerpo/TabStack/TabRetos"]
 layout_mode = 2
@@ -713,7 +895,9 @@ fit_to_longest_item = false
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Verificar Top 3 Sensores"
+theme_override_styles/normal = SubResource("StyleBoxFlat_verde_primario")
+theme_override_styles/hover = SubResource("StyleBoxFlat_verde_hover")
+text = "▶ Verificar Top 3 Sensores"
 script = ExtResource("3_boton")
 
 [node name="LblResReto1" type="Label" parent="Layout/Cuerpo/TabStack/TabRetos/ScrollRetos/HBoxRetos/CardReto1/Margin/VBox"]
@@ -769,7 +953,9 @@ script = ExtResource("3_boton")
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Evaluar Nivel 7 vs Nivel 10"
+theme_override_styles/normal = SubResource("StyleBoxFlat_verde_primario")
+theme_override_styles/hover = SubResource("StyleBoxFlat_verde_hover")
+text = "▶ Evaluar Nivel 7 vs Nivel 10"
 script = ExtResource("3_boton")
 
 [node name="LblResReto2" type="Label" parent="Layout/Cuerpo/TabStack/TabRetos/ScrollRetos/HBoxRetos/CardReto2/Margin/VBox"]
@@ -815,7 +1001,9 @@ theme_override_constants/separation = 4
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Competir Nivel 6 vs Nivel 10"
+theme_override_styles/normal = SubResource("StyleBoxFlat_verde_primario")
+theme_override_styles/hover = SubResource("StyleBoxFlat_verde_hover")
+text = "▶ Competir Nivel 6 vs Nivel 10"
 script = ExtResource("3_boton")
 
 [node name="LblResReto3" type="Label" parent="Layout/Cuerpo/TabStack/TabRetos/ScrollRetos/HBoxRetos/CardReto3/Margin/VBox"]
