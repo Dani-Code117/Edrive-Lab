@@ -7,8 +7,10 @@ extends Control
 
 const ESCENA_CONFIGURACION := "res://Assets/Escenas/Vistas/configuracion_carrera.tscn"
 const ESCENA_CREADOR := "res://Assets/Escenas/Vistas/creador_mapa.tscn"
+const ESCENA_LAB_ML := "res://Assets/Escenas/Vistas/laboratorio_ml.tscn"
 const ESCENA_VEHICULO := "res://Assets/Escenas/Componentes/vehiculo_agente.tscn"
 const ESCENA_CHECKPOINT := "res://Assets/Escenas/Componentes/checkpoint.tscn"
+const NIVELES_RUIDO: Array[float] = [0.0, 0.10, 0.25, 0.40]
 const RUTA_BANDERA_META := "res://Assets/Sprites/bandera_meta.png"
 const RUTA_SPRITE_COCHE := "res://Assets/Sprites/coche_base.png"
 const FACTOR_ZOOM_INSPECCION: float = 3.0
@@ -28,8 +30,13 @@ const VEL_SUAVIZADO_ROTACION_CAMARA: float = 8.0
 @onready var btn_editar_mapa: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnEditarMapa
 
 @onready var btn_pausa: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnPausa
+@onready var btn_paso: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnPaso
 @onready var opt_meta_vueltas: OptionButton = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/OptMetaVueltas
+@onready var btn_modo_estela: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnModoEstela
+@onready var btn_ruido: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnRuido
 @onready var btn_audio: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnAudio
+@onready var btn_lab_ml: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnLabML
+@onready var btn_ayuda: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnAyuda
 @onready var lbl_estado_carrera: Label = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/LblEstadoCarrera
 
 @onready var area_pista: Control = $Layout/Cuerpo/AreaPista
@@ -75,8 +82,11 @@ var _indice_inspeccionado: int = -1
 var _mostrar_sensores_activo: bool = false
 var _mostrar_estela_activo: bool = false
 var _carrera_pausada: bool = false
+var _pasando_un_tick: bool = false
 var _carrera_finalizada: bool = false
 var _meta_vueltas_activa: int = 3
+var _idx_ruido: int = 0
+var _modo_estela_activo: int = EstelaTelemetrica.ModoColor.ACCION
 var _cam_pos_completa: Vector2 = Vector2.ZERO
 var _cam_zoom_completo: float = 1.0
 var _estilo_tarjeta_normal: StyleBoxFlat = null
@@ -129,6 +139,7 @@ func _exit_tree() -> void:
 	_guardar_resumen_si_activo()
 	_detener_audio_motor()
 	_carrera_pausada = false
+	_pasando_un_tick = false
 	_restaurar_reloj_motor()
 
 
@@ -211,8 +222,13 @@ func _conectar_controles_barra() -> void:
 		btn_volver_config,
 		btn_editar_mapa,
 		btn_pausa,
+		btn_paso,
 		opt_meta_vueltas,
+		btn_modo_estela,
+		btn_ruido,
 		btn_audio,
+		btn_lab_ml,
+		btn_ayuda,
 		btn_podio_reiniciar,
 		btn_podio_config,
 		btn_podio_cerrar,
@@ -231,8 +247,18 @@ func _conectar_controles_barra() -> void:
 	btn_editar_mapa.pressed.connect(_on_editar_mapa_pressed)
 	if btn_pausa != null:
 		btn_pausa.toggled.connect(_on_pausa_toggled)
+	if btn_paso != null:
+		btn_paso.pressed.connect(_on_paso_pressed)
+	if btn_modo_estela != null:
+		btn_modo_estela.pressed.connect(_on_ciclar_modo_estela_pressed)
+	if btn_ruido != null:
+		btn_ruido.pressed.connect(_on_ciclar_ruido_pressed)
 	if btn_audio != null:
 		btn_audio.toggled.connect(_on_audio_toggled)
+	if btn_lab_ml != null:
+		btn_lab_ml.pressed.connect(_on_lab_ml_pressed)
+	if btn_ayuda != null:
+		btn_ayuda.pressed.connect(_on_ayuda_pressed)
 	if btn_podio_reiniciar != null:
 		btn_podio_reiniciar.pressed.connect(_on_reiniciar_pressed)
 	if btn_podio_config != null:
@@ -501,6 +527,9 @@ func _instanciar_vehiculos() -> void:
 				coche.cerebro = RedNeuronal.cargar_nivel_o_fallback(coche.nivel_ia)
 		coche.mostrar_sensores = _mostrar_sensores_activo
 		coche.mostrar_estela = _mostrar_estela_activo
+		coche.ruido_sensores = NIVELES_RUIDO[_idx_ruido]
+		if coche.estela_telemetrica != null and is_instance_valid(coche.estela_telemetrica):
+			coche.estela_telemetrica.establecer_modo_color(_modo_estela_activo as EstelaTelemetrica.ModoColor)
 		coche.reiniciar_estado(pos_global, _rot_salida_activa, cant_cps)
 		coche.position = _pos_salida_activa
 		coche.chocado.connect(_on_vehiculo_chocado)
@@ -959,6 +988,91 @@ func _on_pausa_toggled(pausar: bool) -> void:
 	_establecer_pausa(pausar)
 
 
+func _on_paso_pressed() -> void:
+	if _carrera_finalizada or _pasando_un_tick:
+		return
+	if not _carrera_pausada:
+		_establecer_pausa(true)
+	_pasando_un_tick = true
+	if btn_paso != null:
+		btn_paso.disabled = true
+
+	for i in range(_vehiculos.size()):
+		var coche := _vehiculos[i]
+		if coche == null or not is_instance_valid(coche):
+			continue
+		var finalizado := i < _metricas_carrera.size() and bool(_metricas_carrera[i].get("finalizado", false))
+		if not coche.esta_chocado and not finalizado:
+			coche.set_physics_process(true)
+
+	var delta_tick := Engine.time_scale / float(maxi(Engine.physics_ticks_per_second, 1))
+	for i in range(mini(_vehiculos.size(), _metricas_carrera.size())):
+		var coche := _vehiculos[i]
+		if coche == null or not is_instance_valid(coche):
+			continue
+		var met: Dictionary = _metricas_carrera[i]
+		if coche.esta_chocado or bool(met.get("finalizado", false)):
+			continue
+		met["tiempo_total"] = float(met.get("tiempo_total", 0.0)) + delta_tick
+		met["tiempo_vuelta_actual"] = float(met.get("tiempo_vuelta_actual", 0.0)) + delta_tick
+		met["tiempo_supervivencia"] = float(met.get("tiempo_supervivencia", 0.0)) + delta_tick
+		met["suma_velocidad"] = float(met.get("suma_velocidad", 0.0)) + absf(coche.velocidad_actual)
+		met["ticks_activos"] = int(met.get("ticks_activos", 0)) + 1
+		if coche.ultima_aceleracion_ia < -0.05:
+			met["ticks_frenado"] = int(met.get("ticks_frenado", 0)) + 1
+
+	await get_tree().physics_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+
+	for coche in _vehiculos:
+		if coche != null and is_instance_valid(coche):
+			coche.set_physics_process(false)
+
+	_pasando_un_tick = false
+	if btn_paso != null:
+		btn_paso.disabled = false
+	_actualizar_telemetria_hud()
+	_actualizar_camara(0.0, false)
+	if visor_red != null:
+		visor_red.actualizar_visor()
+
+
+func _on_ciclar_modo_estela_pressed() -> void:
+	_modo_estela_activo = (_modo_estela_activo + 1) % 4
+	var modo := _modo_estela_activo as EstelaTelemetrica.ModoColor
+	for coche in _vehiculos:
+		if coche != null and is_instance_valid(coche) and coche.estela_telemetrica != null and is_instance_valid(coche.estela_telemetrica):
+			coche.estela_telemetrica.establecer_modo_color(modo)
+	var nombres := ["Acción", "Velocidad", "Muros", "Giro"]
+	if btn_modo_estela != null:
+		btn_modo_estela.text = "Estela: %s" % nombres[_modo_estela_activo]
+
+
+func _on_ciclar_ruido_pressed() -> void:
+	_idx_ruido = (_idx_ruido + 1) % NIVELES_RUIDO.size()
+	var nivel_r := NIVELES_RUIDO[_idx_ruido]
+	for coche in _vehiculos:
+		if coche != null and is_instance_valid(coche):
+			coche.ruido_sensores = nivel_r
+	if btn_ruido != null:
+		btn_ruido.text = "Ruido: %d%%" % int(roundf(nivel_r * 100.0))
+
+
+func _on_lab_ml_pressed() -> void:
+	_guardar_resumen_si_activo()
+	_detener_audio_motor()
+	_carrera_pausada = false
+	_pasando_un_tick = false
+	_restaurar_reloj_motor()
+	if ResourceLoader.exists(ESCENA_LAB_ML):
+		get_tree().change_scene_to_file(ESCENA_LAB_ML)
+
+
+func _on_ayuda_pressed() -> void:
+	_establecer_pausa(true)
+
+
 func _establecer_pausa(pausar: bool) -> void:
 	if _carrera_finalizada and pausar:
 		if btn_pausa != null:
@@ -1044,6 +1158,9 @@ func _actualizar_boton_estela() -> void:
 func _on_reiniciar_pressed() -> void:
 	_carrera_finalizada = false
 	_carrera_pausada = false
+	_pasando_un_tick = false
+	if btn_paso != null:
+		btn_paso.disabled = false
 	if panel_podio != null:
 		panel_podio.visible = false
 	var cant_cps := _checkpoints_activos.size()
@@ -1072,6 +1189,7 @@ func _on_volver_config_pressed() -> void:
 	_guardar_resumen_si_activo()
 	_detener_audio_motor()
 	_carrera_pausada = false
+	_pasando_un_tick = false
 	_restaurar_reloj_motor()
 	if ResourceLoader.exists(ESCENA_CONFIGURACION):
 		get_tree().change_scene_to_file(ESCENA_CONFIGURACION)
@@ -1081,6 +1199,7 @@ func _on_editar_mapa_pressed() -> void:
 	_guardar_resumen_si_activo()
 	_detener_audio_motor()
 	_carrera_pausada = false
+	_pasando_un_tick = false
 	_restaurar_reloj_motor()
 	if ResourceLoader.exists(ESCENA_CREADOR):
 		get_tree().change_scene_to_file(ESCENA_CREADOR)

@@ -286,7 +286,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="BtnPausa" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(88, 26)
+custom_minimum_size = Vector2(84, 26)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -298,8 +298,21 @@ toggle_mode = true
 text = "Pausa"
 script = ExtResource("3_boton")
 
+[node name="BtnPaso" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(76, 26)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Avanzar exactamente 1 tick físico"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "+1 Tick"
+script = ExtResource("3_boton")
+
 [node name="OptMetaVueltas" type="OptionButton" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(146, 26)
+custom_minimum_size = Vector2(140, 26)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -310,8 +323,34 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 clip_text = true
 fit_to_longest_item = false
 
+[node name="BtnModoEstela" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(120, 26)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Cambiar modo de coloración de la estela"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Estela: Acción"
+script = ExtResource("3_boton")
+
+[node name="BtnRuido" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Inyectar ruido gaussiano en los 14 sensores RayCast2D"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Ruido: 0%"
+script = ExtResource("3_boton")
+
 [node name="BtnAudio" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
-custom_minimum_size = Vector2(92, 26)
+custom_minimum_size = Vector2(88, 26)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -321,6 +360,32 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 toggle_mode = true
 text = "Audio: ON"
+script = ExtResource("3_boton")
+
+[node name="BtnLabML" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(82, 26)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Abrir Laboratorio ML"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Lab ML"
+script = ExtResource("3_boton")
+
+[node name="BtnAyuda" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(34, 26)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "¿Qué está pasando? Glosario ML"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "?"
 script = ExtResource("3_boton")
 
 [node name="LblEstadoCarrera" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
