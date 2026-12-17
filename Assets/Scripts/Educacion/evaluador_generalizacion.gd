@@ -20,6 +20,7 @@ const PRESETS_MATRIZ: Array[int] = [1, 40, 43] # 1x1 compacto, 7x7 horquilla anc
 
 var _ejecutando: bool = false
 var _cancelado: bool = false
+var _run_id: int = 0
 var _mundo_actual: Node2D = null
 
 var _reloj_guardado: bool = false
@@ -29,9 +30,11 @@ var _max_steps_orig: int = 8
 
 
 func _exit_tree() -> void:
+	_run_id += 1
 	_cancelado = true
 	_limpiar_mundo_actual()
 	_restaurar_reloj()
+	_ejecutando = false
 
 
 func esta_ejecutando() -> bool:
@@ -39,6 +42,7 @@ func esta_ejecutando() -> bool:
 
 
 func cancelar() -> void:
+	_run_id += 1
 	_cancelado = true
 	_limpiar_mundo_actual()
 	_restaurar_reloj()
@@ -144,6 +148,8 @@ func ejecutar_matriz_generalizacion(fuente_cerebro: Variant, max_ticks: int = 11
 
 	_ejecutando = true
 	_cancelado = false
+	_run_id += 1
+	var mi_run_id := _run_id
 	_guardar_y_acelerar_reloj()
 
 	var red_base := resolver_red_neuronal(fuente_cerebro)
@@ -152,7 +158,7 @@ func ejecutar_matriz_generalizacion(fuente_cerebro: Variant, max_ticks: int = 11
 	var completados := 0
 
 	for mapa: Dictionary in mapas:
-		if _cancelado or not is_instance_valid(self) or not is_inside_tree():
+		if _cancelado or _run_id != mi_run_id or not is_instance_valid(self) or not is_inside_tree():
 			break
 
 		var redes: Array[RedNeuronal] = []
@@ -167,7 +173,7 @@ func ejecutar_matriz_generalizacion(fuente_cerebro: Variant, max_ticks: int = 11
 			configs.append(p)
 
 		var stats := await _evaluar_grupo_en_circuito(redes, configs, mapa, max_ticks)
-		if _cancelado or not is_instance_valid(self) or not is_inside_tree():
+		if _cancelado or _run_id != mi_run_id or not is_instance_valid(self) or not is_inside_tree():
 			break
 
 		var total_cps: int = (mapa.get("validacion", {}).get("checkpoints", []) as Array).size()
@@ -204,10 +210,11 @@ func ejecutar_matriz_generalizacion(fuente_cerebro: Variant, max_ticks: int = 11
 			completados += 1
 			matriz_progreso.emit(completados, total, celda)
 
-	_limpiar_mundo_actual()
-	_restaurar_reloj()
-	var fue_cancelado := _cancelado
-	_ejecutando = false
+	var fue_cancelado := _cancelado or _run_id != mi_run_id
+	if _run_id == mi_run_id:
+		_limpiar_mundo_actual()
+		_restaurar_reloj()
+		_ejecutando = false
 
 	if not fue_cancelado and is_instance_valid(self) and is_inside_tree():
 		matriz_completada.emit(resultados)
@@ -220,6 +227,8 @@ func ejecutar_demo_overfitting(opciones: Dictionary = {}) -> Dictionary:
 
 	_ejecutando = true
 	_cancelado = false
+	_run_id += 1
+	var mi_run_id := _run_id
 	_guardar_y_acelerar_reloj()
 
 	var tam_pob := clampi(int(opciones.get("tamano_poblacion", 18)), 8, 40)
@@ -268,11 +277,11 @@ func ejecutar_demo_overfitting(opciones: Dictionary = {}) -> Dictionary:
 	var mejor_fit_global := -1.0
 
 	for gen in range(generaciones):
-		if _cancelado or not is_instance_valid(self) or not is_inside_tree():
+		if _cancelado or _run_id != mi_run_id or not is_instance_valid(self) or not is_inside_tree():
 			break
 
 		var stats := await _evaluar_grupo_en_circuito(poblacion, cfgs, circuito_train, max_ticks)
-		if _cancelado or not is_instance_valid(self) or not is_inside_tree():
+		if _cancelado or _run_id != mi_run_id or not is_instance_valid(self) or not is_inside_tree():
 			break
 
 		var fitnesses := PackedFloat64Array()
@@ -306,13 +315,13 @@ func ejecutar_demo_overfitting(opciones: Dictionary = {}) -> Dictionary:
 			poblacion = EntrenadorGenetico.evolucionar_generacion(poblacion, fitnesses, rng, elitismo, tasa_mut, sigma)
 
 	var resumen := {}
-	if not _cancelado and is_instance_valid(self) and is_inside_tree():
+	if not _cancelado and _run_id == mi_run_id and is_instance_valid(self) and is_inside_tree():
 		var eval_train := await _evaluar_grupo_en_circuito([mejor_global.clonar()], [cfg_base], circuito_train, 1200)
 		var eval_test: Array[Dictionary] = []
-		if not _cancelado and is_instance_valid(self) and is_inside_tree():
+		if not _cancelado and _run_id == mi_run_id and is_instance_valid(self) and is_inside_tree():
 			eval_test = await _evaluar_grupo_en_circuito([mejor_global.clonar()], [cfg_base], circuito_test, 1200)
 
-		if not _cancelado and is_instance_valid(self) and is_inside_tree():
+		if not _cancelado and _run_id == mi_run_id and is_instance_valid(self) and is_inside_tree():
 			var st_train: Dictionary = eval_train[0] if not eval_train.is_empty() else {}
 			var st_test: Dictionary = eval_test[0] if not eval_test.is_empty() else {}
 			var train_score := float(st_train.get("fitness", 0.0))
@@ -342,10 +351,11 @@ func ejecutar_demo_overfitting(opciones: Dictionary = {}) -> Dictionary:
 				},
 			}
 
-	_limpiar_mundo_actual()
-	_restaurar_reloj()
-	var fue_cancelado := _cancelado
-	_ejecutando = false
+	var fue_cancelado := _cancelado or _run_id != mi_run_id
+	if _run_id == mi_run_id:
+		_limpiar_mundo_actual()
+		_restaurar_reloj()
+		_ejecutando = false
 
 	if not fue_cancelado and not resumen.is_empty() and is_instance_valid(self) and is_inside_tree():
 		overfitting_completado.emit(resumen)
@@ -359,6 +369,7 @@ func _evaluar_grupo_en_circuito(
 	max_ticks: int
 ) -> Array[Dictionary]:
 	var salida: Array[Dictionary] = []
+	var mi_run_id := _run_id
 	if _cancelado or not is_instance_valid(self) or not is_inside_tree() or get_tree() == null or get_tree().root == null:
 		return salida
 
@@ -432,8 +443,9 @@ func _evaluar_grupo_en_circuito(
 	if not stepper.terminado:
 		await stepper.evaluacion_completada
 
-	if _cancelado or not is_instance_valid(self) or not is_inside_tree():
-		_limpiar_mundo_actual()
+	if _cancelado or _run_id != mi_run_id or not is_instance_valid(self) or not is_inside_tree():
+		if _run_id == mi_run_id:
+			_limpiar_mundo_actual()
 		return salida
 
 	for i in range(coches.size()):
@@ -465,9 +477,12 @@ func _evaluar_grupo_en_circuito(
 			"motivo": car.motivo_choque,
 		})
 
-	_limpiar_mundo_actual()
+	if _run_id == mi_run_id:
+		_limpiar_mundo_actual()
 	if is_inside_tree() and get_tree() != null:
 		await get_tree().process_frame
+	if _cancelado or _run_id != mi_run_id or not is_instance_valid(self) or not is_inside_tree():
+		return []
 	return salida
 
 

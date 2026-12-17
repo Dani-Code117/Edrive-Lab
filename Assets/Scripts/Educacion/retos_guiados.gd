@@ -14,6 +14,9 @@ const ETIQUETAS_ENTRADAS: Array[String] = [
 ]
 
 var _evaluador: Node = null
+var _ejecutando: bool = false
+var _cancelado: bool = false
+var _run_id: int = 0
 
 
 func _ready() -> void:
@@ -24,9 +27,17 @@ func _exit_tree() -> void:
 	cancelar()
 
 
+func esta_ejecutando() -> bool:
+	return _ejecutando
+
+
 func cancelar() -> void:
+	_run_id += 1
+	_cancelado = true
 	if _evaluador != null and is_instance_valid(_evaluador):
 		_evaluador.cancelar()
+		_evaluador._restaurar_reloj()
+	_ejecutando = false
 
 
 func _asegurar_evaluador() -> Node:
@@ -59,9 +70,19 @@ static func obtener_definiciones_retos() -> Array[Dictionary]:
 
 func evaluar_reto_1_ablacion(seleccion_usuario: Array = [], max_ticks: int = 900) -> Dictionary:
 	if not is_inside_tree():
-		return {"valido": false, "aprobado": false, "mensaje": "RetosGuiados no está en el árbol de escena."}
+		return {"valido": false, "aprobado": false, "cancelado": false, "mensaje": "RetosGuiados no está en el árbol de escena."}
+	if _ejecutando:
+		return {"valido": false, "aprobado": false, "cancelado": false, "mensaje": "Ya hay una evaluación de reto en curso."}
+
+	_ejecutando = true
+	_cancelado = false
+	_run_id += 1
+	var mi_run_id := _run_id
 
 	var eval: Node = _asegurar_evaluador()
+	eval._cancelado = false
+	eval._guardar_y_acelerar_reloj()
+
 	var circuito := ArquetiposPista.obtener_arquetipo(ArquetiposPista.OVALO_CLASICO, 16)
 	circuito["ancho_pista"] = 48.0
 
@@ -87,8 +108,15 @@ func evaluar_reto_1_ablacion(seleccion_usuario: Array = [], max_ticks: int = 900
 		configs.append(cfg.duplicate(true))
 
 	var stats: Array[Dictionary] = await eval.call("_evaluar_grupo_en_circuito", redes, configs, circuito, max_ticks)
-	if not is_instance_valid(self) or not is_inside_tree() or stats.is_empty():
-		return {"valido": false, "aprobado": false, "mensaje": "Evaluación de ablación cancelada o sin resultados."}
+	var interrumpido := _cancelado or _run_id != mi_run_id or not is_instance_valid(self) or not is_inside_tree()
+	if _run_id == mi_run_id:
+		if is_instance_valid(eval):
+			eval._restaurar_reloj()
+		_ejecutando = false
+	if interrumpido:
+		return {"valido": false, "aprobado": false, "cancelado": true, "mensaje": "Evaluación de ablación cancelada."}
+	if stats.is_empty():
+		return {"valido": false, "aprobado": false, "cancelado": false, "mensaje": "Evaluación de ablación sin resultados."}
 
 	var base_st: Dictionary = stats[0]
 	var fit_base := float(base_st.get("fitness", 0.0))
@@ -174,7 +202,9 @@ func evaluar_reto_2_circuito_adversario(
 	max_ticks: int = 1400
 ) -> Dictionary:
 	if not is_inside_tree():
-		return {"valido": false, "aprobado": false, "mensaje": "RetosGuiados no está en el árbol de escena."}
+		return {"valido": false, "aprobado": false, "cancelado": false, "mensaje": "RetosGuiados no está en el árbol de escena."}
+	if _ejecutando:
+		return {"valido": false, "aprobado": false, "cancelado": false, "mensaje": "Ya hay una evaluación de reto en curso."}
 
 	var circuito := circuito_personalizado
 	if circuito.is_empty() or not bool(circuito.get("validacion", {}).get("valido", false)):
@@ -184,10 +214,19 @@ func evaluar_reto_2_circuito_adversario(
 		return {
 			"valido": false,
 			"aprobado": false,
+			"cancelado": false,
 			"mensaje": "No hay un circuito válido cargado. Dibuja o carga una pista cerrada en el Editor de Mapas.",
 		}
 
+	_ejecutando = true
+	_cancelado = false
+	_run_id += 1
+	var mi_run_id := _run_id
+
 	var eval: Node = _asegurar_evaluador()
+	eval._cancelado = false
+	eval._guardar_y_acelerar_reloj()
+
 	var red_7 := RedNeuronal.cargar_nivel_o_fallback(7)
 	var red_10 := RedNeuronal.cargar_nivel_o_fallback(10)
 	var cfg_base := {
@@ -208,8 +247,15 @@ func evaluar_reto_2_circuito_adversario(
 	var redes: Array[RedNeuronal] = [red_7, red_10]
 	var configs: Array[Dictionary] = [c7, c10]
 	var stats: Array[Dictionary] = await eval.call("_evaluar_grupo_en_circuito", redes, configs, circuito, max_ticks)
-	if not is_instance_valid(self) or not is_inside_tree() or stats.size() < 2:
-		return {"valido": false, "aprobado": false, "mensaje": "Evaluación cancelada o incompleta."}
+	var interrumpido := _cancelado or _run_id != mi_run_id or not is_instance_valid(self) or not is_inside_tree()
+	if _run_id == mi_run_id:
+		if is_instance_valid(eval):
+			eval._restaurar_reloj()
+		_ejecutando = false
+	if interrumpido:
+		return {"valido": false, "aprobado": false, "cancelado": true, "mensaje": "Evaluación cancelada."}
+	if stats.size() < 2:
+		return {"valido": false, "aprobado": false, "cancelado": false, "mensaje": "Evaluación incompleta."}
 
 	var s7: Dictionary = stats[0]
 	var s10: Dictionary = stats[1]
@@ -253,7 +299,9 @@ func evaluar_reto_3_ingenieria_fisica(
 	max_ticks: int = 1400
 ) -> Dictionary:
 	if not is_inside_tree():
-		return {"valido": false, "aprobado": false, "mensaje": "RetosGuiados no está en el árbol de escena."}
+		return {"valido": false, "aprobado": false, "cancelado": false, "mensaje": "RetosGuiados no está en el árbol de escena."}
+	if _ejecutando:
+		return {"valido": false, "aprobado": false, "cancelado": false, "mensaje": "Ya hay una evaluación de reto en curso."}
 
 	var circuito := circuito_personalizado
 	if circuito.is_empty() or not bool(circuito.get("validacion", {}).get("valido", false)):
@@ -272,15 +320,30 @@ func evaluar_reto_3_ingenieria_fisica(
 	c10["nivel_ia"] = 10
 	c10["es_humano"] = false
 
+	_ejecutando = true
+	_cancelado = false
+	_run_id += 1
+	var mi_run_id := _run_id
+
 	var eval: Node = _asegurar_evaluador()
+	eval._cancelado = false
+	eval._guardar_y_acelerar_reloj()
+
 	var red_6 := RedNeuronal.cargar_nivel_o_fallback(6)
 	var red_10 := RedNeuronal.cargar_nivel_o_fallback(10)
 
 	var redes: Array[RedNeuronal] = [red_6, red_10]
 	var configs: Array[Dictionary] = [c6, c10]
 	var stats: Array[Dictionary] = await eval.call("_evaluar_grupo_en_circuito", redes, configs, circuito, max_ticks)
-	if not is_instance_valid(self) or not is_inside_tree() or stats.size() < 2:
-		return {"valido": false, "aprobado": false, "mensaje": "Evaluación cancelada o incompleta."}
+	var interrumpido := _cancelado or _run_id != mi_run_id or not is_instance_valid(self) or not is_inside_tree()
+	if _run_id == mi_run_id:
+		if is_instance_valid(eval):
+			eval._restaurar_reloj()
+		_ejecutando = false
+	if interrumpido:
+		return {"valido": false, "aprobado": false, "cancelado": true, "mensaje": "Evaluación cancelada."}
+	if stats.size() < 2:
+		return {"valido": false, "aprobado": false, "cancelado": false, "mensaje": "Evaluación incompleta."}
 
 	var s6: Dictionary = stats[0]
 	var s10: Dictionary = stats[1]

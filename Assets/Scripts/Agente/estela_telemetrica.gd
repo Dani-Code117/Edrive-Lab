@@ -165,9 +165,14 @@ func _recortar_a_limite() -> void:
 	var limite := clampi(longitud_maxima_estela, MIN_LONGITUD, MAX_LONGITUD)
 	while _puntos.size() > limite:
 		_puntos.remove_at(0)
-	for arr: PackedColorArray in [_colores_accion, _colores_velocidad, _colores_proximidad, _colores_giro]:
-		while arr.size() > limite:
-			arr.remove_at(0)
+	while _colores_accion.size() > limite:
+		_colores_accion.remove_at(0)
+	while _colores_velocidad.size() > limite:
+		_colores_velocidad.remove_at(0)
+	while _colores_proximidad.size() > limite:
+		_colores_proximidad.remove_at(0)
+	while _colores_giro.size() > limite:
+		_colores_giro.remove_at(0)
 
 
 func _draw() -> void:

@@ -537,20 +537,27 @@ func cargar_circuito_usuario(nombre_o_ruta: String, ruta_dir: String = DIR_CIRCU
 	for item in (raw_celdas as Array):
 		if not (item is Array) or (item as Array).size() < 2:
 			return {"ok": false, "ruta": ruta, "mensaje": "Formato de celda inválido en JSON."}
-		var cx := int((item as Array)[0])
-		var cy := int((item as Array)[1])
+		var par := item as Array
+		if not ((par[0] is int or par[0] is float) and (par[1] is int or par[1] is float)):
+			return {"ok": false, "ruta": ruta, "mensaje": "Coordenadas de celda no numéricas en JSON."}
+		var cx := int(par[0])
+		var cy := int(par[1])
 		if cx < 1 or cx > DatosSimulacion.ANCHO_GRID - 2 or cy < 1 or cy > DatosSimulacion.ALTO_GRID - 2:
 			return {"ok": false, "ruta": ruta, "mensaje": "Celda fuera del margen válido [1..43, 1..25]."}
 		nuevas_celdas[Vector2i(cx, cy)] = true
 
-	var grosor := clampi(int(datos.get("grosor", 3)), 1, 7)
+	var raw_grosor: Variant = datos.get("grosor", 3)
+	var grosor := clampi(int(raw_grosor) if (raw_grosor is int or raw_grosor is float) else 3, 1, 7)
 	var con_meta := bool(datos.get("tiene_meta", false))
 	var meta := Vector2i(-1, -1)
 	if con_meta:
 		var raw_meta: Variant = datos.get("celda_meta", null)
 		if not (raw_meta is Array) or (raw_meta as Array).size() < 2:
 			return {"ok": false, "ruta": ruta, "mensaje": "Meta inválida en JSON."}
-		meta = Vector2i(int((raw_meta as Array)[0]), int((raw_meta as Array)[1]))
+		var par_meta := raw_meta as Array
+		if not ((par_meta[0] is int or par_meta[0] is float) and (par_meta[1] is int or par_meta[1] is float)):
+			return {"ok": false, "ruta": ruta, "mensaje": "Coordenadas de meta no numéricas en JSON."}
+		meta = Vector2i(int(par_meta[0]), int(par_meta[1]))
 		if not nuevas_celdas.has(meta):
 			return {"ok": false, "ruta": ruta, "mensaje": "La meta del archivo no está sobre el asfalto."}
 

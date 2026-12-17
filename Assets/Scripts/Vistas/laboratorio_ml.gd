@@ -133,6 +133,8 @@ var _mejor_red_lab: RedNeuronal = null
 var _mejor_fitness_lab: float = -1.0
 var _slider_fisica_r3: Dictionary = {}
 var _cfg_fisica_r3: Dictionary = {}
+var _reto_en_curso: bool = false
+var _reto_token: int = 0
 
 
 func _ready() -> void:
@@ -174,6 +176,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_entrenando_activo = false
 	_pausado_lab = false
+	_reto_token += 1
+	_reto_en_curso = false
 	if _evaluador != null and is_instance_valid(_evaluador):
 		_evaluador.cancelar()
 	if _retos != null and is_instance_valid(_retos):
@@ -225,6 +229,12 @@ func _seleccionar_tab(indice: int) -> void:
 	if _tab_activo != 1 and _evaluador != null and _evaluador.esta_ejecutando():
 		_evaluador.cancelar()
 		_actualizar_estado_eval(false)
+	if _tab_activo != 3:
+		if _retos != null:
+			_retos.cancelar()
+		if _reto_en_curso:
+			_reto_token += 1
+			_establecer_retos_en_curso(false)
 	if _tab_activo == 2:
 		_refrescar_catalogos_cerebros()
 		_actualizar_histograma_genes()
@@ -762,12 +772,10 @@ func _on_ejecutar_matriz_pressed() -> void:
 	_inicializar_grid_matriz_vacia()
 	_actualizar_estado_eval(true)
 	lbl_progreso_matriz.text = "Evaluando matriz 5×4 (0/20)..."
-	var res: Array[Dictionary] = await _evaluador.ejecutar_matriz_generalizacion(fuente, 900)
+	var _res: Array[Dictionary] = await _evaluador.ejecutar_matriz_generalizacion(fuente, 900)
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
 	_actualizar_estado_eval(false)
-	if not res.is_empty():
-		_poblar_grid_matriz(res)
 
 
 func _on_matriz_progreso(completados: int, total: int, _celda: Dictionary) -> void:
@@ -814,12 +822,10 @@ func _on_demo_overfitting_pressed() -> void:
 		grafica_overfitting.call("limpiar")
 	var gens := clampi(opt_gen_overfitting.get_item_id(opt_gen_overfitting.selected), 5, 30)
 	lbl_resumen_overfitting.text = "Entrenando especialista solo en Óvalo Clásico (%d gen)..." % gens
-	var resumen: Dictionary = await _evaluador.ejecutar_demo_overfitting({"generaciones": gens, "tamano_poblacion": 16, "max_ticks": 750})
+	var _resumen: Dictionary = await _evaluador.ejecutar_demo_overfitting({"generaciones": gens, "tamano_poblacion": 16, "max_ticks": 750})
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
 	_actualizar_estado_eval(false)
-	if not resumen.is_empty():
-		_on_overfitting_completado(resumen)
 
 
 func _on_overfitting_progreso(gen: int, total_gen: int, mejor: float, prom: float, peor: float) -> void:
@@ -971,43 +977,59 @@ func _actualizar_estado_pista_reto2() -> void:
 		lbl_pista_reto_2.text = "Estado: Pista lista (%d celdas, %d CPs)." % [DatosSimulacion.celdas_asfalto.size(), DatosSimulacion.ruta_checkpoints.size()]
 
 
+func _establecer_retos_en_curso(activo: bool) -> void:
+	_reto_en_curso = activo
+	if is_instance_valid(btn_reto_1):
+		btn_reto_1.disabled = activo
+	if is_instance_valid(btn_reto_2):
+		btn_reto_2.disabled = activo
+	if is_instance_valid(btn_reto_3):
+		btn_reto_3.disabled = activo
+
+
 func _on_verificar_reto_1() -> void:
-	if _retos == null:
+	if _retos == null or _reto_en_curso:
 		return
-	btn_reto_1.disabled = true
+	_reto_token += 1
+	var token := _reto_token
+	_establecer_retos_en_curso(true)
 	lbl_res_reto_1.text = "Ejecutando 19 simulaciones de ablación..."
 	var sel := [opt_s1.get_item_id(opt_s1.selected), opt_s2.get_item_id(opt_s2.selected), opt_s3.get_item_id(opt_s3.selected)]
 	var res: Dictionary = await _retos.evaluar_reto_1_ablacion(sel, 850)
-	if not is_instance_valid(self) or not is_inside_tree():
+	if not is_instance_valid(self) or not is_inside_tree() or token != _reto_token:
 		return
-	btn_reto_1.disabled = false
+	_establecer_retos_en_curso(false)
 	lbl_res_reto_1.text = str(res.get("mensaje", ""))
 	lbl_res_reto_1.modulate = Color(0.42, 0.95, 0.56) if bool(res.get("aprobado", false)) else Color(0.98, 0.78, 0.35)
 
 
 func _on_verificar_reto_2() -> void:
-	if _retos == null:
+	if _retos == null or _reto_en_curso:
 		return
-	btn_reto_2.disabled = true
+	_reto_token += 1
+	var token := _reto_token
+	_establecer_retos_en_curso(true)
 	lbl_res_reto_2.text = "Evaluando Nivel 7 vs Nivel 10 en tu pista..."
 	var res: Dictionary = await _retos.evaluar_reto_2_circuito_adversario({}, 1200)
-	if not is_instance_valid(self) or not is_inside_tree():
+	if not is_instance_valid(self) or not is_inside_tree() or token != _reto_token:
 		return
-	btn_reto_2.disabled = false
+	_establecer_retos_en_curso(false)
 	lbl_res_reto_2.text = str(res.get("mensaje", ""))
 	lbl_res_reto_2.modulate = Color(0.42, 0.95, 0.56) if bool(res.get("aprobado", false)) else Color(0.98, 0.78, 0.35)
 
 
 func _on_verificar_reto_3() -> void:
-	if _retos == null:
+	if _retos == null or _reto_en_curso:
 		return
-	btn_reto_3.disabled = true
+	_reto_token += 1
+	var token := _reto_token
+	_establecer_retos_en_curso(true)
 	lbl_res_reto_3.text = "Compitiendo Nivel 6 (ajustado) vs Nivel 10..."
 	var cfg10 := {"velocidad_maxima": 0.70, "aceleracion": 0.70, "frenado": 0.70, "control": 0.70, "agarre": 0.70}
 	var res: Dictionary = await _retos.evaluar_reto_3_ingenieria_fisica(_cfg_fisica_r3, cfg10, {}, 1200)
-	if not is_instance_valid(self) or not is_inside_tree():
+	if not is_instance_valid(self) or not is_inside_tree() or token != _reto_token:
 		return
-	btn_reto_3.disabled = false
+	_establecer_retos_en_curso(false)
 	lbl_res_reto_3.text = str(res.get("mensaje", ""))
 	lbl_res_reto_3.modulate = Color(0.42, 0.95, 0.56) if bool(res.get("aprobado", false)) else Color(0.98, 0.78, 0.35)
 
