@@ -15,6 +15,8 @@ const ATRIBUTOS_FISICOS: Array[Dictionary] = [
 
 @onready var btn_volver: Button = $Layout/BarraSuperior/Margin/HBox/BtnVolver
 @onready var btn_iniciar: Button = $Layout/BarraSuperior/Margin/HBox/BtnIniciar
+@onready var btn_ayuda: Button = $Layout/BarraSuperior/Margin/HBox/BtnAyuda
+@onready var panel_glosario: Control = $PanelGlosario
 @onready var lienzo_minimapa: Control = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/MarcoMinimapa/LienzoMinimapa
 @onready var lbl_minimapa_vacio: Label = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/MarcoMinimapa/LienzoMinimapa/LblMinimapaVacio
 @onready var opt_preset_mapa: OptionButton = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/OptPresetMapaVista3
@@ -41,6 +43,11 @@ func _ready() -> void:
 
 	btn_volver.pressed.connect(_on_volver_pressed)
 	btn_iniciar.pressed.connect(_on_iniciar_pressed)
+	if btn_ayuda != null:
+		btn_ayuda.pressed.connect(func():
+			if panel_glosario != null and panel_glosario.has_method("abrir"):
+				panel_glosario.call("abrir", "topologia")
+		)
 	lienzo_minimapa.draw.connect(_on_minimapa_draw)
 	lienzo_minimapa.resized.connect(lienzo_minimapa.queue_redraw)
 

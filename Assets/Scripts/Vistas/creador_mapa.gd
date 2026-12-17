@@ -8,6 +8,7 @@ const ESCENA_CONFIGURACION := "res://Assets/Escenas/Vistas/configuracion_carrera
 @onready var btn_rehacer: Button = $Layout/BarraSuperior/Margin/HBox/BtnRehacer
 @onready var btn_guardar_mapa: Button = $Layout/BarraSuperior/Margin/HBox/BtnGuardarMapa
 @onready var btn_cargar_mapa: Button = $Layout/BarraSuperior/Margin/HBox/BtnCargarMapa
+@onready var btn_ayuda: Button = $Layout/BarraSuperior/Margin/HBox/BtnAyuda
 @onready var btn_volver: Button = $Layout/BarraSuperior/Margin/HBox/BtnVolver
 @onready var btn_editar: Button = $Layout/BarraSuperior/Margin/HBox/BtnEditar
 @onready var btn_confirmar: Button = $Layout/BarraSuperior/Margin/HBox/BtnConfirmar
@@ -27,6 +28,7 @@ const ESCENA_CONFIGURACION := "res://Assets/Escenas/Vistas/configuracion_carrera
 
 @onready var area_lienzo: Control = $Layout/Cuerpo/AreaLienzo
 @onready var editor_pista: Node2D = $Layout/Cuerpo/AreaLienzo/EditorPista
+@onready var panel_glosario: Control = $PanelGlosario
 
 
 var _en_vista_previa: bool = false
@@ -66,6 +68,11 @@ func _ready() -> void:
 	btn_rehacer.pressed.connect(_on_rehacer_pressed)
 	btn_guardar_mapa.pressed.connect(_abrir_modal_guardar)
 	btn_cargar_mapa.pressed.connect(_abrir_modal_cargar)
+	if btn_ayuda != null:
+		btn_ayuda.pressed.connect(func():
+			if panel_glosario != null and panel_glosario.has_method("abrir"):
+				panel_glosario.call("abrir", "fitness")
+		)
 	btn_volver.pressed.connect(_on_volver_pressed)
 	btn_editar.pressed.connect(_on_editar_pressed)
 	btn_confirmar.pressed.connect(_on_confirmar_pressed)

@@ -89,14 +89,21 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="BtnIniciar" type="Button" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=1523834110]
-custom_minimum_size = Vector2(525, 70)
+custom_minimum_size = Vector2(525, 66)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Iniciar Laboratorio"
 script = ExtResource("3_rm8ic")
 
+[node name="BtnLabML" type="Button" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=1523834111]
+custom_minimum_size = Vector2(525, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Laboratorio ML (Entrenamiento y Retos)"
+script = ExtResource("3_rm8ic")
+
 [node name="BtnSalir" type="Button" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=477301991]
-custom_minimum_size = Vector2(525, 62)
+custom_minimum_size = Vector2(525, 58)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Salir"

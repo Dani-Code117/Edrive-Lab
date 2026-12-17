@@ -1,10 +1,11 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Theme" uid="uid://c71hcv2mlhdid" path="res://Assets/Temas/tema_telemetria.tres" id="1_tema"]
 [ext_resource type="Script" path="res://Assets/Scripts/Vistas/vista_carrera.gd" id="2_script"]
 [ext_resource type="Script" uid="uid://dkw6gljnij0u4" path="res://Assets/Scripts/UI/boton_animado.gd" id="3_boton"]
 [ext_resource type="Texture2D" uid="uid://cbr2g1im01hr5" path="res://Assets/Sprites/bandera_meta.png" id="4_bandera"]
 [ext_resource type="PackedScene" path="res://Assets/Escenas/Componentes/visor_red_neuronal.tscn" id="5_visor"]
+[ext_resource type="PackedScene" path="res://Assets/Escenas/Componentes/panel_glosario.tscn" id="6_glosario"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra"]
 content_margin_left = 8.0
@@ -926,3 +927,8 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 text = "Cerrar"
 script = ExtResource("3_boton")
+
+[node name="PanelGlosario" parent="." instance=ExtResource("6_glosario")]
+visible = false
+z_index = 25
+layout_mode = 1

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b5fiilubx1ybq" path="res://Assets/Scripts/Vistas/configuracion_carrera.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://c71hcv2mlhdid" path="res://Assets/Temas/tema_telemetria.tres" id="1_wnyxj"]
 [ext_resource type="Script" uid="uid://dkw6gljnij0u4" path="res://Assets/Scripts/UI/boton_animado.gd" id="3_1uoyc"]
+[ext_resource type="PackedScene" path="res://Assets/Escenas/Componentes/panel_glosario.tscn" id="4_glosario"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra"]
 content_margin_left = 12.0
@@ -277,6 +278,15 @@ theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_verde_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_verde_hover")
 text = "INICIAR SIMULACIÓN →"
+script = ExtResource("3_1uoyc")
+
+[node name="BtnAyuda" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=605652646]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+tooltip_text = "¿Qué está pasando? Glosario ML"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "?"
 script = ExtResource("3_1uoyc")
 
 [node name="Contenido" type="MarginContainer" parent="Layout" unique_id=314234883]
@@ -1167,3 +1177,8 @@ theme_override_colors/font_color = Color(0.7, 0.76, 0.84, 1)
 theme_override_font_sizes/font_size = 11
 text = "Descripción del nivel de IA."
 autowrap_mode = 2
+
+[node name="PanelGlosario" parent="." instance=ExtResource("4_glosario")]
+visible = false
+z_index = 25
+layout_mode = 1

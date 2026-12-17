@@ -62,6 +62,7 @@ const VEL_SUAVIZADO_ROTACION_CAMARA: float = 8.0
 @onready var btn_podio_reiniciar: Button = $PanelPodio/VBoxPodio/BotonesPodio/BtnPodioReiniciar
 @onready var btn_podio_config: Button = $PanelPodio/VBoxPodio/BotonesPodio/BtnPodioConfig
 @onready var btn_podio_cerrar: Button = $PanelPodio/VBoxPodio/BotonesPodio/BtnPodioCerrar
+@onready var panel_glosario: Control = $PanelGlosario
 
 var _celdas_activas: Dictionary = {}
 var _meta_activa: Vector2i = Vector2i(-1, -1)
@@ -1071,6 +1072,8 @@ func _on_lab_ml_pressed() -> void:
 
 func _on_ayuda_pressed() -> void:
 	_establecer_pausa(true)
+	if panel_glosario != null and panel_glosario.has_method("abrir"):
+		panel_glosario.call("abrir", "ag")
 
 
 func _establecer_pausa(pausar: bool) -> void:

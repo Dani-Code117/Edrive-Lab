@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bxgvfqnclort0" path="res://Assets/Scripts/Vistas/creador_mapa.gd" id="1_7v8v3"]
 [ext_resource type="Script" uid="uid://b6hccv801iorv" path="res://Assets/Scripts/Pistas/EditorPista.gd" id="2_kpfsv"]
 [ext_resource type="Script" uid="uid://dkw6gljnij0u4" path="res://Assets/Scripts/UI/boton_animado.gd" id="3_7ex6l"]
+[ext_resource type="PackedScene" path="res://Assets/Escenas/Componentes/panel_glosario.tscn" id="4_glosario"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_verde_normal"]
 content_margin_left = 10.0
@@ -153,6 +154,15 @@ tooltip_text = "Cargar circuito guardado"
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 15
 text = "Cargar"
+script = ExtResource("3_7ex6l")
+
+[node name="BtnAyuda" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743975]
+custom_minimum_size = Vector2(38, 42)
+layout_mode = 2
+tooltip_text = "¿Qué está pasando? Glosario ML"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "?"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnVolver" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1040743974]
@@ -345,3 +355,8 @@ visible = false
 
 [node name="Overlay" type="Node2D" parent="Layout/Cuerpo/AreaLienzo/EditorPista" unique_id=1564854814]
 z_index = 1
+
+[node name="PanelGlosario" parent="." instance=ExtResource("4_glosario")]
+visible = false
+z_index = 25
+layout_mode = 1
