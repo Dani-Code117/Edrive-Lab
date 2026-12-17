@@ -17,6 +17,8 @@ const ATRIBUTOS_FISICOS: Array[Dictionary] = [
 @onready var btn_iniciar: Button = $Layout/BarraSuperior/Margin/HBox/BtnIniciar
 @onready var lienzo_minimapa: Control = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/MarcoMinimapa/LienzoMinimapa
 @onready var lbl_minimapa_vacio: Label = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/MarcoMinimapa/LienzoMinimapa/LblMinimapaVacio
+@onready var opt_preset_mapa: OptionButton = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/OptPresetMapaVista3
+@onready var opt_meta_vueltas: OptionButton = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/OptMetaVueltasVista3
 @onready var lbl_stats_pista: Label = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/LblStatsPista
 @onready var lbl_aviso: Label = $Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido/LblAviso
 @onready var contenedor_tarjetas: HBoxContainer = $Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas
@@ -25,10 +27,18 @@ var _controles_tarjetas: Array[Dictionary] = []
 var _aplicando_arquetipo: Array[bool] = []
 var _actualizando_ui: Array[bool] = []
 var _click_humano_en_curso: Array[bool] = []
+var _presets_vehiculos: Array[PresetVehiculo] = []
+var _presets_mapas: Array[MapaPreset] = []
+var _cerebros_custom: Array[Dictionary] = []
 
 
 func _ready() -> void:
 	DatosSimulacion.sanitizar_config_vehiculos()
+	_presets_vehiculos = PresetVehiculo.cargar_todos()
+	_presets_mapas = MapaPreset.cargar_todos()
+	_cerebros_custom = _cargar_catalogo_cerebros_custom()
+	_configurar_controles_minimapa()
+
 	btn_volver.pressed.connect(_on_volver_pressed)
 	btn_iniciar.pressed.connect(_on_iniciar_pressed)
 	lienzo_minimapa.draw.connect(_on_minimapa_draw)
@@ -226,6 +236,8 @@ func _configurar_tarjeta(tarjeta: PanelContainer, indice: int, textura_coche: Te
 	var btn_modo_ia: Button = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/HBoxModo/BtnModoIA")
 	var btn_modo_humano: Button = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/HBoxModo/BtnModoHumano")
 	var opt_ia: OptionButton = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/OptNivelIA")
+	var opt_preset_veh: OptionButton = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionArquetipos/OptPresetVehiculo")
+	var opt_cerebro_custom: OptionButton = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/OptCerebroCustom")
 	var lbl_estado_ia: Label = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/LblEstadoIA")
 	var lbl_desc_ia: Label = tarjeta.get_node("VBox/Margin/Cuerpo/SeccionIA/LblDescIA")
 
@@ -258,11 +270,11 @@ func _configurar_tarjeta(tarjeta: PanelContainer, indice: int, textura_coche: Te
 		var lbl_atr := Label.new()
 		lbl_atr.text = etiqueta
 		lbl_atr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl_atr.add_theme_font_size_override("font_size", 13)
+		lbl_atr.add_theme_font_size_override("font_size", 12)
 
 		var lbl_val := Label.new()
 		lbl_val.text = "%.2f" % valor_inicial
-		lbl_val.add_theme_font_size_override("font_size", 13)
+		lbl_val.add_theme_font_size_override("font_size", 12)
 		lbl_val.add_theme_color_override("font_color", color_coche.lightened(0.35))
 
 		encabezado.add_child(lbl_atr)
@@ -311,7 +323,20 @@ func _configurar_tarjeta(tarjeta: PanelContainer, indice: int, textura_coche: Te
 				btn_arq.set_pressed_no_signal(true)
 		)
 
-	# 6to atributo: Nivel de Inteligencia Artificial (1 a 10) + Selector IA / Piloto Humano
+	# Selector de los 50 presets de vehículo
+	opt_preset_veh.clear()
+	opt_preset_veh.add_item("Preset 1..50 (Opcional)", 0)
+	for preset_v: PresetVehiculo in _presets_vehiculos:
+		opt_preset_veh.add_item("#%02d %s" % [preset_v.id, preset_v.nombre], preset_v.id)
+	opt_preset_veh.select(0)
+	opt_preset_veh.item_selected.connect(func(idx_p: int):
+		var pid := opt_preset_veh.get_item_id(idx_p)
+		if pid <= 0:
+			return
+		aplicar_preset_vehiculo(indice, pid)
+	)
+
+	# 6to atributo: Nivel de Inteligencia Artificial (1 a 10) + Cerebro Custom + Selector IA / Piloto Humano
 	opt_ia.clear()
 	for info_ia in DatosSimulacion.NIVELES_IA:
 		var texto := "Nivel %d — %s" % [info_ia["nivel"], info_ia["titulo"]]
@@ -324,11 +349,50 @@ func _configurar_tarjeta(tarjeta: PanelContainer, indice: int, textura_coche: Te
 	opt_ia.select(nivel_actual - 1)
 	_actualizar_estado_ia(nivel_actual, lbl_desc_ia, lbl_estado_ia)
 
+	opt_cerebro_custom.clear()
+	opt_cerebro_custom.add_item("Cerebro: Por Nivel (1..10)", 0)
+	for c_idx in range(_cerebros_custom.size()):
+		opt_cerebro_custom.add_item("Lab: %s" % str(_cerebros_custom[c_idx]["nombre"]), c_idx + 1)
+	var cerebro_activo: Variant = cfg.get("cerebro_custom", null)
+	if cerebro_activo is CerebroEntrenado and (cerebro_activo as CerebroEntrenado).es_valido():
+		var idx_sel := _buscar_indice_cerebro_custom(cerebro_activo as CerebroEntrenado)
+		if idx_sel < 0:
+			var nom_extra := str(cfg.get("nombre_cerebro_custom", "Cerebro Lab")).strip_edges()
+			if nom_extra.is_empty():
+				nom_extra = "Cerebro Lab"
+			_cerebros_custom.append({"nombre": nom_extra, "recurso": cerebro_activo, "ruta": ""})
+			idx_sel = _cerebros_custom.size() - 1
+			opt_cerebro_custom.add_item("Lab: %s" % nom_extra, idx_sel + 1)
+		opt_cerebro_custom.select(idx_sel + 1)
+	else:
+		opt_cerebro_custom.select(0)
+
 	opt_ia.item_selected.connect(func(idx: int):
 		var nivel := opt_ia.get_item_id(idx)
 		DatosSimulacion.config_vehiculos[indice]["nivel_ia"] = nivel
+		DatosSimulacion.config_vehiculos[indice]["cerebro_custom"] = null
+		DatosSimulacion.config_vehiculos[indice]["nombre_cerebro_custom"] = ""
+		opt_cerebro_custom.select(0)
 		if not DatosSimulacion.sanitizar_es_humano(DatosSimulacion.config_vehiculos[indice].get("es_humano", false)):
 			_actualizar_estado_ia(nivel, lbl_desc_ia, lbl_estado_ia)
+	)
+
+	opt_cerebro_custom.item_selected.connect(func(idx_c: int):
+		var cid := opt_cerebro_custom.get_item_id(idx_c)
+		if cid <= 0 or cid - 1 >= _cerebros_custom.size():
+			DatosSimulacion.config_vehiculos[indice]["cerebro_custom"] = null
+			DatosSimulacion.config_vehiculos[indice]["nombre_cerebro_custom"] = ""
+			if not DatosSimulacion.sanitizar_es_humano(DatosSimulacion.config_vehiculos[indice].get("es_humano", false)):
+				var niv := DatosSimulacion.sanitizar_nivel_ia(DatosSimulacion.config_vehiculos[indice].get("nivel_ia", 5), 5)
+				_actualizar_estado_ia(niv, lbl_desc_ia, lbl_estado_ia)
+		else:
+			var entry: Dictionary = _cerebros_custom[cid - 1]
+			var rec: CerebroEntrenado = entry["recurso"]
+			var nom := str(entry["nombre"])
+			DatosSimulacion.config_vehiculos[indice]["cerebro_custom"] = rec
+			DatosSimulacion.config_vehiculos[indice]["nombre_cerebro_custom"] = nom
+			if not DatosSimulacion.sanitizar_es_humano(DatosSimulacion.config_vehiculos[indice].get("es_humano", false)):
+				_actualizar_estado_cerebro_custom(nom, lbl_desc_ia, lbl_estado_ia)
 	)
 
 	btn_modo_ia.pressed.connect(func():
@@ -374,9 +438,11 @@ func _configurar_tarjeta(tarjeta: PanelContainer, indice: int, textura_coche: Te
 		"lbl_valores": lbl_valores_tarjeta,
 		"lbl_arquetipo": lbl_arquetipo,
 		"btns_arquetipo": btns_arquetipo,
+		"opt_preset_veh": opt_preset_veh,
 		"btn_modo_ia": btn_modo_ia,
 		"btn_modo_humano": btn_modo_humano,
 		"opt_ia": opt_ia,
+		"opt_cerebro_custom": opt_cerebro_custom,
 		"lbl_estado_ia": lbl_estado_ia,
 		"lbl_desc_ia": lbl_desc_ia,
 	})
@@ -451,21 +517,29 @@ func _refrescar_modos_tarjetas() -> void:
 		var btn_ia: Button = ctrl["btn_modo_ia"]
 		var btn_hum: Button = ctrl["btn_modo_humano"]
 		var opt_ia: OptionButton = ctrl["opt_ia"]
+		var opt_cerebro_custom: OptionButton = ctrl.get("opt_cerebro_custom")
 		var lbl_estado_ia: Label = ctrl["lbl_estado_ia"]
 		var lbl_desc_ia: Label = ctrl["lbl_desc_ia"]
 
 		btn_ia.set_pressed_no_signal(not es_hum)
 		btn_hum.set_pressed_no_signal(es_hum)
 		opt_ia.disabled = es_hum
+		if opt_cerebro_custom != null:
+			opt_cerebro_custom.disabled = es_hum
 
 		if es_hum:
 			_actualizar_estado_humano(lbl_desc_ia, lbl_estado_ia)
 		else:
-			var nivel := DatosSimulacion.sanitizar_nivel_ia(
-				DatosSimulacion.config_vehiculos[i].get("nivel_ia", 5),
-				5
-			)
-			_actualizar_estado_ia(nivel, lbl_desc_ia, lbl_estado_ia)
+			var cerebro_custom: Variant = DatosSimulacion.config_vehiculos[i].get("cerebro_custom", null)
+			if cerebro_custom is CerebroEntrenado and (cerebro_custom as CerebroEntrenado).es_valido():
+				var nom_custom := str(DatosSimulacion.config_vehiculos[i].get("nombre_cerebro_custom", "Cerebro Lab"))
+				_actualizar_estado_cerebro_custom(nom_custom, lbl_desc_ia, lbl_estado_ia)
+			else:
+				var nivel := DatosSimulacion.sanitizar_nivel_ia(
+					DatosSimulacion.config_vehiculos[i].get("nivel_ia", 5),
+					5
+				)
+				_actualizar_estado_ia(nivel, lbl_desc_ia, lbl_estado_ia)
 		_actualizando_ui[i] = false
 
 
@@ -511,8 +585,24 @@ func _guardar_configuraciones() -> void:
 		var lbl_arquetipo: Label = ctrl["lbl_arquetipo"]
 		DatosSimulacion.config_vehiculos[i]["arquetipo"] = DatosSimulacion.sanitizar_arquetipo(lbl_arquetipo.text)
 
+		var opt_cerebro_custom: OptionButton = ctrl.get("opt_cerebro_custom")
+		if opt_cerebro_custom != null and opt_cerebro_custom.selected >= 0:
+			var cid := opt_cerebro_custom.get_item_id(opt_cerebro_custom.selected)
+			if cid <= 0 or cid - 1 >= _cerebros_custom.size():
+				DatosSimulacion.config_vehiculos[i]["cerebro_custom"] = null
+				DatosSimulacion.config_vehiculos[i]["nombre_cerebro_custom"] = ""
+			else:
+				var entry: Dictionary = _cerebros_custom[cid - 1]
+				DatosSimulacion.config_vehiculos[i]["cerebro_custom"] = entry.get("recurso", null)
+				DatosSimulacion.config_vehiculos[i]["nombre_cerebro_custom"] = str(entry.get("nombre", ""))
+
 		var btn_hum: Button = ctrl["btn_modo_humano"]
 		DatosSimulacion.config_vehiculos[i]["es_humano"] = btn_hum.button_pressed
+
+	if opt_meta_vueltas != null and opt_meta_vueltas.selected >= 0:
+		DatosSimulacion.meta_vueltas = DatosSimulacion.sanitizar_meta_vueltas(
+			opt_meta_vueltas.get_item_id(opt_meta_vueltas.selected), 3
+		)
 
 	DatosSimulacion.sanitizar_config_vehiculos()
 	_refrescar_modos_tarjetas()
@@ -573,8 +663,159 @@ func _on_volver_pressed() -> void:
 
 func _on_iniciar_pressed() -> void:
 	_guardar_configuraciones()
+	var pista_valida := (
+		not DatosSimulacion.celdas_asfalto.is_empty()
+		and DatosSimulacion.tiene_meta
+		and DatosSimulacion.celdas_asfalto.has(DatosSimulacion.celda_meta)
+		and not DatosSimulacion.ruta_checkpoints.is_empty()
+	)
+	if not pista_valida:
+		lbl_aviso.text = "Debes confirmar o seleccionar una pista válida (con meta y checkpoints) antes de iniciar."
+		lbl_aviso.add_theme_color_override("font_color", Color(0.98, 0.48, 0.36, 1.0))
+		lbl_aviso.visible = true
+		return
+
+	lbl_aviso.visible = false
 	if ResourceLoader.exists(ESCENA_CARRERA):
 		get_tree().change_scene_to_file(ESCENA_CARRERA)
 	else:
 		lbl_aviso.text = "Configuración guardada para los 3 vehículos. La Vista 4 (Carrera / Simulación) es el siguiente módulo."
 		lbl_aviso.visible = true
+
+
+func _configurar_controles_minimapa() -> void:
+	if opt_preset_mapa != null:
+		opt_preset_mapa.clear()
+		opt_preset_mapa.add_item("Seleccionar Mapa (1..50)...", 0)
+		for preset: MapaPreset in _presets_mapas:
+			opt_preset_mapa.add_item("#%02d %s (%dx%d)" % [preset.id, preset.nombre, preset.grosor_celdas, preset.grosor_celdas], preset.id)
+		opt_preset_mapa.select(0)
+		opt_preset_mapa.item_selected.connect(_on_preset_mapa_seleccionado)
+
+	if opt_meta_vueltas != null:
+		opt_meta_vueltas.clear()
+		var opciones := [
+			{"id": 0, "texto": "Vueltas: Modo Libre (∞)"},
+			{"id": 1, "texto": "Meta: 1 Vuelta"},
+			{"id": 2, "texto": "Meta: 2 Vueltas"},
+			{"id": 3, "texto": "Meta: 3 Vueltas"},
+			{"id": 5, "texto": "Meta: 5 Vueltas"},
+			{"id": 10, "texto": "Meta: 10 Vueltas"},
+		]
+		var meta_actual := DatosSimulacion.sanitizar_meta_vueltas(DatosSimulacion.meta_vueltas, 3)
+		DatosSimulacion.meta_vueltas = meta_actual
+		var idx_sel := -1
+		for idx_o in range(opciones.size()):
+			var op: Dictionary = opciones[idx_o]
+			opt_meta_vueltas.add_item(str(op["texto"]), int(op["id"]))
+			if int(op["id"]) == meta_actual:
+				idx_sel = idx_o
+		if idx_sel < 0:
+			opt_meta_vueltas.add_item("Meta: %d Vueltas" % meta_actual, meta_actual)
+			idx_sel = opt_meta_vueltas.item_count - 1
+		opt_meta_vueltas.select(idx_sel)
+		opt_meta_vueltas.item_selected.connect(func(idx: int):
+			DatosSimulacion.meta_vueltas = DatosSimulacion.sanitizar_meta_vueltas(opt_meta_vueltas.get_item_id(idx), 3)
+		)
+
+
+func _on_preset_mapa_seleccionado(index: int) -> void:
+	if opt_preset_mapa == null:
+		return
+	var pid := opt_preset_mapa.get_item_id(index)
+	if pid <= 0:
+		return
+	for preset: MapaPreset in _presets_mapas:
+		if preset.id == pid:
+			var val := preset.validar()
+			if bool(val.get("valido", false)):
+				DatosSimulacion.guardar_pista(
+					preset.obtener_diccionario_celdas(),
+					preset.celda_meta,
+					val["checkpoints"],
+					float(val["rotacion_salida"]),
+					val.get("eje_central", [] as Array[Vector2i]),
+					val.get("radios_eje", [] as Array[float]),
+					preset.ancho_pista
+				)
+				lbl_aviso.visible = false
+				actualizar_minimapa()
+			return
+
+
+func aplicar_preset_vehiculo(indice: int, preset_id: int) -> void:
+	if indice < 0 or indice >= _controles_tarjetas.size() or indice >= DatosSimulacion.config_vehiculos.size():
+		return
+	var elegido: PresetVehiculo = null
+	for p: PresetVehiculo in _presets_vehiculos:
+		if p.id == preset_id:
+			elegido = p
+			break
+	if elegido == null:
+		return
+
+	var ctrl: Dictionary = _controles_tarjetas[indice]
+	var sliders: Dictionary = ctrl["sliders"]
+	var lbl_valores: Dictionary = ctrl["lbl_valores"]
+
+	_aplicando_arquetipo[indice] = true
+	for atr in ATRIBUTOS_FISICOS:
+		var clave: String = atr["clave"]
+		var valor := DatosSimulacion.sanitizar_normalizado(elegido.get(clave), 0.5)
+		DatosSimulacion.config_vehiculos[indice][clave] = valor
+		if sliders.has(clave):
+			(sliders[clave] as HSlider).set_value_no_signal(valor)
+		if lbl_valores.has(clave):
+			(lbl_valores[clave] as Label).text = "%.2f" % valor
+	_aplicando_arquetipo[indice] = false
+	_marcar_arquetipo_personalizado(indice)
+
+
+func _cargar_catalogo_cerebros_custom() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	var vistos: Dictionary = {}
+	for entry: Dictionary in DatosSimulacion.cerebros_sesion:
+		var rec: Variant = entry.get("recurso", null)
+		if rec is CerebroEntrenado and (rec as CerebroEntrenado).es_valido():
+			var nombre := str(entry.get("nombre", (rec as CerebroEntrenado).titulo)).strip_edges()
+			if nombre.is_empty():
+				nombre = "Cerebro Sesión"
+			var ruta := str(entry.get("ruta", ""))
+			var clave := ruta if not ruta.is_empty() else nombre
+			if not vistos.has(clave):
+				vistos[clave] = true
+				lista.append({"nombre": nombre, "recurso": rec, "ruta": ruta})
+
+	var dir_cerebros := "user://cerebros"
+	if DirAccess.dir_exists_absolute(dir_cerebros):
+		var dir := DirAccess.open(dir_cerebros)
+		if dir != null:
+			dir.list_dir_begin()
+			var archivo := dir.get_next()
+			while not archivo.is_empty():
+				if not dir.current_is_dir() and archivo.to_lower().ends_with(".tres"):
+					var ruta := dir_cerebros.path_join(archivo)
+					if not vistos.has(ruta):
+						var rec_disk := ResourceLoader.load(ruta) as CerebroEntrenado
+						if rec_disk != null and rec_disk.es_valido():
+							var nom := rec_disk.titulo.strip_edges()
+							if nom.is_empty():
+								nom = archivo.get_basename()
+							vistos[ruta] = true
+							lista.append({"nombre": nom, "recurso": rec_disk, "ruta": ruta})
+				archivo = dir.get_next()
+			dir.list_dir_end()
+	return lista
+
+
+func _buscar_indice_cerebro_custom(rec: CerebroEntrenado) -> int:
+	for i in range(_cerebros_custom.size()):
+		if _cerebros_custom[i].get("recurso") == rec:
+			return i
+	return -1
+
+
+func _actualizar_estado_cerebro_custom(nombre: String, lbl_desc_ia: Label, lbl_estado_ia: Label) -> void:
+	lbl_estado_ia.text = "Cerebro Lab: %s" % nombre
+	lbl_estado_ia.add_theme_color_override("font_color", Color(0.0, 0.898, 1.0, 1.0))
+	lbl_desc_ia.text = "Red personalizada entrenada en el Laboratorio ML."

@@ -81,10 +81,10 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opt_normal"]
-content_margin_left = 10.0
-content_margin_top = 5.0
-content_margin_right = 10.0
-content_margin_bottom = 5.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
 bg_color = Color(0.071, 0.094, 0.133, 0.92)
 border_width_left = 2
 border_width_top = 2
@@ -97,10 +97,10 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opt_hover"]
-content_margin_left = 10.0
-content_margin_top = 5.0
-content_margin_right = 10.0
-content_margin_bottom = 5.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
 bg_color = Color(0.094, 0.133, 0.196, 0.96)
 border_width_left = 2
 border_width_top = 2
@@ -113,10 +113,10 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opt_pressed"]
-content_margin_left = 10.0
-content_margin_top = 5.0
-content_margin_right = 10.0
-content_margin_bottom = 5.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
 bg_color = Color(0.059, 0.161, 0.22, 0.98)
 border_width_left = 2
 border_width_top = 2
@@ -129,10 +129,10 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opt_disabled"]
-content_margin_left = 10.0
-content_margin_top = 5.0
-content_margin_right = 10.0
-content_margin_bottom = 5.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
 bg_color = Color(0.055, 0.075, 0.106, 0.65)
 border_width_left = 2
 border_width_top = 2
@@ -238,7 +238,7 @@ grow_vertical = 2
 theme_override_constants/separation = 0
 
 [node name="BarraSuperior" type="PanelContainer" parent="Layout" unique_id=1548818566]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_barra")
 
@@ -254,26 +254,26 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="BtnVolver" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1797426384]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "← Editar Mapa"
 script = ExtResource("3_1uoyc")
 
 [node name="LblTitulo" type="Label" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1232574096]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "Personalización de Vehículos"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BtnIniciar" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=605652645]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_verde_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_verde_hover")
 text = "INICIAR SIMULACIÓN →"
@@ -282,10 +282,10 @@ script = ExtResource("3_1uoyc")
 [node name="Contenido" type="MarginContainer" parent="Layout" unique_id=314234883]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 6
 
 [node name="ScrollArea" type="ScrollContainer" parent="Layout/Contenido" unique_id=1184068949]
 layout_mode = 2
@@ -319,24 +319,24 @@ color = Color(0, 0.898, 1, 1)
 [node name="Margin" type="MarginContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox" unique_id=1921304405]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="Contenido" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin" unique_id=1921304406]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="LblTituloMinimapa" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304407]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "PISTA CONFIRMADA"
 horizontal_alignment = 1
 
 [node name="MarcoMinimapa" type="PanelContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304408]
-custom_minimum_size = Vector2(220, 140)
+custom_minimum_size = Vector2(220, 112)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_preview")
@@ -362,13 +362,37 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
+[node name="OptPresetMapaVista3" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304430]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
+clip_text = true
+fit_to_longest_item = false
+
+[node name="OptMetaVueltasVista3" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304431]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
+clip_text = true
+fit_to_longest_item = false
+
 [node name="HSeparator" type="HSeparator" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304411]
 layout_mode = 2
 
 [node name="LblStatsPista" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/PanelMinimapa/VBox/Margin/Contenido" unique_id=1921304412]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.86, 0.94, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "Celdas de asfalto: 0
 Checkpoints: 0
 Meta: No definida"
@@ -378,7 +402,7 @@ autowrap_mode = 2
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 autowrap_mode = 2
 
 [node name="Tarjetas" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal" unique_id=1376224782]
@@ -406,14 +430,14 @@ color = Color(0.92, 0.24, 0.24, 1)
 [node name="Margin" type="MarginContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox" unique_id=18905200]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 5
 
 [node name="Cuerpo" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin" unique_id=982560512]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 2
 
 [node name="Header" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo" unique_id=1402616817]
 layout_mode = 2
@@ -421,12 +445,12 @@ layout_mode = 2
 [node name="LblNombre" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/Header" unique_id=875199022]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "Coche Rojo"
 horizontal_alignment = 1
 
 [node name="VistaPrevia" type="PanelContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo" unique_id=91319128]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_preview")
 
@@ -435,7 +459,7 @@ layout_mode = 2
 
 [node name="SpriteCoche" type="TextureRect" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/VistaPrevia/Centro" unique_id=743945616]
 texture_filter = 1
-custom_minimum_size = Vector2(84, 42)
+custom_minimum_size = Vector2(72, 30)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -445,7 +469,7 @@ layout_mode = 2
 
 [node name="SeccionArquetipos" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo" unique_id=2100000101]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="HeaderArq" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000102]
 layout_mode = 2
@@ -534,24 +558,36 @@ toggle_mode = true
 text = "Técnico"
 script = ExtResource("3_1uoyc")
 
+[node name="OptPresetVehiculo" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000120]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
+clip_text = true
+fit_to_longest_item = false
+
 [node name="Atributos" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo" unique_id=1128259519]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 3
+theme_override_constants/separation = 1
 
 [node name="HSeparator2" type="HSeparator" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo" unique_id=169110970]
 layout_mode = 2
 
 [node name="SeccionIA" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo" unique_id=93195531]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="HBoxModo" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000110]
 layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="BtnModoIA" type="Button" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA/HBoxModo" unique_id=2100000111]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -568,7 +604,7 @@ text = "IA"
 script = ExtResource("3_1uoyc")
 
 [node name="BtnModoHumano" type="Button" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA/HBoxModo" unique_id=2100000112]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -586,14 +622,26 @@ script = ExtResource("3_1uoyc")
 [node name="LblIA" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA" unique_id=1324788435]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "NIVEL DE INTELIGENCIA (IA)"
 
 [node name="OptNivelIA" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA" unique_id=1212177813]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
+clip_text = true
+fit_to_longest_item = false
+
+[node name="OptCerebroCustom" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000121]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
@@ -604,15 +652,15 @@ fit_to_longest_item = false
 [node name="LblEstadoIA" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA" unique_id=1921304421]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.78, 0.35, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Entrenamiento pendiente"
 clip_text = true
 
 [node name="LblDescIA" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaRojo/VBox/Margin/Cuerpo/SeccionIA" unique_id=210897340]
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.76, 0.84, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Descripción del nivel de IA."
 autowrap_mode = 2
 
@@ -634,14 +682,14 @@ color = Color(0.24, 0.55, 0.96, 1)
 [node name="Margin" type="MarginContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox" unique_id=507036180]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 5
 
 [node name="Cuerpo" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin" unique_id=804916476]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 2
 
 [node name="Header" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo" unique_id=1455444019]
 layout_mode = 2
@@ -649,12 +697,12 @@ layout_mode = 2
 [node name="LblNombre" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/Header" unique_id=506263393]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "Coche Azul"
 horizontal_alignment = 1
 
 [node name="VistaPrevia" type="PanelContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo" unique_id=1707932862]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_preview")
 
@@ -663,7 +711,7 @@ layout_mode = 2
 
 [node name="SpriteCoche" type="TextureRect" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/VistaPrevia/Centro" unique_id=692942748]
 texture_filter = 1
-custom_minimum_size = Vector2(84, 42)
+custom_minimum_size = Vector2(72, 30)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -673,7 +721,7 @@ layout_mode = 2
 
 [node name="SeccionArquetipos" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo" unique_id=2100000201]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="HeaderArq" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000202]
 layout_mode = 2
@@ -762,24 +810,36 @@ toggle_mode = true
 text = "Técnico"
 script = ExtResource("3_1uoyc")
 
+[node name="OptPresetVehiculo" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000220]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
+clip_text = true
+fit_to_longest_item = false
+
 [node name="Atributos" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo" unique_id=653994184]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 3
+theme_override_constants/separation = 1
 
 [node name="HSeparator2" type="HSeparator" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo" unique_id=783580349]
 layout_mode = 2
 
 [node name="SeccionIA" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo" unique_id=2078007921]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="HBoxModo" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000210]
 layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="BtnModoIA" type="Button" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA/HBoxModo" unique_id=2100000211]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -796,7 +856,7 @@ text = "IA"
 script = ExtResource("3_1uoyc")
 
 [node name="BtnModoHumano" type="Button" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA/HBoxModo" unique_id=2100000212]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -814,14 +874,26 @@ script = ExtResource("3_1uoyc")
 [node name="LblIA" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA" unique_id=696332116]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "NIVEL DE INTELIGENCIA (IA)"
 
 [node name="OptNivelIA" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA" unique_id=1095702988]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
+clip_text = true
+fit_to_longest_item = false
+
+[node name="OptCerebroCustom" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000221]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
@@ -832,15 +904,15 @@ fit_to_longest_item = false
 [node name="LblEstadoIA" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA" unique_id=1921304422]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.78, 0.35, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Entrenamiento pendiente"
 clip_text = true
 
 [node name="LblDescIA" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaAzul/VBox/Margin/Cuerpo/SeccionIA" unique_id=630706093]
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.76, 0.84, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Descripción del nivel de IA."
 autowrap_mode = 2
 
@@ -862,14 +934,14 @@ color = Color(0.22, 0.82, 0.42, 1)
 [node name="Margin" type="MarginContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox" unique_id=1119292725]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 5
 
 [node name="Cuerpo" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin" unique_id=1786126773]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 2
 
 [node name="Header" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo" unique_id=1938362658]
 layout_mode = 2
@@ -877,12 +949,12 @@ layout_mode = 2
 [node name="LblNombre" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/Header" unique_id=2030130608]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "Coche Verde"
 horizontal_alignment = 1
 
 [node name="VistaPrevia" type="PanelContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo" unique_id=831342470]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_preview")
 
@@ -891,7 +963,7 @@ layout_mode = 2
 
 [node name="SpriteCoche" type="TextureRect" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/VistaPrevia/Centro" unique_id=454424125]
 texture_filter = 1
-custom_minimum_size = Vector2(84, 42)
+custom_minimum_size = Vector2(72, 30)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -901,7 +973,7 @@ layout_mode = 2
 
 [node name="SeccionArquetipos" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo" unique_id=2100000301]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="HeaderArq" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000302]
 layout_mode = 2
@@ -990,24 +1062,36 @@ toggle_mode = true
 text = "Técnico"
 script = ExtResource("3_1uoyc")
 
+[node name="OptPresetVehiculo" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionArquetipos" unique_id=2100000320]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
+clip_text = true
+fit_to_longest_item = false
+
 [node name="Atributos" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo" unique_id=388014789]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 3
+theme_override_constants/separation = 1
 
 [node name="HSeparator2" type="HSeparator" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo" unique_id=161290161]
 layout_mode = 2
 
 [node name="SeccionIA" type="VBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo" unique_id=1223538692]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="HBoxModo" type="HBoxContainer" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000310]
 layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="BtnModoIA" type="Button" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA/HBoxModo" unique_id=2100000311]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -1024,7 +1108,7 @@ text = "IA"
 script = ExtResource("3_1uoyc")
 
 [node name="BtnModoHumano" type="Button" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA/HBoxModo" unique_id=2100000312]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -1042,14 +1126,26 @@ script = ExtResource("3_1uoyc")
 [node name="LblIA" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA" unique_id=403867125]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "NIVEL DE INTELIGENCIA (IA)"
 
 [node name="OptNivelIA" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA" unique_id=305965445]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_opt_disabled")
+clip_text = true
+fit_to_longest_item = false
+
+[node name="OptCerebroCustom" type="OptionButton" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA" unique_id=2100000321]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
@@ -1060,14 +1156,14 @@ fit_to_longest_item = false
 [node name="LblEstadoIA" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA" unique_id=1921304423]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.78, 0.35, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Entrenamiento pendiente"
 clip_text = true
 
 [node name="LblDescIA" type="Label" parent="Layout/Contenido/ScrollArea/CuerpoPrincipal/Tarjetas/TarjetaVerde/VBox/Margin/Cuerpo/SeccionIA" unique_id=812135310]
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.76, 0.84, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Descripción del nivel de IA."
 autowrap_mode = 2

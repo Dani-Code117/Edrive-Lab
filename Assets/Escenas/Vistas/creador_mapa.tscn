@@ -119,8 +119,44 @@ size_flags_horizontal = 3
 text = "Dibuja un circuito cerrado."
 clip_text = true
 
+[node name="BtnDeshacer" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743971]
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+tooltip_text = "Deshacer (Ctrl+Z)"
+mouse_default_cursor_shape = 2
+disabled = true
+text = "↶"
+script = ExtResource("3_7ex6l")
+
+[node name="BtnRehacer" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743972]
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+tooltip_text = "Rehacer (Ctrl+Y)"
+mouse_default_cursor_shape = 2
+disabled = true
+text = "↷"
+script = ExtResource("3_7ex6l")
+
+[node name="BtnGuardarMapa" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743973]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+tooltip_text = "Guardar circuito en user://circuitos/"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "Guardar"
+script = ExtResource("3_7ex6l")
+
+[node name="BtnCargarMapa" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743974]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+tooltip_text = "Cargar circuito guardado"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "Cargar"
+script = ExtResource("3_7ex6l")
+
 [node name="BtnVolver" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1040743974]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "Menú"
@@ -128,14 +164,14 @@ script = ExtResource("3_7ex6l")
 
 [node name="BtnEditar" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2035188077]
 visible = false
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "Editar Pista"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnConfirmar" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=769022879]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_verde_normal")
@@ -170,39 +206,39 @@ horizontal_scroll_mode = 0
 [node name="VBox" type="VBoxContainer" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas" unique_id=792612862]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="LblHerramientas" type="Label" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1861739246]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "HERRAMIENTAS"
 horizontal_alignment = 1
 
 [node name="BtnPincel" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=217730876]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 toggle_mode = true
 button_pressed = true
 text = "Pincel Pista"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnBorrador" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1532602803]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 toggle_mode = true
 text = "Borrador"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnMeta" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=358745096]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 toggle_mode = true
 text = "Colocar Meta"
 script = ExtResource("3_7ex6l")
@@ -213,15 +249,17 @@ layout_mode = 2
 [node name="LblGrosor" type="Label" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=322165176]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "GROSOR DE PINCEL"
 horizontal_alignment = 1
 
 [node name="OptGrosor" type="OptionButton" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=302741006]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
+clip_text = true
+fit_to_longest_item = false
 
 [node name="HSeparator2" type="HSeparator" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1701323189]
 layout_mode = 2
@@ -229,45 +267,63 @@ layout_mode = 2
 [node name="LblArquetipos" type="Label" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412002]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
-theme_override_font_sizes/font_size = 14
-text = "ARQUETIPOS"
+theme_override_font_sizes/font_size = 13
+text = "ARQUETIPOS Y PRESETS"
 horizontal_alignment = 1
 
 [node name="BtnArqOvalo" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412003]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 tooltip_text = "Rectas largas y curvas amplias (niveles 1–5)"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 text = "Óvalo Clásico"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnArqEnlazadas" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412004]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 tooltip_text = "Cambios continuos de dirección (agarre y estabilidad)"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 text = "S-Enlazadas"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnArqHorquilla" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412005]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 tooltip_text = "Rectas rápidas y giros cerrados (frenado y niveles 7–10)"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 text = "Horquilla Técnica"
+script = ExtResource("3_7ex6l")
+
+[node name="OptPresetMapa" type="OptionButton" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412010]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+tooltip_text = "Cargar uno de los 50 circuitos preset"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+clip_text = true
+fit_to_longest_item = false
+
+[node name="BtnGaleriaMapas" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412011]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+tooltip_text = "Explorar los 50 presets de mapas"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 14
+text = "Galería 50..."
 script = ExtResource("3_7ex6l")
 
 [node name="HSeparator3" type="HSeparator" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412006]
 layout_mode = 2
 
 [node name="BtnLimpiar" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1672587223]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_rojo_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_rojo_hover")
 text = "Limpiar Todo"
