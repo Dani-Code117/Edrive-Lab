@@ -2,7 +2,8 @@ class_name VistaCarreraUI
 extends Control
 
 ## Vista 4: Carrera en vivo, reconstrucción de pista y colisiones Layer 1,
-## checkpoints horarios invisibles, HUD de telemetría y VisorRedNeuronal.
+## checkpoints horarios invisibles, ciclo de carrera/podio, audio procedural,
+## HUD de telemetría con dirty-check y VisorRedNeuronal.
 
 const ESCENA_CONFIGURACION := "res://Assets/Escenas/Vistas/configuracion_carrera.tscn"
 const ESCENA_CREADOR := "res://Assets/Escenas/Vistas/creador_mapa.tscn"
@@ -17,14 +18,19 @@ const LOOK_AHEAD_VELOCIDAD: float = 28.0
 const VEL_SUAVIZADO_CAMARA: float = 10.0
 const VEL_SUAVIZADO_ROTACION_CAMARA: float = 8.0
 
-@onready var btn_vel_1x: Button = $Layout/BarraSuperior/Margin/HBox/ControlesVelocidad/BtnVel1x
-@onready var btn_vel_2x: Button = $Layout/BarraSuperior/Margin/HBox/ControlesVelocidad/BtnVel2x
-@onready var btn_vel_4x: Button = $Layout/BarraSuperior/Margin/HBox/ControlesVelocidad/BtnVel4x
-@onready var btn_rayos: Button = $Layout/BarraSuperior/Margin/HBox/BtnRayos
-@onready var btn_estela: Button = $Layout/BarraSuperior/Margin/HBox/BtnEstela
-@onready var btn_reiniciar: Button = $Layout/BarraSuperior/Margin/HBox/BtnReiniciar
-@onready var btn_volver_config: Button = $Layout/BarraSuperior/Margin/HBox/BtnVolverConfig
-@onready var btn_editar_mapa: Button = $Layout/BarraSuperior/Margin/HBox/BtnEditarMapa
+@onready var btn_vel_1x: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad/BtnVel1x
+@onready var btn_vel_2x: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad/BtnVel2x
+@onready var btn_vel_4x: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad/BtnVel4x
+@onready var btn_rayos: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnRayos
+@onready var btn_estela: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnEstela
+@onready var btn_reiniciar: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnReiniciar
+@onready var btn_volver_config: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnVolverConfig
+@onready var btn_editar_mapa: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBox/BtnEditarMapa
+
+@onready var btn_pausa: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnPausa
+@onready var opt_meta_vueltas: OptionButton = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/OptMetaVueltas
+@onready var btn_audio: Button = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/BtnAudio
+@onready var lbl_estado_carrera: Label = $Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria/LblEstadoCarrera
 
 @onready var area_pista: Control = $Layout/Cuerpo/AreaPista
 @onready var viewport_pista: SubViewportContainer = $Layout/Cuerpo/AreaPista/ViewportPista
@@ -42,6 +48,14 @@ const VEL_SUAVIZADO_ROTACION_CAMARA: float = 8.0
 @onready var lbl_seccion_visor: Label = $Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/LblSeccionVisor
 @onready var visor_red: VisorRedNeuronal = $Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/VisorRed
 
+@onready var panel_podio: PanelContainer = $PanelPodio
+@onready var lbl_titulo_podio: Label = $PanelPodio/VBoxPodio/LblTituloPodio
+@onready var lbl_subtitulo_podio: Label = $PanelPodio/VBoxPodio/LblSubtituloPodio
+@onready var filas_podio: VBoxContainer = $PanelPodio/VBoxPodio/FilasPodio
+@onready var btn_podio_reiniciar: Button = $PanelPodio/VBoxPodio/BotonesPodio/BtnPodioReiniciar
+@onready var btn_podio_config: Button = $PanelPodio/VBoxPodio/BotonesPodio/BtnPodioConfig
+@onready var btn_podio_cerrar: Button = $PanelPodio/VBoxPodio/BotonesPodio/BtnPodioCerrar
+
 var _celdas_activas: Dictionary = {}
 var _meta_activa: Vector2i = Vector2i(-1, -1)
 var _checkpoints_activos: Array[Vector2i] = []
@@ -55,9 +69,14 @@ var _usando_circuito_fallback: bool = false
 var _vehiculos: Array[VehiculoAgente] = []
 var _checkpoints: Array[CheckpointArea] = []
 var _tarjetas_ui: Array[Dictionary] = []
+var _metricas_carrera: Array[Dictionary] = []
+var _posiciones_carrera: Array[int] = []
 var _indice_inspeccionado: int = -1
 var _mostrar_sensores_activo: bool = false
 var _mostrar_estela_activo: bool = false
+var _carrera_pausada: bool = false
+var _carrera_finalizada: bool = false
+var _meta_vueltas_activa: int = 3
 var _cam_pos_completa: Vector2 = Vector2.ZERO
 var _cam_zoom_completo: float = 1.0
 var _estilo_tarjeta_normal: StyleBoxFlat = null
@@ -80,6 +99,8 @@ func _ready() -> void:
 
 	_preparar_estilos_tarjetas()
 	_conectar_controles_barra()
+	_configurar_meta_vueltas_ui()
+	_sincronizar_boton_audio()
 
 	area_pista.resized.connect(_ajustar_escenario)
 	if viewport_pista != null:
@@ -92,17 +113,22 @@ func _ready() -> void:
 	_configurar_meta_visual()
 	DatosSimulacion.sanitizar_config_vehiculos()
 	_instanciar_vehiculos()
+	_reiniciar_metricas_carrera()
 	_configurar_tarjetas_hud()
 	_seleccionar_vehiculo_inspeccion(-1)
 	_establecer_velocidad(1.0)
 	_actualizar_boton_rayos()
 	_actualizar_boton_estela()
+	_actualizar_estado_barra()
 
 	_ajustar_escenario()
 	call_deferred("_ajustar_escenario")
 
 
 func _exit_tree() -> void:
+	_guardar_resumen_si_activo()
+	_detener_audio_motor()
+	_carrera_pausada = false
 	_restaurar_reloj_motor()
 
 
@@ -112,9 +138,29 @@ func _restaurar_reloj_motor() -> void:
 	Engine.max_physics_steps_per_frame = 8
 
 
+func _physics_process(delta: float) -> void:
+	if _carrera_pausada or _carrera_finalizada:
+		return
+	for i in range(mini(_vehiculos.size(), _metricas_carrera.size())):
+		var coche := _vehiculos[i]
+		if coche == null or not is_instance_valid(coche):
+			continue
+		var met: Dictionary = _metricas_carrera[i]
+		if coche.esta_chocado or bool(met.get("finalizado", false)):
+			continue
+		met["tiempo_total"] = float(met.get("tiempo_total", 0.0)) + delta
+		met["tiempo_vuelta_actual"] = float(met.get("tiempo_vuelta_actual", 0.0)) + delta
+		met["tiempo_supervivencia"] = float(met.get("tiempo_supervivencia", 0.0)) + delta
+		met["suma_velocidad"] = float(met.get("suma_velocidad", 0.0)) + absf(coche.velocidad_actual)
+		met["ticks_activos"] = int(met.get("ticks_activos", 0)) + 1
+		if coche.ultima_aceleracion_ia < -0.05:
+			met["ticks_frenado"] = int(met.get("ticks_frenado", 0)) + 1
+
+
 func _process(delta: float) -> void:
 	_actualizar_telemetria_hud()
 	_actualizar_camara(delta)
+	_actualizar_audio_motor()
 
 
 func obtener_vehiculos() -> Array[VehiculoAgente]:
@@ -131,6 +177,14 @@ func obtener_indice_inspeccionado() -> int:
 
 func usando_circuito_fallback() -> bool:
 	return _usando_circuito_fallback
+
+
+func esta_pausada() -> bool:
+	return _carrera_pausada
+
+
+func ha_finalizado() -> bool:
+	return _carrera_finalizada
 
 
 func _preparar_estilos_tarjetas() -> void:
@@ -156,9 +210,16 @@ func _conectar_controles_barra() -> void:
 		btn_reiniciar,
 		btn_volver_config,
 		btn_editar_mapa,
+		btn_pausa,
+		opt_meta_vueltas,
+		btn_audio,
+		btn_podio_reiniciar,
+		btn_podio_config,
+		btn_podio_cerrar,
 	]:
 		if btn != null:
 			btn.focus_mode = Control.FOCUS_NONE
+
 	btn_vel_1x.pressed.connect(func(): _establecer_velocidad(1.0))
 	btn_vel_2x.pressed.connect(func(): _establecer_velocidad(2.0))
 	btn_vel_4x.pressed.connect(func(): _establecer_velocidad(4.0))
@@ -168,6 +229,114 @@ func _conectar_controles_barra() -> void:
 	btn_reiniciar.pressed.connect(_on_reiniciar_pressed)
 	btn_volver_config.pressed.connect(_on_volver_config_pressed)
 	btn_editar_mapa.pressed.connect(_on_editar_mapa_pressed)
+	if btn_pausa != null:
+		btn_pausa.toggled.connect(_on_pausa_toggled)
+	if btn_audio != null:
+		btn_audio.toggled.connect(_on_audio_toggled)
+	if btn_podio_reiniciar != null:
+		btn_podio_reiniciar.pressed.connect(_on_reiniciar_pressed)
+	if btn_podio_config != null:
+		btn_podio_config.pressed.connect(_on_volver_config_pressed)
+	if btn_podio_cerrar != null:
+		btn_podio_cerrar.pressed.connect(func():
+			if panel_podio != null:
+				panel_podio.visible = false
+		)
+
+
+func _configurar_meta_vueltas_ui() -> void:
+	_meta_vueltas_activa = DatosSimulacion.sanitizar_meta_vueltas(DatosSimulacion.meta_vueltas, 3)
+	DatosSimulacion.meta_vueltas = _meta_vueltas_activa
+	if opt_meta_vueltas == null:
+		return
+	opt_meta_vueltas.clear()
+	var opciones := [
+		{"id": 0, "texto": "Modo Libre (∞)"},
+		{"id": 1, "texto": "Meta: 1 Vuelta"},
+		{"id": 2, "texto": "Meta: 2 Vueltas"},
+		{"id": 3, "texto": "Meta: 3 Vueltas"},
+		{"id": 5, "texto": "Meta: 5 Vueltas"},
+		{"id": 10, "texto": "Meta: 10 Vueltas"},
+	]
+	var idx_sel := -1
+	for i in range(opciones.size()):
+		var op: Dictionary = opciones[i]
+		opt_meta_vueltas.add_item(str(op["texto"]), int(op["id"]))
+		if int(op["id"]) == _meta_vueltas_activa:
+			idx_sel = i
+	if idx_sel < 0:
+		opt_meta_vueltas.add_item("Meta: %d Vueltas" % _meta_vueltas_activa, _meta_vueltas_activa)
+		idx_sel = opt_meta_vueltas.item_count - 1
+	opt_meta_vueltas.select(idx_sel)
+	opt_meta_vueltas.item_selected.connect(_on_meta_vueltas_seleccionada)
+
+
+func _on_meta_vueltas_seleccionada(idx: int) -> void:
+	if opt_meta_vueltas == null:
+		return
+	_meta_vueltas_activa = DatosSimulacion.sanitizar_meta_vueltas(opt_meta_vueltas.get_item_id(idx), 3)
+	DatosSimulacion.meta_vueltas = _meta_vueltas_activa
+	_actualizar_estado_barra()
+	_verificar_fin_carrera()
+	_actualizar_telemetria_hud()
+
+
+func _sincronizar_boton_audio() -> void:
+	if btn_audio == null:
+		return
+	var silenciado := DatosSimulacion.audio_silenciado
+	var audio := _obtener_gestor_audio()
+	if audio != null:
+		silenciado = audio.esta_silenciado()
+	btn_audio.set_pressed_no_signal(silenciado)
+	btn_audio.text = "Audio: OFF" if silenciado else "Audio: ON"
+
+
+func _on_audio_toggled(silenciar: bool) -> void:
+	DatosSimulacion.audio_silenciado = silenciar
+	var audio := _obtener_gestor_audio()
+	if audio != null:
+		audio.establecer_silenciado(silenciar)
+	if btn_audio != null:
+		btn_audio.set_pressed_no_signal(silenciar)
+		btn_audio.text = "Audio: OFF" if silenciar else "Audio: ON"
+
+
+func _obtener_gestor_audio() -> Node:
+	if DatosSimulacion.has_method("obtener_audio"):
+		return DatosSimulacion.obtener_audio()
+	return null
+
+
+func _detener_audio_motor() -> void:
+	var audio := _obtener_gestor_audio()
+	if audio != null:
+		audio.actualizar_motor(0.0, false)
+
+
+func _actualizar_audio_motor() -> void:
+	var audio := _obtener_gestor_audio()
+	if audio == null:
+		return
+	if _carrera_pausada or _carrera_finalizada:
+		audio.actualizar_motor(0.0, false)
+		return
+	var idx_objetivo := _indice_inspeccionado
+	if idx_objetivo < 0 or idx_objetivo >= _vehiculos.size():
+		idx_objetivo = _obtener_indice_vehiculo_humano()
+	if idx_objetivo < 0 and not _vehiculos.is_empty():
+		for i in range(_vehiculos.size()):
+			var c := _vehiculos[i]
+			if c != null and is_instance_valid(c) and not c.esta_chocado:
+				idx_objetivo = i
+				break
+	if idx_objetivo >= 0 and idx_objetivo < _vehiculos.size():
+		var coche := _vehiculos[idx_objetivo]
+		if coche != null and is_instance_valid(coche) and not coche.esta_chocado:
+			var ratio := absf(coche.velocidad_actual) / maxf(coche.vel_max, 1.0)
+			audio.actualizar_motor(ratio, true)
+			return
+	audio.actualizar_motor(0.0, false)
 
 
 func _cargar_datos_circuito() -> void:
@@ -325,7 +494,11 @@ func _instanciar_vehiculos() -> void:
 		if coche.es_humano or coche.control_manual:
 			coche.cerebro = null
 		else:
-			coche.cerebro = RedNeuronal.cargar_nivel_o_fallback(coche.nivel_ia)
+			var cerebro_custom: Variant = cfg.get("cerebro_custom", null)
+			if cerebro_custom is CerebroEntrenado and (cerebro_custom as CerebroEntrenado).es_valido():
+				coche.cerebro = RedNeuronal.new(cerebro_custom as CerebroEntrenado)
+			else:
+				coche.cerebro = RedNeuronal.cargar_nivel_o_fallback(coche.nivel_ia)
 		coche.mostrar_sensores = _mostrar_sensores_activo
 		coche.mostrar_estela = _mostrar_estela_activo
 		coche.reiniciar_estado(pos_global, _rot_salida_activa, cant_cps)
@@ -333,6 +506,29 @@ func _instanciar_vehiculos() -> void:
 		coche.chocado.connect(_on_vehiculo_chocado)
 		coche.checkpoint_alcanzado.connect(_on_vehiculo_checkpoint)
 		_vehiculos.append(coche)
+
+
+func _reiniciar_metricas_carrera() -> void:
+	_metricas_carrera.clear()
+	_posiciones_carrera.clear()
+	for i in range(_vehiculos.size()):
+		_metricas_carrera.append({
+			"estado": "Corriendo",
+			"finalizado": false,
+			"tiempo_total": 0.0,
+			"tiempo_vuelta_actual": 0.0,
+			"mejor_vuelta": -1.0,
+			"tiempo_fin": -1.0,
+			"tiempo_supervivencia": 0.0,
+			"suma_velocidad": 0.0,
+			"ticks_activos": 0,
+			"ticks_frenado": 0,
+			"posicion": i + 1,
+		})
+		_posiciones_carrera.append(i + 1)
+	_carrera_finalizada = false
+	if panel_podio != null:
+		panel_podio.visible = false
 
 
 func _configurar_tarjetas_hud() -> void:
@@ -353,6 +549,7 @@ func _configurar_tarjetas_hud() -> void:
 		var franja: ColorRect = tarjeta.get_node("VBox/FranjaColor")
 		var icono: TextureRect = tarjeta.get_node("VBox/Margin/Col/TopRow/IconoCoche")
 		var lbl_nombre: Label = tarjeta.get_node("VBox/Margin/Col/TopRow/LblNombre")
+		var lbl_pos: Label = tarjeta.get_node("VBox/Margin/Col/TopRow/LblPos")
 		var lbl_estado: Label = tarjeta.get_node("VBox/Margin/Col/TopRow/LblEstado")
 		var lbl_nivel: Label = tarjeta.get_node("VBox/Margin/Col/MidRow/LblNivelIA")
 		var btn_insp: Button = tarjeta.get_node("VBox/Margin/Col/MidRow/BtnInspeccionar")
@@ -360,6 +557,8 @@ func _configurar_tarjetas_hud() -> void:
 			btn_insp.focus_mode = Control.FOCUS_NONE
 		var lbl_vuelta: Label = tarjeta.get_node("VBox/Margin/Col/StatsRow/LblVuelta")
 		var lbl_cps: Label = tarjeta.get_node("VBox/Margin/Col/StatsRow/LblCheckpoints")
+		var lbl_vel: Label = tarjeta.get_node("VBox/Margin/Col/MetricsRow/LblVel")
+		var lbl_tiempos: Label = tarjeta.get_node("VBox/Margin/Col/MetricsRow/LblTiempos")
 
 		franja.color = coche.color_vehiculo
 		if textura_coche != null:
@@ -369,8 +568,15 @@ func _configurar_tarjetas_hud() -> void:
 		lbl_nombre.text = coche.nombre_vehiculo
 		lbl_nombre.add_theme_color_override("font_color", coche.color_vehiculo.lightened(0.28))
 
+		var cfg: Dictionary = DatosSimulacion.config_vehiculos[i] if i < DatosSimulacion.config_vehiculos.size() else {}
 		if coche.es_humano or coche.control_manual:
 			lbl_nivel.text = "Piloto Humano"
+			lbl_nivel.add_theme_color_override("font_color", Color(0.0, 0.898, 1.0, 1.0))
+		elif cfg.get("cerebro_custom") is CerebroEntrenado and (cfg["cerebro_custom"] as CerebroEntrenado).es_valido():
+			var nom_c := str(cfg.get("nombre_cerebro_custom", (cfg["cerebro_custom"] as CerebroEntrenado).titulo)).strip_edges()
+			if nom_c.is_empty():
+				nom_c = "Cerebro Lab"
+			lbl_nivel.text = "Lab — %s" % nom_c
 			lbl_nivel.add_theme_color_override("font_color", Color(0.0, 0.898, 1.0, 1.0))
 		else:
 			var titulo_ia := _obtener_titulo_nivel(coche.nivel_ia)
@@ -384,15 +590,21 @@ func _configurar_tarjetas_hud() -> void:
 
 		_tarjetas_ui.append({
 			"panel": tarjeta,
+			"lbl_pos": lbl_pos,
 			"lbl_estado": lbl_estado,
 			"lbl_vuelta": lbl_vuelta,
 			"lbl_cps": lbl_cps,
+			"lbl_vel": lbl_vel,
+			"lbl_tiempos": lbl_tiempos,
 			"btn_insp": btn_insp,
-			"ultimo_chocado": null,
+			"ultimo_pos_txt": "",
+			"ultimo_pos_num": -1,
+			"ultimo_estado_tipo": "",
 			"ultimo_estado_texto": "",
-			"ultima_vuelta": -1,
-			"ultimos_cps": -1,
-			"ultimo_cant_cps": -1,
+			"ultima_vuelta_txt": "",
+			"ultimos_cps_txt": "",
+			"ultima_vel_txt": "",
+			"ultimos_tiempos_txt": "",
 		})
 
 	_actualizar_telemetria_hud()
@@ -449,50 +661,340 @@ func _actualizar_titulo_visor() -> void:
 		lbl_seccion_visor.text = texto_objetivo
 
 
+func _calcular_posiciones() -> void:
+	var n := mini(_vehiculos.size(), _metricas_carrera.size())
+	if n <= 0:
+		return
+	var indices: Array[int] = []
+	for i in range(n):
+		indices.append(i)
+
+	var tam := float(DatosSimulacion.TAMANIO_CELDA)
+	var cant_cps := _checkpoints_activos.size()
+
+	indices.sort_custom(func(a: int, b: int) -> bool:
+		var ca := _vehiculos[a]
+		var cb := _vehiculos[b]
+		var ma: Dictionary = _metricas_carrera[a]
+		var mb: Dictionary = _metricas_carrera[b]
+
+		var tier_a := 0 if bool(ma.get("finalizado", false)) else (2 if (ca == null or not is_instance_valid(ca) or ca.esta_chocado) else 1)
+		var tier_b := 0 if bool(mb.get("finalizado", false)) else (2 if (cb == null or not is_instance_valid(cb) or cb.esta_chocado) else 1)
+		if tier_a != tier_b:
+			return tier_a < tier_b
+
+		if tier_a == 0:
+			var tf_a := float(ma.get("tiempo_fin", 999999.0))
+			var tf_b := float(mb.get("tiempo_fin", 999999.0))
+			if not is_equal_approx(tf_a, tf_b):
+				return tf_a < tf_b
+			return a < b
+
+		if ca.vuelta_actual != cb.vuelta_actual:
+			return ca.vuelta_actual > cb.vuelta_actual
+		if ca.checkpoints_cruzados != cb.checkpoints_cruzados:
+			return ca.checkpoints_cruzados > cb.checkpoints_cruzados
+
+		if tier_a == 1 and cant_cps > 0:
+			var idx_a := (ca.ultimo_checkpoint + 1) % cant_cps
+			var idx_b := (cb.ultimo_checkpoint + 1) % cant_cps
+			var pos_cp_a := Vector2(_checkpoints_activos[idx_a]) * tam + Vector2.ONE * (tam * 0.5)
+			var pos_cp_b := Vector2(_checkpoints_activos[idx_b]) * tam + Vector2.ONE * (tam * 0.5)
+			var da := ca.position.distance_squared_to(pos_cp_a)
+			var db := cb.position.distance_squared_to(pos_cp_b)
+			if not is_equal_approx(da, db):
+				return da < db
+		elif tier_a == 2:
+			var sa := float(ma.get("tiempo_supervivencia", 0.0))
+			var sb := float(mb.get("tiempo_supervivencia", 0.0))
+			if not is_equal_approx(sa, sb):
+				return sa > sb
+
+		return a < b
+	)
+
+	_posiciones_carrera.resize(n)
+	for rango in range(n):
+		var idx_v: int = indices[rango]
+		_posiciones_carrera[idx_v] = rango + 1
+		_metricas_carrera[idx_v]["posicion"] = rango + 1
+
+
 func _actualizar_telemetria_hud() -> void:
+	_calcular_posiciones()
 	var cant_cps := _checkpoints_activos.size()
 	for i in range(mini(_vehiculos.size(), _tarjetas_ui.size())):
 		var coche := _vehiculos[i]
 		if coche == null or not is_instance_valid(coche):
 			continue
 		var ui: Dictionary = _tarjetas_ui[i]
+		var met: Dictionary = _metricas_carrera[i] if i < _metricas_carrera.size() else {}
+		var lbl_pos: Label = ui["lbl_pos"]
 		var lbl_estado: Label = ui["lbl_estado"]
 		var lbl_vuelta: Label = ui["lbl_vuelta"]
 		var lbl_cps: Label = ui["lbl_cps"]
+		var lbl_vel: Label = ui["lbl_vel"]
+		var lbl_tiempos: Label = ui["lbl_tiempos"]
 
+		var pos_num: int = int(met.get("posicion", i + 1))
+		var pos_txt := "%d.º" % pos_num
+		if ui.get("ultimo_pos_txt", "") != pos_txt or int(ui.get("ultimo_pos_num", -1)) != pos_num:
+			lbl_pos.text = pos_txt
+			var col_pos := Color(1.0, 0.84, 0.25, 1.0) if pos_num == 1 else (Color(0.78, 0.86, 0.96, 1.0) if pos_num == 2 else Color(0.80, 0.58, 0.40, 1.0))
+			lbl_pos.add_theme_color_override("font_color", col_pos)
+			ui["ultimo_pos_txt"] = pos_txt
+			ui["ultimo_pos_num"] = pos_num
+
+		var es_fin := bool(met.get("finalizado", false))
+		var estado_tipo := "fin" if es_fin else ("chocado" if coche.esta_chocado else "corriendo")
 		var estado_texto: String
-		if coche.esta_chocado:
+		if es_fin:
+			estado_texto = "Finalizado"
+		elif coche.esta_chocado:
 			estado_texto = coche.motivo_choque if not coche.motivo_choque.is_empty() else "Chocado"
 		else:
 			estado_texto = "Corriendo"
 
-		if ui.get("ultimo_chocado") != coche.esta_chocado or ui.get("ultimo_estado_texto", "") != estado_texto:
+		if ui.get("ultimo_estado_tipo", "") != estado_tipo or ui.get("ultimo_estado_texto", "") != estado_texto:
 			lbl_estado.text = estado_texto
-			if coche.esta_chocado:
+			if es_fin:
+				lbl_estado.add_theme_color_override("font_color", Color(0.0, 0.898, 1.0, 1.0))
+			elif coche.esta_chocado:
 				lbl_estado.add_theme_color_override("font_color", Color(0.98, 0.36, 0.36, 1.0))
 			else:
 				lbl_estado.add_theme_color_override("font_color", Color(0.32, 0.92, 0.56, 1.0))
-			ui["ultimo_chocado"] = coche.esta_chocado
+			ui["ultimo_estado_tipo"] = estado_tipo
 			ui["ultimo_estado_texto"] = estado_texto
 
-		if ui.get("ultima_vuelta", -1) != coche.vuelta_actual:
-			lbl_vuelta.text = "Vuelta: %d" % coche.vuelta_actual
-			ui["ultima_vuelta"] = coche.vuelta_actual
+		var v_mostrada := mini(coche.vuelta_actual, _meta_vueltas_activa) if (es_fin and _meta_vueltas_activa > 0) else coche.vuelta_actual
+		var vuelta_txt := (
+			"Vuelta: %d/%d" % [v_mostrada, _meta_vueltas_activa]
+			if _meta_vueltas_activa > 0
+			else "Vuelta: %d (∞)" % v_mostrada
+		)
+		if ui.get("ultima_vuelta_txt", "") != vuelta_txt:
+			lbl_vuelta.text = vuelta_txt
+			ui["ultima_vuelta_txt"] = vuelta_txt
 
-		if ui.get("ultimos_cps", -1) != coche.checkpoints_cruzados or ui.get("ultimo_cant_cps", -1) != cant_cps:
-			lbl_cps.text = "Checkpoints: %d (%d/vta)" % [coche.checkpoints_cruzados, cant_cps]
-			ui["ultimos_cps"] = coche.checkpoints_cruzados
-			ui["ultimo_cant_cps"] = cant_cps
+		var cps_txt := "Checkpoints: %d (%d/vta)" % [coche.checkpoints_cruzados, cant_cps]
+		if ui.get("ultimos_cps_txt", "") != cps_txt:
+			lbl_cps.text = cps_txt
+			ui["ultimos_cps_txt"] = cps_txt
+
+		var vel_txt := "%d px/s" % int(roundf(absf(coche.velocidad_actual)))
+		if ui.get("ultima_vel_txt", "") != vel_txt:
+			lbl_vel.text = vel_txt
+			ui["ultima_vel_txt"] = vel_txt
+
+		var t_vuelta := float(met.get("tiempo_vuelta_actual", 0.0))
+		var mejor_v := float(met.get("mejor_vuelta", -1.0))
+		var mejor_txt := "%.1fs" % mejor_v if mejor_v > 0.0 else "--"
+		var tiempos_txt := "V: %.1fs | M: %s" % [t_vuelta, mejor_txt]
+		if ui.get("ultimos_tiempos_txt", "") != tiempos_txt:
+			lbl_tiempos.text = tiempos_txt
+			ui["ultimos_tiempos_txt"] = tiempos_txt
 
 	_actualizar_titulo_visor()
 
 
-func _on_vehiculo_chocado(_vehiculo: VehiculoAgente, _motivo: String) -> void:
+func _buscar_indice_vehiculo(vehiculo: VehiculoAgente) -> int:
+	for i in range(_vehiculos.size()):
+		if _vehiculos[i] == vehiculo:
+			return i
+	return -1
+
+
+func _on_vehiculo_chocado(vehiculo: VehiculoAgente, motivo: String) -> void:
+	var idx := _buscar_indice_vehiculo(vehiculo)
+	if idx >= 0 and idx < _metricas_carrera.size():
+		_metricas_carrera[idx]["estado"] = motivo if not motivo.is_empty() else "Chocado"
+	var audio := _obtener_gestor_audio()
+	if audio != null:
+		audio.reproducir_choque()
+	_verificar_fin_carrera()
 	_actualizar_telemetria_hud()
 
 
-func _on_vehiculo_checkpoint(_vehiculo: VehiculoAgente, _id_cp: int, _vuelta: int) -> void:
+func _on_vehiculo_checkpoint(vehiculo: VehiculoAgente, id_cp: int, vuelta: int) -> void:
+	var idx := _buscar_indice_vehiculo(vehiculo)
+	var audio := _obtener_gestor_audio()
+	if idx >= 0 and idx < _metricas_carrera.size():
+		var met: Dictionary = _metricas_carrera[idx]
+		if id_cp == 0 and vuelta > 1:
+			var t_lap := float(met.get("tiempo_vuelta_actual", 0.0))
+			var mejor := float(met.get("mejor_vuelta", -1.0))
+			if t_lap > 0.05 and (mejor < 0.0 or t_lap < mejor):
+				met["mejor_vuelta"] = t_lap
+			met["tiempo_vuelta_actual"] = 0.0
+			if audio != null:
+				audio.reproducir_meta()
+			if _meta_vueltas_activa > 0 and vuelta > _meta_vueltas_activa and not _carrera_finalizada:
+				met["finalizado"] = true
+				met["estado"] = "Finalizado"
+				met["tiempo_fin"] = float(met.get("tiempo_total", 0.0))
+		else:
+			if audio != null:
+				audio.reproducir_checkpoint()
+	_verificar_fin_carrera()
 	_actualizar_telemetria_hud()
+
+
+func _verificar_fin_carrera() -> void:
+	if _carrera_finalizada or _vehiculos.is_empty():
+		return
+
+	var ganador_idx := -1
+	var todos_inactivos := true
+	for i in range(mini(_vehiculos.size(), _metricas_carrera.size())):
+		var coche := _vehiculos[i]
+		if coche == null or not is_instance_valid(coche):
+			continue
+		var met: Dictionary = _metricas_carrera[i]
+		if _meta_vueltas_activa > 0 and coche.vuelta_actual > _meta_vueltas_activa and not coche.esta_chocado:
+			met["finalizado"] = true
+			met["estado"] = "Finalizado"
+			if float(met.get("tiempo_fin", -1.0)) < 0.0:
+				met["tiempo_fin"] = float(met.get("tiempo_total", 0.0))
+			if ganador_idx < 0:
+				ganador_idx = i
+		if not coche.esta_chocado and not bool(met.get("finalizado", false)):
+			todos_inactivos = false
+
+	if ganador_idx >= 0:
+		_finalizar_carrera("¡%s gana la carrera!" % _vehiculos[ganador_idx].nombre_vehiculo)
+	elif todos_inactivos:
+		_finalizar_carrera("Todos los vehículos fueron eliminados")
+
+
+func _finalizar_carrera(subtitulo: String) -> void:
+	if _carrera_finalizada:
+		return
+	_carrera_finalizada = true
+	for coche in _vehiculos:
+		if coche != null and is_instance_valid(coche):
+			coche.set_physics_process(false)
+	_detener_audio_motor()
+	_actualizar_telemetria_hud()
+	_guardar_resumen_carrera()
+	_mostrar_panel_podio(subtitulo)
+	_actualizar_estado_barra()
+
+
+func _guardar_resumen_si_activo() -> void:
+	for met: Dictionary in _metricas_carrera:
+		if int(met.get("ticks_activos", 0)) > 0:
+			_guardar_resumen_carrera()
+			return
+
+
+func _guardar_resumen_carrera() -> void:
+	_calcular_posiciones()
+	var resumen: Array[Dictionary] = []
+	for i in range(mini(_vehiculos.size(), _metricas_carrera.size())):
+		var coche := _vehiculos[i]
+		if coche == null or not is_instance_valid(coche):
+			continue
+		var met: Dictionary = _metricas_carrera[i]
+		var ticks := maxi(int(met.get("ticks_activos", 0)), 1)
+		var vel_prom := float(met.get("suma_velocidad", 0.0)) / float(ticks)
+		var pct_frenado := 100.0 * float(met.get("ticks_frenado", 0)) / float(ticks)
+		var finalizado := bool(met.get("finalizado", false))
+		var vueltas_comp := _meta_vueltas_activa if (finalizado and _meta_vueltas_activa > 0) else maxi(coche.vuelta_actual - 1, 0)
+		resumen.append({
+			"nombre": coche.nombre_vehiculo,
+			"es_humano": coche.es_humano or coche.control_manual,
+			"nivel_ia": coche.nivel_ia,
+			"posicion": int(met.get("posicion", i + 1)),
+			"estado": str(met.get("estado", "Corriendo")),
+			"vueltas_completadas": vueltas_comp,
+			"checkpoints": coche.checkpoints_cruzados,
+			"tiempo_total": float(met.get("tiempo_total", 0.0)),
+			"mejor_vuelta": float(met.get("mejor_vuelta", -1.0)),
+			"velocidad_promedio": vel_prom,
+			"porcentaje_frenado": pct_frenado,
+		})
+	resumen.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["posicion"]) < int(b["posicion"])
+	)
+	DatosSimulacion.ultimo_resumen_carrera = resumen
+
+
+func _mostrar_panel_podio(subtitulo: String) -> void:
+	if panel_podio == null or filas_podio == null:
+		return
+	for ch in filas_podio.get_children():
+		ch.queue_free()
+
+	if lbl_titulo_podio != null:
+		lbl_titulo_podio.text = "PODIO DE CARRERA"
+	if lbl_subtitulo_podio != null:
+		lbl_subtitulo_podio.text = subtitulo
+
+	for row: Dictionary in DatosSimulacion.ultimo_resumen_carrera:
+		var hbox := HBoxContainer.new()
+		hbox.add_theme_constant_override("separation", 8)
+		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.add_theme_font_size_override("font_size", 13)
+		var mejor := float(row["mejor_vuelta"])
+		var mejor_str := "%.2fs" % mejor if mejor > 0.0 else "--"
+		var rol := "Humano" if bool(row["es_humano"]) else ("IA N%d" % int(row["nivel_ia"]))
+		lbl.text = "%d.º %s (%s) — %s | Vtas: %d | Mejor: %s | V.Prom: %.0f px/s | Freno: %.0f%%" % [
+			int(row["posicion"]),
+			str(row["nombre"]),
+			rol,
+			str(row["estado"]),
+			int(row["vueltas_completadas"]),
+			mejor_str,
+			float(row["velocidad_promedio"]),
+			float(row["porcentaje_frenado"]),
+		]
+		hbox.add_child(lbl)
+		filas_podio.add_child(hbox)
+
+	panel_podio.visible = true
+
+
+func _on_pausa_toggled(pausar: bool) -> void:
+	_establecer_pausa(pausar)
+
+
+func _establecer_pausa(pausar: bool) -> void:
+	if _carrera_finalizada and pausar:
+		if btn_pausa != null:
+			btn_pausa.set_pressed_no_signal(false)
+		return
+	_carrera_pausada = pausar
+	for i in range(_vehiculos.size()):
+		var coche := _vehiculos[i]
+		if coche == null or not is_instance_valid(coche):
+			continue
+		var finalizado := i < _metricas_carrera.size() and bool(_metricas_carrera[i].get("finalizado", false))
+		if coche.esta_chocado or finalizado or _carrera_finalizada:
+			coche.set_physics_process(false)
+		else:
+			coche.set_physics_process(not pausar)
+
+	if btn_pausa != null:
+		btn_pausa.set_pressed_no_signal(pausar)
+		btn_pausa.text = "Reanudar" if pausar else "Pausa"
+	if pausar:
+		_detener_audio_motor()
+		_guardar_resumen_si_activo()
+	_actualizar_estado_barra()
+
+
+func _actualizar_estado_barra() -> void:
+	if lbl_estado_carrera == null:
+		return
+	if _carrera_finalizada:
+		lbl_estado_carrera.text = "Carrera finalizada"
+	elif _carrera_pausada:
+		lbl_estado_carrera.text = "PAUSADO"
+	elif _meta_vueltas_activa > 0:
+		lbl_estado_carrera.text = "Meta: %d vueltas" % _meta_vueltas_activa
+	else:
+		lbl_estado_carrera.text = "Modo Libre (sin límite de vueltas)"
 
 
 func _establecer_velocidad(escala: float) -> void:
@@ -540,6 +1042,10 @@ func _actualizar_boton_estela() -> void:
 
 
 func _on_reiniciar_pressed() -> void:
+	_carrera_finalizada = false
+	_carrera_pausada = false
+	if panel_podio != null:
+		panel_podio.visible = false
 	var cant_cps := _checkpoints_activos.size()
 	var pos_global := escenario.to_global(_pos_salida_activa)
 	for coche in _vehiculos:
@@ -548,8 +1054,14 @@ func _on_reiniciar_pressed() -> void:
 			coche.position = _pos_salida_activa
 			coche.mostrar_sensores = _mostrar_sensores_activo
 			coche.mostrar_estela = _mostrar_estela_activo
+			coche.set_physics_process(true)
 			if coche.cerebro is RedNeuronal:
 				(coche.cerebro as RedNeuronal)._reiniciar_instantaneas()
+	_reiniciar_metricas_carrera()
+	if btn_pausa != null:
+		btn_pausa.set_pressed_no_signal(false)
+		btn_pausa.text = "Pausa"
+	_actualizar_estado_barra()
 	_actualizar_telemetria_hud()
 	_actualizar_camara(0.0, true)
 	if visor_red != null:
@@ -557,12 +1069,18 @@ func _on_reiniciar_pressed() -> void:
 
 
 func _on_volver_config_pressed() -> void:
+	_guardar_resumen_si_activo()
+	_detener_audio_motor()
+	_carrera_pausada = false
 	_restaurar_reloj_motor()
 	if ResourceLoader.exists(ESCENA_CONFIGURACION):
 		get_tree().change_scene_to_file(ESCENA_CONFIGURACION)
 
 
 func _on_editar_mapa_pressed() -> void:
+	_guardar_resumen_si_activo()
+	_detener_audio_motor()
+	_carrera_pausada = false
 	_restaurar_reloj_motor()
 	if ResourceLoader.exists(ESCENA_CREADOR):
 		get_tree().change_scene_to_file(ESCENA_CREADOR)

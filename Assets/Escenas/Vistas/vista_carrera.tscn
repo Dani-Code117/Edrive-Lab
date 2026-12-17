@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Theme" uid="uid://c71hcv2mlhdid" path="res://Assets/Temas/tema_telemetria.tres" id="1_tema"]
 [ext_resource type="Script" path="res://Assets/Scripts/Vistas/vista_carrera.gd" id="2_script"]
@@ -7,10 +7,10 @@
 [ext_resource type="PackedScene" path="res://Assets/Escenas/Componentes/visor_red_neuronal.tscn" id="5_visor"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
 bg_color = Color(0.071, 0.094, 0.133, 0.94)
 border_width_left = 2
 border_width_top = 2
@@ -19,10 +19,10 @@ border_width_bottom = 2
 border_color = Color(0.165, 0.212, 0.282, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
 bg_color = Color(0.071, 0.094, 0.133, 0.92)
 border_width_left = 1
 border_width_top = 1
@@ -35,10 +35,10 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
 bg_color = Color(0.094, 0.133, 0.196, 0.96)
 border_width_left = 1
 border_width_top = 1
@@ -51,10 +51,10 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
 bg_color = Color(0.059, 0.20, 0.28, 0.98)
 border_width_left = 1
 border_width_top = 1
@@ -94,6 +94,22 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_podio"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.055, 0.078, 0.118, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.898, 1, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="VistaCarrera" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -124,47 +140,51 @@ grow_vertical = 2
 theme_override_constants/separation = 0
 
 [node name="BarraSuperior" type="PanelContainer" parent="Layout"]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 74)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_barra")
 
 [node name="Margin" type="MarginContainer" parent="Layout/BarraSuperior"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 3
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 2
 
-[node name="HBox" type="HBoxContainer" parent="Layout/BarraSuperior/Margin"]
+[node name="VBoxBarra" type="VBoxContainer" parent="Layout/BarraSuperior/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
-[node name="LblTitulo" type="Label" parent="Layout/BarraSuperior/Margin/HBox"]
+[node name="HBox" type="HBoxContainer" parent="Layout/BarraSuperior/Margin/VBoxBarra"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblTitulo" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Simulación en Vivo"
 vertical_alignment = 1
 clip_text = true
 
-[node name="ControlesVelocidad" type="HBoxContainer" parent="Layout/BarraSuperior/Margin/HBox"]
+[node name="ControlesVelocidad" type="HBoxContainer" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="LblVel" type="Label" parent="Layout/BarraSuperior/Margin/HBox/ControlesVelocidad"]
+[node name="LblVel" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.74, 0.84, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "Vel:"
 vertical_alignment = 1
 
-[node name="BtnVel1x" type="Button" parent="Layout/BarraSuperior/Margin/HBox/ControlesVelocidad"]
-custom_minimum_size = Vector2(38, 34)
+[node name="BtnVel1x" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad"]
+custom_minimum_size = Vector2(36, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -173,12 +193,12 @@ button_pressed = true
 text = "1x"
 script = ExtResource("3_boton")
 
-[node name="BtnVel2x" type="Button" parent="Layout/BarraSuperior/Margin/HBox/ControlesVelocidad"]
-custom_minimum_size = Vector2(38, 34)
+[node name="BtnVel2x" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad"]
+custom_minimum_size = Vector2(36, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -186,12 +206,12 @@ toggle_mode = true
 text = "2x"
 script = ExtResource("3_boton")
 
-[node name="BtnVel4x" type="Button" parent="Layout/BarraSuperior/Margin/HBox/ControlesVelocidad"]
-custom_minimum_size = Vector2(38, 34)
+[node name="BtnVel4x" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox/ControlesVelocidad"]
+custom_minimum_size = Vector2(36, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -199,12 +219,12 @@ toggle_mode = true
 text = "4x"
 script = ExtResource("3_boton")
 
-[node name="BtnRayos" type="Button" parent="Layout/BarraSuperior/Margin/HBox"]
-custom_minimum_size = Vector2(100, 34)
+[node name="BtnRayos" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(92, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -212,12 +232,12 @@ toggle_mode = true
 text = "Rayos: OFF"
 script = ExtResource("3_boton")
 
-[node name="BtnEstela" type="Button" parent="Layout/BarraSuperior/Margin/HBox"]
-custom_minimum_size = Vector2(106, 34)
+[node name="BtnEstela" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(96, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -225,41 +245,92 @@ toggle_mode = true
 text = "Estela: OFF"
 script = ExtResource("3_boton")
 
-[node name="BtnReiniciar" type="Button" parent="Layout/BarraSuperior/Margin/HBox"]
-custom_minimum_size = Vector2(0, 34)
+[node name="BtnReiniciar" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 text = "Reiniciar Carrera"
 script = ExtResource("3_boton")
 
-[node name="BtnVolverConfig" type="Button" parent="Layout/BarraSuperior/Margin/HBox"]
-custom_minimum_size = Vector2(0, 34)
+[node name="BtnVolverConfig" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 text = "← Volver a Configuración"
 script = ExtResource("3_boton")
 
-[node name="BtnEditarMapa" type="Button" parent="Layout/BarraSuperior/Margin/HBox"]
-custom_minimum_size = Vector2(0, 34)
+[node name="BtnEditarMapa" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBox"]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 text = "Editar Mapa"
 script = ExtResource("3_boton")
+
+[node name="HBoxSecundaria" type="HBoxContainer" parent="Layout/BarraSuperior/Margin/VBoxBarra"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnPausa" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(88, 26)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+toggle_mode = true
+text = "Pausa"
+script = ExtResource("3_boton")
+
+[node name="OptMetaVueltas" type="OptionButton" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(146, 26)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+clip_text = true
+fit_to_longest_item = false
+
+[node name="BtnAudio" type="Button" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+custom_minimum_size = Vector2(92, 26)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+toggle_mode = true
+text = "Audio: ON"
+script = ExtResource("3_boton")
+
+[node name="LblEstadoCarrera" type="Label" parent="Layout/BarraSuperior/Margin/VBoxBarra/HBoxSecundaria"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.7, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+vertical_alignment = 1
+clip_text = true
 
 [node name="Cuerpo" type="HBoxContainer" parent="Layout"]
 layout_mode = 2
@@ -284,7 +355,7 @@ stretch = true
 [node name="SubViewportPista" type="SubViewport" parent="Layout/Cuerpo/AreaPista/ViewportPista"]
 transparent_bg = true
 handle_input_locally = false
-size = Vector2i(920, 666)
+size = Vector2i(920, 646)
 render_target_update_mode = 4
 
 [node name="CamaraPista" type="Camera2D" parent="Layout/Cuerpo/AreaPista/ViewportPista/SubViewportPista"]
@@ -324,9 +395,9 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
 [node name="MarginHUD" type="MarginContainer" parent="Layout/Cuerpo/PanelHUD"]
 layout_mode = 2
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
+theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_bottom = 6
 
 [node name="ScrollHUD" type="ScrollContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD"]
 layout_mode = 2
@@ -338,17 +409,17 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="LblSeccionTelemetria" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "TELEMETRÍA EN VIVO"
 
 [node name="TarjetasTelemetria" type="VBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="TarjetaCoche0" type="PanelContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria"]
 layout_mode = 2
@@ -359,20 +430,20 @@ layout_mode = 2
 theme_override_constants/separation = 0
 
 [node name="FranjaColor" type="ColorRect" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox"]
-custom_minimum_size = Vector2(0, 4)
+custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 color = Color(0.92, 0.24, 0.24, 1)
 
 [node name="Margin" type="MarginContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox"]
 layout_mode = 2
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 5
+theme_override_constants/margin_top = 3
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_bottom = 4
 
 [node name="Col" type="VBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="TopRow" type="HBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col"]
 layout_mode = 2
@@ -380,7 +451,7 @@ theme_override_constants/separation = 6
 
 [node name="IconoCoche" type="TextureRect" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col/TopRow"]
 texture_filter = 1
-custom_minimum_size = Vector2(28, 16)
+custom_minimum_size = Vector2(24, 14)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -388,14 +459,20 @@ stretch_mode = 5
 [node name="LblNombre" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Coche Rojo"
 clip_text = true
+
+[node name="LblPos" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "1.º"
 
 [node name="LblEstado" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col/TopRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.92, 0.56, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Corriendo"
 
 [node name="MidRow" type="HBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col"]
@@ -406,17 +483,17 @@ theme_override_constants/separation = 6
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.7, 0.78, 0.88, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Nivel 10 — Maestro"
 vertical_alignment = 1
 clip_text = true
 
 [node name="BtnInspeccionar" type="Button" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col/MidRow"]
-custom_minimum_size = Vector2(106, 26)
+custom_minimum_size = Vector2(96, 22)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -430,15 +507,34 @@ theme_override_constants/separation = 8
 [node name="LblVuelta" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col/StatsRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Vuelta: 1"
 
 [node name="LblCheckpoints" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col/StatsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.68, 0.76, 0.86, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Checkpoints: 0"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="MetricsRow" type="HBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblVel" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col/MetricsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.86, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "0 px/s"
+
+[node name="LblTiempos" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche0/VBox/Margin/Col/MetricsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.76, 0.86, 1)
+theme_override_font_sizes/font_size = 11
+text = "V: 0.0s | M: --"
 horizontal_alignment = 2
 clip_text = true
 
@@ -451,20 +547,20 @@ layout_mode = 2
 theme_override_constants/separation = 0
 
 [node name="FranjaColor" type="ColorRect" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox"]
-custom_minimum_size = Vector2(0, 4)
+custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 color = Color(0.24, 0.55, 0.96, 1)
 
 [node name="Margin" type="MarginContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox"]
 layout_mode = 2
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 5
+theme_override_constants/margin_top = 3
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_bottom = 4
 
 [node name="Col" type="VBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="TopRow" type="HBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col"]
 layout_mode = 2
@@ -472,7 +568,7 @@ theme_override_constants/separation = 6
 
 [node name="IconoCoche" type="TextureRect" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col/TopRow"]
 texture_filter = 1
-custom_minimum_size = Vector2(28, 16)
+custom_minimum_size = Vector2(24, 14)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -480,14 +576,20 @@ stretch_mode = 5
 [node name="LblNombre" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Coche Azul"
 clip_text = true
+
+[node name="LblPos" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "2.º"
 
 [node name="LblEstado" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col/TopRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.92, 0.56, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Corriendo"
 
 [node name="MidRow" type="HBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col"]
@@ -498,17 +600,17 @@ theme_override_constants/separation = 6
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.7, 0.78, 0.88, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Nivel 6 — Trazada"
 vertical_alignment = 1
 clip_text = true
 
 [node name="BtnInspeccionar" type="Button" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col/MidRow"]
-custom_minimum_size = Vector2(106, 26)
+custom_minimum_size = Vector2(96, 22)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -522,15 +624,34 @@ theme_override_constants/separation = 8
 [node name="LblVuelta" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col/StatsRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Vuelta: 1"
 
 [node name="LblCheckpoints" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col/StatsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.68, 0.76, 0.86, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Checkpoints: 0"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="MetricsRow" type="HBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblVel" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col/MetricsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.86, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "0 px/s"
+
+[node name="LblTiempos" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche1/VBox/Margin/Col/MetricsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.76, 0.86, 1)
+theme_override_font_sizes/font_size = 11
+text = "V: 0.0s | M: --"
 horizontal_alignment = 2
 clip_text = true
 
@@ -543,20 +664,20 @@ layout_mode = 2
 theme_override_constants/separation = 0
 
 [node name="FranjaColor" type="ColorRect" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox"]
-custom_minimum_size = Vector2(0, 4)
+custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 color = Color(0.22, 0.82, 0.42, 1)
 
 [node name="Margin" type="MarginContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox"]
 layout_mode = 2
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 5
+theme_override_constants/margin_top = 3
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_bottom = 4
 
 [node name="Col" type="VBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="TopRow" type="HBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col"]
 layout_mode = 2
@@ -564,7 +685,7 @@ theme_override_constants/separation = 6
 
 [node name="IconoCoche" type="TextureRect" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col/TopRow"]
 texture_filter = 1
-custom_minimum_size = Vector2(28, 16)
+custom_minimum_size = Vector2(24, 14)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -572,14 +693,20 @@ stretch_mode = 5
 [node name="LblNombre" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Coche Verde"
 clip_text = true
+
+[node name="LblPos" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "3.º"
 
 [node name="LblEstado" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col/TopRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.92, 0.56, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Corriendo"
 
 [node name="MidRow" type="HBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col"]
@@ -590,17 +717,17 @@ theme_override_constants/separation = 6
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.7, 0.78, 0.88, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Nivel 3 — Cauteloso"
 vertical_alignment = 1
 clip_text = true
 
 [node name="BtnInspeccionar" type="Button" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col/MidRow"]
-custom_minimum_size = Vector2(106, 26)
+custom_minimum_size = Vector2(96, 22)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -614,23 +741,123 @@ theme_override_constants/separation = 8
 [node name="LblVuelta" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col/StatsRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Vuelta: 1"
 
 [node name="LblCheckpoints" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col/StatsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.68, 0.76, 0.86, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "Checkpoints: 0"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="MetricsRow" type="HBoxContainer" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LblVel" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col/MetricsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.86, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "0 px/s"
+
+[node name="LblTiempos" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD/TarjetasTelemetria/TarjetaCoche2/VBox/Margin/Col/MetricsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.76, 0.86, 1)
+theme_override_font_sizes/font_size = 11
+text = "V: 0.0s | M: --"
 horizontal_alignment = 2
 clip_text = true
 
 [node name="LblSeccionVisor" type="Label" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.898, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "RED NEURONAL EN VIVO (18 → 8 → 2)"
 
 [node name="VisorRed" parent="Layout/Cuerpo/PanelHUD/MarginHUD/ScrollHUD/VBoxHUD" instance=ExtResource("5_visor")]
 layout_mode = 2
+
+[node name="PanelPodio" type="PanelContainer" parent="."]
+visible = false
+z_index = 15
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -170.0
+offset_right = 290.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_podio")
+
+[node name="VBoxPodio" type="VBoxContainer" parent="PanelPodio"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LblTituloPodio" type="Label" parent="PanelPodio/VBoxPodio"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "PODIO DE CARRERA"
+horizontal_alignment = 1
+
+[node name="LblSubtituloPodio" type="Label" parent="PanelPodio/VBoxPodio"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "Resultados finales"
+horizontal_alignment = 1
+
+[node name="FilasPodio" type="VBoxContainer" parent="PanelPodio/VBoxPodio"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="BotonesPodio" type="HBoxContainer" parent="PanelPodio/VBoxPodio"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="BtnPodioReiniciar" type="Button" parent="PanelPodio/VBoxPodio/BotonesPodio"]
+custom_minimum_size = Vector2(140, 34)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Revancha"
+script = ExtResource("3_boton")
+
+[node name="BtnPodioConfig" type="Button" parent="PanelPodio/VBoxPodio/BotonesPodio"]
+custom_minimum_size = Vector2(150, 34)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Configuración"
+script = ExtResource("3_boton")
+
+[node name="BtnPodioCerrar" type="Button" parent="PanelPodio/VBoxPodio/BotonesPodio"]
+custom_minimum_size = Vector2(110, 34)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "Cerrar"
+script = ExtResource("3_boton")

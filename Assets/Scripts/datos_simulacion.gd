@@ -5,6 +5,7 @@ extends Node
 
 const TAMANIO_CELDA: int = 16
 const ANCHO_GRID: int = 45
+const RUTA_GESTOR_AUDIO := "res://Assets/Scripts/gestor_audio.gd"
 const ALTO_GRID: int = 27
 
 ## Diccionario { Vector2i: true } con todas las celdas de asfalto de la pista.
@@ -85,6 +86,21 @@ var meta_vueltas: int = 3
 var audio_silenciado: bool = false
 var ultimo_resumen_carrera: Array[Dictionary] = []
 var cerebros_sesion: Array[Dictionary] = []
+var gestor_audio: Node = null
+
+
+func _ready() -> void:
+	if gestor_audio == null and ResourceLoader.exists(RUTA_GESTOR_AUDIO):
+		var scr := load(RUTA_GESTOR_AUDIO)
+		if scr is GDScript and scr.can_instantiate():
+			gestor_audio = scr.new() as Node
+			if gestor_audio != null:
+				gestor_audio.name = "GestorAudio"
+				add_child(gestor_audio)
+
+
+func obtener_audio() -> Node:
+	return gestor_audio
 
 
 static func _crear_config_vehiculos_defecto() -> Array[Dictionary]:
