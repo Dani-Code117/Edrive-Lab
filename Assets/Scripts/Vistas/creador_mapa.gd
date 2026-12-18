@@ -28,6 +28,7 @@ const ESCENA_CONFIGURACION := "res://Assets/Escenas/Vistas/configuracion_carrera
 
 @onready var area_lienzo: Control = $Layout/Cuerpo/AreaLienzo
 @onready var editor_pista: Node2D = $Layout/Cuerpo/AreaLienzo/EditorPista
+@onready var center_guia_vacia: CenterContainer = $Layout/Cuerpo/AreaLienzo/CenterGuiaVacia
 @onready var panel_glosario: Control = $PanelGlosario
 
 
@@ -86,6 +87,12 @@ func _ready() -> void:
 	var validacion: Dictionary = editor_pista.obtener_validacion()
 	_on_pista_actualizada(validacion["valido"], validacion["mensaje"])
 	_actualizar_botones_historial()
+	_actualizar_guia_lienzo_vacio()
+
+
+func _actualizar_guia_lienzo_vacio() -> void:
+	if center_guia_vacia != null and editor_pista != null:
+		center_guia_vacia.visible = (not _en_vista_previa) and editor_pista.celdas_asfalto.is_empty()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -149,6 +156,7 @@ func _salir_vista_previa_si_activa() -> void:
 		btn_editar.visible = false
 		panel_lateral.visible = true
 		btn_confirmar.text = "Confirmar Pista"
+		_actualizar_guia_lienzo_vacio()
 
 
 func cargar_arquetipo_pista(indice_o_clave: Variant) -> void:
@@ -239,6 +247,7 @@ func _on_pista_actualizada(es_valida: bool, mensaje: String) -> void:
 	btn_confirmar.disabled = not es_valida
 	lbl_estado.text = mensaje
 	lbl_estado.modulate = Color(0.45, 0.95, 0.55) if es_valida else Color(0.95, 0.78, 0.4)
+	_actualizar_guia_lienzo_vacio()
 
 
 func _on_limpiar_pressed() -> void:
@@ -259,6 +268,7 @@ func _on_editar_pressed() -> void:
 	var validacion: Dictionary = editor_pista.obtener_validacion()
 	_on_pista_actualizada(validacion["valido"], validacion["mensaje"])
 	_actualizar_botones_historial()
+	_actualizar_guia_lienzo_vacio()
 
 
 func _on_confirmar_pressed() -> void:
@@ -287,6 +297,7 @@ func _on_confirmar_pressed() -> void:
 		lbl_estado.text = "¡Pista suavizada lista! (%d checkpoints)" % validacion["checkpoints"].size()
 		lbl_estado.modulate = Color(0.45, 0.95, 0.55)
 		_actualizar_botones_historial()
+		_actualizar_guia_lienzo_vacio()
 		return
 
 	if ResourceLoader.exists(ESCENA_CONFIGURACION):

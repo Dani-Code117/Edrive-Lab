@@ -70,6 +70,24 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_guia_lienzo"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.055, 0.082, 0.125, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.898, 1, 0.78)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 10
+
 [node name="CreadorMapa" type="Control" unique_id=1855281246]
 layout_mode = 3
 anchors_preset = 15
@@ -381,6 +399,53 @@ visible = false
 
 [node name="Overlay" type="Node2D" parent="Layout/Cuerpo/AreaLienzo/EditorPista" unique_id=1564854814]
 z_index = 1
+
+[node name="CenterGuiaVacia" type="CenterContainer" parent="Layout/Cuerpo/AreaLienzo" unique_id=1564854815]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanelGuiaLienzo" type="PanelContainer" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia" unique_id=1564854816]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_guia_lienzo")
+
+[node name="VBoxGuia" type="VBoxContainer" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo" unique_id=1564854817]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="LblGuiaTitulo" type="Label" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo/VBoxGuia" unique_id=1564854818]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Lienzo vacío — Crea o elige tu circuito"
+horizontal_alignment = 1
+
+[node name="LblGuiaPaso1" type="Label" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo/VBoxGuia" unique_id=1564854819]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.894, 0.933, 0.973, 1)
+theme_override_font_sizes/font_size = 15
+text = "1. Dibuja un lazo cerrado con el Pincel (clic der. borra rápido)"
+horizontal_alignment = 1
+
+[node name="LblGuiaPaso2" type="Label" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo/VBoxGuia" unique_id=1564854820]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.894, 0.933, 0.973, 1)
+theme_override_font_sizes/font_size = 15
+text = "2. Selecciona «Colocar Meta» y haz clic sobre el asfalto"
+horizontal_alignment = 1
+
+[node name="LblGuiaHint" type="Label" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo/VBoxGuia" unique_id=1564854821]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.604, 0.706, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "— o elige un circuito listo en el panel izquierdo —"
+horizontal_alignment = 1
 
 [node name="PanelGlosario" parent="." instance=ExtResource("4_glosario")]
 visible = false

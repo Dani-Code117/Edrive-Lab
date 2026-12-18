@@ -23,11 +23,10 @@ MCPRuntimeServer="*res://Assets/Scripts/mcp_runtime_opcional.gd"
 
 [display]
 
-window/size/viewport_width=1920
-window/size/viewport_height=1080
+window/size/viewport_width=1280
+window/size/viewport_height=720
 window/size/mode=2
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/mode="disabled"
 
 [editor_plugins]
 
@@ -36,6 +35,9 @@ enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
 [gui]
 
 theme/custom="res://Assets/Temas/tema_telemetria.tres"
+common/snap_controls_to_pixels=true
+theme/default_font_hinting=1
+theme/default_font_subpixel_positioning=1
 
 [layer_names]
 

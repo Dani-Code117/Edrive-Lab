@@ -485,19 +485,21 @@ func _draw() -> void:
 	draw_string(fuente, Vector2(x_out - 32.0, y_pie), "Salida", HORIZONTAL_ALIGNMENT_CENTER, 64.0, 10, COLOR_TEXTO_TENUE)
 
 	if not tiene_vehiculo:
-		var ov_w := minf(size.x - 24.0, 250.0)
-		var ov_h := 88.0
-		var ov_rect := Rect2((size.x - ov_w) * 0.5, area_top + (area_h - ov_h) * 0.5, ov_w, ov_h)
-		draw_rect(ov_rect, Color(0.04, 0.065, 0.105, 0.92), true)
-		draw_rect(ov_rect, Color(0.0, 0.898, 1.0, 0.75), false, 1.3)
-		draw_string(fuente, Vector2(ov_rect.position.x + 8.0, ov_rect.position.y + 22.0), "Pulsa «Inspeccionar» en una tarjeta", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 11, COLOR_POSITIVO)
-		draw_string(fuente, Vector2(ov_rect.position.x + 8.0, ov_rect.position.y + 38.0), "para ver su red neuronal en vivo", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 10, COLOR_TEXTO)
-		draw_string(fuente, Vector2(ov_rect.position.x + 8.0, ov_rect.position.y + 58.0), "• Hover en nodo: fórmula matemática", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 10, COLOR_TEXTO_TENUE)
-		draw_string(fuente, Vector2(ov_rect.position.x + 8.0, ov_rect.position.y + 74.0), "• Clic en nodo: apagar (ablación)", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 10, COLOR_TEXTO_TENUE)
+		var ov_w := minf(size.x - 16.0, 268.0)
+		var ov_h := 96.0
+		var ov_x := roundf((size.x - ov_w) * 0.5)
+		var ov_y := roundf(area_top + (area_h - ov_h) * 0.5)
+		var ov_rect := Rect2(ov_x, ov_y, ov_w, ov_h)
+		draw_rect(ov_rect, Color(0.04, 0.065, 0.105, 0.94), true)
+		draw_rect(ov_rect, Color(0.0, 0.898, 1.0, 0.78), false, 1.3)
+		_draw_texto_nitido(fuente, Vector2(ov_x + 8.0, ov_y + 23.0), "Pulsa «Inspeccionar» en una tarjeta", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 12, COLOR_POSITIVO)
+		_draw_texto_nitido(fuente, Vector2(ov_x + 8.0, ov_y + 41.0), "para ver su red neuronal en vivo", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 11, COLOR_TEXTO)
+		_draw_texto_nitido(fuente, Vector2(ov_x + 8.0, ov_y + 62.0), "• Hover en nodo: fórmula matemática", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 11, COLOR_TEXTO_TENUE)
+		_draw_texto_nitido(fuente, Vector2(ov_x + 8.0, ov_y + 80.0), "• Clic en nodo: apagar (ablación)", HORIZONTAL_ALIGNMENT_CENTER, ov_w - 16.0, 11, COLOR_TEXTO_TENUE)
 	elif tiene_red:
 		var guia_txt := "Ablación activa (clic der. = restaurar)" if _tiene_ablacion_cache else "Clic = apagar nodo · Hover = fórmula"
 		var guia_col := Color(0.98, 0.72, 0.28, 0.95) if _tiene_ablacion_cache else Color(0.56, 0.68, 0.78, 0.85)
-		draw_string(fuente, Vector2(8.0, header_h + 12.0), guia_txt, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 9, guia_col)
+		_draw_texto_nitido(fuente, Vector2(8.0, header_h + 13.0), guia_txt, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 10, guia_col)
 
 	if not _aviso_temporal.is_empty():
 		var r_aviso := Rect2(8.0, header_h + 4.0, size.x - 16.0, 20.0)
@@ -584,20 +586,24 @@ func _dibujar_tooltip_nodo(fuente: Font, datos: Dictionary) -> void:
 	if lineas.is_empty():
 		return
 
-	var max_w := 140.0
+	var max_w := 148.0
 	for ln in lineas:
-		max_w = maxf(max_w, fuente.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 14.0)
+		max_w = maxf(max_w, fuente.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14.0)
 	max_w = minf(max_w, size.x - 10.0)
-	var box_h := float(lineas.size()) * 14.0 + 8.0
-	var tx := clampf(ancla.x - max_w * 0.5, 5.0, maxf(5.0, size.x - max_w - 5.0))
-	var ty := ancla.y - box_h - 12.0
+	var box_h := float(lineas.size()) * 15.0 + 8.0
+	var tx := roundf(clampf(ancla.x - max_w * 0.5, 5.0, maxf(5.0, size.x - max_w - 5.0)))
+	var ty := roundf(ancla.y - box_h - 12.0)
 	if ty < 26.0:
-		ty = minf(ancla.y + 12.0, size.y - box_h - 5.0)
+		ty = roundf(minf(ancla.y + 12.0, size.y - box_h - 5.0))
 	var r_tip := Rect2(tx, ty, max_w, box_h)
 	draw_rect(r_tip, Color(0.03, 0.05, 0.085, 0.96), true)
 	draw_rect(r_tip, COLOR_POSITIVO, false, 1.0)
 	for i in range(lineas.size()):
-		draw_string(fuente, Vector2(tx + 6.0, ty + 14.0 + float(i) * 14.0), lineas[i], HORIZONTAL_ALIGNMENT_LEFT, max_w - 12.0, 10, COLOR_TEXTO)
+		_draw_texto_nitido(fuente, Vector2(tx + 6.0, ty + 15.0 + float(i) * 15.0), lineas[i], HORIZONTAL_ALIGNMENT_LEFT, max_w - 12.0, 11, COLOR_TEXTO)
+
+
+func _draw_texto_nitido(fuente: Font, pos: Vector2, texto: String, alineacion: HorizontalAlignment, ancho: float, tam: int, col: Color) -> void:
+	draw_string(fuente, Vector2(roundf(pos.x), roundf(pos.y)), texto, alineacion, ancho, tam, col)
 
 
 func _dibujar_conexion(p0: Vector2, p1: Vector2, peso: float, act_presinaptica: float, tiene_red: bool) -> void:

@@ -60,7 +60,9 @@ func _draw() -> void:
 	draw_rect(rect, COLOR_FONDO, true)
 	draw_rect(rect, COLOR_BORDE, false, 1.5)
 
-	var fuente := ThemeDB.fallback_font
+	var fuente := get_theme_default_font()
+	if fuente == null:
+		fuente = ThemeDB.fallback_font
 	var n := _mejores.size()
 
 	# Encabezado y leyenda
@@ -79,7 +81,7 @@ func _draw() -> void:
 		"EVOLUCIÓN DE FITNESS (%d gen)" % n,
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
-		12,
+		13,
 		COLOR_TEXTO
 	)
 
@@ -124,11 +126,11 @@ func _draw() -> void:
 		var texto_y := "%.0f" % val_etq
 		draw_string(
 			fuente,
-			Vector2(6.0, y + 4.0),
+			Vector2(roundf(6.0), roundf(y + 4.0)),
 			texto_y,
 			HORIZONTAL_ALIGNMENT_RIGHT,
 			int(pad_izq - 12.0),
-			10,
+			11,
 			COLOR_TEXTO_TENUE
 		)
 
@@ -141,11 +143,11 @@ func _draw() -> void:
 		var gen_num := 1 if n == 1 else int(roundf(lerpf(1.0, float(n), fx)))
 		draw_string(
 			fuente,
-			Vector2(x - 14.0, area.position.y + area.size.y + 16.0),
+			Vector2(roundf(x - 14.0), roundf(area.position.y + area.size.y + 16.0)),
 			"G%d" % gen_num,
 			HORIZONTAL_ALIGNMENT_CENTER,
 			32,
-			10,
+			11,
 			COLOR_TEXTO_TENUE
 		)
 
@@ -170,7 +172,7 @@ func _dibujar_leyenda(fuente: Font, x_derecha: float) -> void:
 			etq = "%s: %.0f" % [etq, arr[arr.size() - 1]]
 		var ancho := fuente.get_string_size(etq, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		cursor -= ancho
-		draw_string(fuente, Vector2(cursor, 20.0), etq, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COLOR_TEXTO)
+		draw_string(fuente, Vector2(roundf(cursor), 20.0), etq, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COLOR_TEXTO)
 		cursor -= 14.0
 		draw_rect(Rect2(Vector2(cursor, 11.0), Vector2(9.0, 9.0)), it["col"], true)
 		cursor -= 12.0

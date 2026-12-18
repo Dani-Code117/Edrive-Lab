@@ -169,14 +169,16 @@ func _draw() -> void:
 	draw_rect(rect, COLOR_FONDO, true)
 	draw_rect(rect, COLOR_BORDE, false, 1.5)
 
-	var fuente := ThemeDB.fallback_font
+	var fuente := get_theme_default_font()
+	if fuente == null:
+		fuente = ThemeDB.fallback_font
 	draw_string(
 		fuente,
 		Vector2(12.0, 20.0),
 		"DISTRIBUCIÓN DE 170 GENES (Pesos & Sesgos en [-10, +10])",
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
-		12,
+		13,
 		COLOR_TEXTO
 	)
 
@@ -221,7 +223,7 @@ func _draw() -> void:
 			float(_stats_a["minimo"]),
 			float(_stats_a["maximo"]),
 		]
-		draw_string(fuente, Vector2(x_leg + 14.0, 37.0), txt_a, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COLOR_A_BORDE)
+		draw_string(fuente, Vector2(roundf(x_leg + 14.0), 37.0), txt_a, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COLOR_A_BORDE)
 		x_leg += fuente.get_string_size(txt_a, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 28.0
 
 	if tiene_b:
@@ -233,7 +235,7 @@ func _draw() -> void:
 			float(_stats_b["minimo"]),
 			float(_stats_b["maximo"]),
 		]
-		draw_string(fuente, Vector2(x_leg + 14.0, 37.0), txt_b, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COLOR_B_BORDE)
+		draw_string(fuente, Vector2(roundf(x_leg + 14.0), 37.0), txt_b, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COLOR_B_BORDE)
 
 	# Rejilla horizontal
 	for i in range(5):
@@ -241,7 +243,7 @@ func _draw() -> void:
 		var y := area.position.y + area.size.y * (1.0 - frac)
 		draw_line(Vector2(area.position.x, y), Vector2(area.position.x + area.size.x, y), COLOR_GRID, 1.0)
 		var cnt_lbl := int(roundf(float(max_bin) * frac))
-		draw_string(fuente, Vector2(4.0, y + 4.0), "%d" % cnt_lbl, HORIZONTAL_ALIGNMENT_RIGHT, int(pad_izq - 8.0), 10, COLOR_TEXTO_TENUE)
+		draw_string(fuente, Vector2(4.0, roundf(y + 4.0)), "%d" % cnt_lbl, HORIZONTAL_ALIGNMENT_RIGHT, int(pad_izq - 8.0), 11, COLOR_TEXTO_TENUE)
 
 	# Línea central en 0.0
 	var x_cero := area.position.x + area.size.x * 0.5
@@ -271,14 +273,14 @@ func _draw() -> void:
 		var frac_x := (marca - MIN_VAL) / (MAX_VAL - MIN_VAL)
 		var mx := area.position.x + area.size.x * frac_x
 		var lbl := "%+.0f" % marca if marca != 0.0 else "0"
-		draw_string(fuente, Vector2(mx - 14.0, area.position.y + area.size.y + 16.0), lbl, HORIZONTAL_ALIGNMENT_CENTER, 28, 10, COLOR_TEXTO_TENUE)
+		draw_string(fuente, Vector2(roundf(mx - 14.0), roundf(area.position.y + area.size.y + 16.0)), lbl, HORIZONTAL_ALIGNMENT_CENTER, 28, 11, COLOR_TEXTO_TENUE)
 
 	draw_string(
 		fuente,
-		Vector2(area.position.x, area.position.y + area.size.y + 32.0),
+		Vector2(roundf(area.position.x), roundf(area.position.y + area.size.y + 32.0)),
 		"Rango de valores de peso/sesgo (bins de 1.0)",
 		HORIZONTAL_ALIGNMENT_CENTER,
 		int(area.size.x),
-		10,
+		11,
 		COLOR_TEXTO_TENUE
 	)
