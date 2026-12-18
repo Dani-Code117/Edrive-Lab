@@ -5,11 +5,14 @@ extends Node2D
 ## y la validación continua del circuito cerrado.
 
 signal pista_actualizada(es_valida: bool, mensaje_estado: String)
+signal historial_cambiado(puede_deshacer: bool, puede_rehacer: bool)
 
 enum Herramienta { PINCEL, BORRADOR, META }
 
 const TILE_PASTO := Vector2i(0, 0)
 const TILE_ASFALTO := Vector2i(1, 0)
+const MAX_HISTORIAL: int = 50
+const DIR_CIRCUITOS_USUARIO := "user://circuitos"
 
 var herramienta_actual: Herramienta = Herramienta.PINCEL
 var grosor_pincel: int = 3
@@ -30,6 +33,9 @@ var _celda_hover: Vector2i = Vector2i(-1, -1)
 var _ultima_celda_trazo: Vector2i = Vector2i(-1, -1)
 var _interaccion_habilitada: bool = true
 var _modo_vista_previa: bool = false
+var _pila_deshacer: Array[Dictionary] = []
+var _pila_rehacer: Array[Dictionary] = []
+var _snapshot_pendiente: Dictionary = {}
 
 @onready var tile_map: TileMapLayer = $TileMapLayer
 @onready var tile_map_final: TileMapLayer = $TileMapFinal
@@ -88,6 +94,7 @@ func _configurar_tileset() -> void:
 	tile_data_pasto.add_collision_polygon(0)
 	tile_data_pasto.set_collision_polygon_points(0, 0, poly)
 
+	tile_map.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tile_map.tile_set = ts
 
 
@@ -116,11 +123,13 @@ func establecer_herramienta(h: Herramienta) -> void:
 
 
 func establecer_grosor(grosor: int) -> void:
-	grosor_pincel = clampi(grosor, 1, 5)
+	grosor_pincel = clampi(grosor, 1, 7)
 	overlay.queue_redraw()
 
 
 func limpiar_todo() -> void:
+	if not celdas_asfalto.is_empty() or tiene_meta:
+		_registrar_snapshot(_crear_snapshot())
 	celdas_asfalto.clear()
 	celda_meta = Vector2i(-1, -1)
 	tiene_meta = false
@@ -134,6 +143,7 @@ func cargar_arquetipo(celdas: Dictionary, meta: Vector2i, grosor: int = 3) -> vo
 	if tile_map.tile_set == null:
 		_configurar_tileset()
 
+	var snap_previo := _crear_snapshot()
 	if _modo_vista_previa:
 		volver_a_edicion()
 	else:
@@ -147,7 +157,7 @@ func cargar_arquetipo(celdas: Dictionary, meta: Vector2i, grosor: int = 3) -> vo
 	_borrando_rapido = false
 	_ultima_celda_trazo = Vector2i(-1, -1)
 
-	grosor_pincel = clampi(grosor, 1, 5)
+	grosor_pincel = clampi(grosor, 1, 7)
 	celdas_asfalto.clear()
 	_rellenar_pasto()
 
@@ -164,6 +174,10 @@ func cargar_arquetipo(celdas: Dictionary, meta: Vector2i, grosor: int = 3) -> vo
 	else:
 		celda_meta = Vector2i(-1, -1)
 		tiene_meta = false
+
+	if not (snap_previo["celdas"] as Dictionary).is_empty() or bool(snap_previo["tiene_meta"]):
+		if not _son_snapshots_iguales(snap_previo, _crear_snapshot()):
+			_registrar_snapshot(snap_previo)
 
 	_revalidar_pista()
 	overlay.queue_redraw()
@@ -219,6 +233,7 @@ func procesar_input_lienzo(event: InputEvent) -> void:
 				if herramienta_actual == Herramienta.META:
 					_colocar_meta(celda)
 				else:
+					_snapshot_pendiente = _crear_snapshot()
 					_pintando = true
 					_ultima_celda_trazo = celda
 					_aplicar_herramienta_en_celda(celda, false)
@@ -226,12 +241,16 @@ func procesar_input_lienzo(event: InputEvent) -> void:
 			else:
 				if _pintando:
 					_pintando = false
+					if not _snapshot_pendiente.is_empty() and not _son_snapshots_iguales(_snapshot_pendiente, _crear_snapshot()):
+						_registrar_snapshot(_snapshot_pendiente)
+					_snapshot_pendiente = {}
 					_revalidar_pista()
 
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed:
 				if not _celda_en_tablero(celda):
 					return
+				_snapshot_pendiente = _crear_snapshot()
 				_borrando_rapido = true
 				_ultima_celda_trazo = celda
 				_aplicar_herramienta_en_celda(celda, true)
@@ -239,6 +258,9 @@ func procesar_input_lienzo(event: InputEvent) -> void:
 			else:
 				if _borrando_rapido:
 					_borrando_rapido = false
+					if not _snapshot_pendiente.is_empty() and not _son_snapshots_iguales(_snapshot_pendiente, _crear_snapshot()):
+						_registrar_snapshot(_snapshot_pendiente)
+					_snapshot_pendiente = {}
 					_revalidar_pista()
 
 
@@ -345,10 +367,233 @@ func _colocar_meta(celda: Vector2i) -> void:
 		pista_actualizada.emit(false, ultima_validacion["mensaje"])
 		return
 
+	if not tiene_meta or celda_meta != celda:
+		_registrar_snapshot(_crear_snapshot())
 	celda_meta = celda
 	tiene_meta = true
 	_revalidar_pista()
 	overlay.queue_redraw()
+
+
+func puede_deshacer() -> bool:
+	return not _pila_deshacer.is_empty() and not _pintando and not _borrando_rapido and not _modo_vista_previa
+
+
+func puede_rehacer() -> bool:
+	return not _pila_rehacer.is_empty() and not _pintando and not _borrando_rapido and not _modo_vista_previa
+
+
+func deshacer() -> bool:
+	if _pintando or _borrando_rapido or _modo_vista_previa or _pila_deshacer.is_empty():
+		return false
+	_pila_rehacer.append(_crear_snapshot())
+	if _pila_rehacer.size() > MAX_HISTORIAL:
+		_pila_rehacer.pop_front()
+	var snap: Dictionary = _pila_deshacer.pop_back()
+	_aplicar_snapshot(snap)
+	historial_cambiado.emit(puede_deshacer(), puede_rehacer())
+	return true
+
+
+func rehacer() -> bool:
+	if _pintando or _borrando_rapido or _modo_vista_previa or _pila_rehacer.is_empty():
+		return false
+	_pila_deshacer.append(_crear_snapshot())
+	if _pila_deshacer.size() > MAX_HISTORIAL:
+		_pila_deshacer.pop_front()
+	var snap: Dictionary = _pila_rehacer.pop_back()
+	_aplicar_snapshot(snap)
+	historial_cambiado.emit(puede_deshacer(), puede_rehacer())
+	return true
+
+
+func _crear_snapshot() -> Dictionary:
+	return {
+		"celdas": celdas_asfalto.duplicate(),
+		"celda_meta": celda_meta,
+		"tiene_meta": tiene_meta,
+		"grosor": grosor_pincel,
+	}
+
+
+func _son_snapshots_iguales(a: Dictionary, b: Dictionary) -> bool:
+	if bool(a.get("tiene_meta", false)) != bool(b.get("tiene_meta", false)):
+		return false
+	if a.get("celda_meta", Vector2i(-1, -1)) != b.get("celda_meta", Vector2i(-1, -1)):
+		return false
+	var ca: Dictionary = a.get("celdas", {})
+	var cb: Dictionary = b.get("celdas", {})
+	if ca.size() != cb.size():
+		return false
+	for k in ca.keys():
+		if not cb.has(k):
+			return false
+	return true
+
+
+func _registrar_snapshot(snap: Dictionary) -> void:
+	_pila_deshacer.append(snap)
+	if _pila_deshacer.size() > MAX_HISTORIAL:
+		_pila_deshacer.pop_front()
+	_pila_rehacer.clear()
+	historial_cambiado.emit(puede_deshacer(), puede_rehacer())
+
+
+func _aplicar_snapshot(snap: Dictionary) -> void:
+	if tile_map.tile_set == null:
+		_configurar_tileset()
+	_rellenar_pasto()
+	celdas_asfalto = (snap.get("celdas", {}) as Dictionary).duplicate()
+	for k in celdas_asfalto.keys():
+		if k is Vector2i and _celda_en_tablero(k):
+			tile_map.set_cell(k, 0, TILE_ASFALTO)
+	var meta: Vector2i = snap.get("celda_meta", Vector2i(-1, -1))
+	var con_meta := bool(snap.get("tiene_meta", false))
+	if con_meta and _celda_en_tablero(meta) and celdas_asfalto.has(meta):
+		celda_meta = meta
+		tiene_meta = true
+	else:
+		celda_meta = Vector2i(-1, -1)
+		tiene_meta = false
+	grosor_pincel = clampi(int(snap.get("grosor", grosor_pincel)), 1, 7)
+	_revalidar_pista()
+	overlay.queue_redraw()
+
+
+static func sanitizar_nombre_archivo(nombre: String) -> String:
+	var raw := nombre.strip_edges().replace(" ", "_")
+	var limpio := ""
+	for idx in range(raw.length()):
+		var ch := raw.unicode_at(idx)
+		var es_letra := (ch >= 65 and ch <= 90) or (ch >= 97 and ch <= 122)
+		var es_digito := ch >= 48 and ch <= 57
+		var es_sep := ch == 95 or ch == 45 # '_' or '-'
+		if es_letra or es_digito or es_sep:
+			limpio += raw[idx]
+	while limpio.contains("__"):
+		limpio = limpio.replace("__", "_")
+	limpio = limpio.strip_edges()
+	if limpio.is_empty():
+		return "circuito_propio"
+	return limpio
+
+
+func exportar_a_json_dict(nombre: String = "circuito_propio") -> Dictionary:
+	var lista_celdas: Array = []
+	for k in celdas_asfalto.keys():
+		if k is Vector2i and bool(celdas_asfalto[k]):
+			var c: Vector2i = k
+			lista_celdas.append([c.x, c.y])
+	return {
+		"version": 1,
+		"nombre": sanitizar_nombre_archivo(nombre),
+		"grosor": clampi(grosor_pincel, 1, 7),
+		"tiene_meta": tiene_meta,
+		"celda_meta": [celda_meta.x, celda_meta.y],
+		"celdas": lista_celdas,
+	}
+
+
+func guardar_circuito_usuario(nombre: String, ruta_dir: String = DIR_CIRCUITOS_USUARIO) -> Dictionary:
+	if celdas_asfalto.is_empty():
+		return {"ok": false, "ruta": "", "mensaje": "No hay celdas de asfalto para guardar."}
+	var nombre_seguro := sanitizar_nombre_archivo(nombre)
+	var err_dir := DirAccess.make_dir_recursive_absolute(ruta_dir)
+	if err_dir != OK and not DirAccess.dir_exists_absolute(ruta_dir):
+		return {"ok": false, "ruta": "", "mensaje": "No se pudo crear la carpeta de circuitos."}
+	var ruta := ruta_dir.path_join("%s.json" % nombre_seguro)
+	var payload := exportar_a_json_dict(nombre_seguro)
+	var f := FileAccess.open(ruta, FileAccess.WRITE)
+	if f == null:
+		return {"ok": false, "ruta": ruta, "mensaje": "No se pudo escribir el archivo del circuito."}
+	f.store_string(JSON.stringify(payload, "\t"))
+	f.close()
+	return {"ok": true, "ruta": ruta, "nombre": nombre_seguro, "mensaje": "Circuito guardado: %s.json" % nombre_seguro}
+
+
+func cargar_circuito_usuario(nombre_o_ruta: String, ruta_dir: String = DIR_CIRCUITOS_USUARIO) -> Dictionary:
+	var ruta := nombre_o_ruta
+	if not ruta.begins_with("user://") and not ruta.begins_with("res://"):
+		var nombre_seg := sanitizar_nombre_archivo(nombre_o_ruta.trim_suffix(".json"))
+		ruta = ruta_dir.path_join("%s.json" % nombre_seg)
+	if not FileAccess.file_exists(ruta):
+		return {"ok": false, "ruta": ruta, "mensaje": "No existe el circuito '%s'." % ruta.get_file()}
+
+	var f := FileAccess.open(ruta, FileAccess.READ)
+	if f == null:
+		return {"ok": false, "ruta": ruta, "mensaje": "No se pudo abrir el circuito."}
+	var texto := f.get_as_text()
+	f.close()
+
+	var json := JSON.new()
+	if json.parse(texto) != OK or not (json.data is Dictionary):
+		return {"ok": false, "ruta": ruta, "mensaje": "Archivo JSON de circuito inválido."}
+
+	var datos: Dictionary = json.data
+	var raw_celdas: Variant = datos.get("celdas", null)
+	if not (raw_celdas is Array) or (raw_celdas as Array).is_empty():
+		return {"ok": false, "ruta": ruta, "mensaje": "El archivo no contiene celdas de asfalto válidas."}
+
+	var nuevas_celdas: Dictionary = {}
+	for item in (raw_celdas as Array):
+		if not (item is Array) or (item as Array).size() < 2:
+			return {"ok": false, "ruta": ruta, "mensaje": "Formato de celda inválido en JSON."}
+		var par := item as Array
+		if not ((par[0] is int or par[0] is float) and (par[1] is int or par[1] is float)):
+			return {"ok": false, "ruta": ruta, "mensaje": "Coordenadas de celda no numéricas en JSON."}
+		var cx := int(par[0])
+		var cy := int(par[1])
+		if cx < 1 or cx > DatosSimulacion.ANCHO_GRID - 2 or cy < 1 or cy > DatosSimulacion.ALTO_GRID - 2:
+			return {"ok": false, "ruta": ruta, "mensaje": "Celda fuera del margen válido [1..43, 1..25]."}
+		nuevas_celdas[Vector2i(cx, cy)] = true
+
+	var raw_grosor: Variant = datos.get("grosor", 3)
+	var grosor := clampi(int(raw_grosor) if (raw_grosor is int or raw_grosor is float) else 3, 1, 7)
+	var con_meta := bool(datos.get("tiene_meta", false))
+	var meta := Vector2i(-1, -1)
+	if con_meta:
+		var raw_meta: Variant = datos.get("celda_meta", null)
+		if not (raw_meta is Array) or (raw_meta as Array).size() < 2:
+			return {"ok": false, "ruta": ruta, "mensaje": "Meta inválida en JSON."}
+		var par_meta := raw_meta as Array
+		if not ((par_meta[0] is int or par_meta[0] is float) and (par_meta[1] is int or par_meta[1] is float)):
+			return {"ok": false, "ruta": ruta, "mensaje": "Coordenadas de meta no numéricas en JSON."}
+		meta = Vector2i(int(par_meta[0]), int(par_meta[1]))
+		if not nuevas_celdas.has(meta):
+			return {"ok": false, "ruta": ruta, "mensaje": "La meta del archivo no está sobre el asfalto."}
+
+	cargar_arquetipo(nuevas_celdas, meta, grosor)
+	return {
+		"ok": true,
+		"ruta": ruta,
+		"nombre": str(datos.get("nombre", ruta.get_file().get_basename())),
+		"grosor": grosor,
+		"mensaje": "Circuito cargado: %s" % ruta.get_file(),
+	}
+
+
+static func listar_circuitos_usuario(ruta_dir: String = DIR_CIRCUITOS_USUARIO) -> Array[Dictionary]:
+	var resultado: Array[Dictionary] = []
+	if not DirAccess.dir_exists_absolute(ruta_dir):
+		return resultado
+	var dir := DirAccess.open(ruta_dir)
+	if dir == null:
+		return resultado
+	dir.list_dir_begin()
+	var archivo := dir.get_next()
+	while not archivo.is_empty():
+		if not dir.current_is_dir() and archivo.to_lower().ends_with(".json"):
+			resultado.append({
+				"nombre": archivo.get_basename(),
+				"archivo": archivo,
+				"ruta": ruta_dir.path_join(archivo),
+			})
+		archivo = dir.get_next()
+	dir.list_dir_end()
+	resultado.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a["nombre"]).naturalnocasecmp_to(str(b["nombre"])) < 0
+	)
+	return resultado
 
 
 func _revalidar_pista() -> void:

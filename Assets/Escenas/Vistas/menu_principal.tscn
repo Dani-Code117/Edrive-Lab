@@ -3,6 +3,71 @@
 [ext_resource type="Script" uid="uid://6p7ypmah3ilv" path="res://Assets/Scripts/Vistas/menu_principal.gd" id="1_7fkdi"]
 [ext_resource type="Theme" uid="uid://c71hcv2mlhdid" path="res://Assets/Temas/tema_telemetria.tres" id="1_wn8aj"]
 [ext_resource type="Script" uid="uid://dkw6gljnij0u4" path="res://Assets/Scripts/UI/boton_animado.gd" id="3_rm8ic"]
+[ext_resource type="PackedScene" path="res://Assets/Escenas/Componentes/panel_glosario.tscn" id="4_glosario"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primario"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11, 0.36, 0.22, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.82, 0.52, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primario_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.15, 0.46, 0.28, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.95, 0.65, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_cian"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.20, 0.29, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.898, 1, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_cian_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.08, 0.28, 0.39, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.95, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="MenuPrincipal" type="Control" unique_id=2092458561]
 layout_mode = 3
@@ -39,7 +104,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="PanelCard" type="PanelContainer" parent="MarginContainer/CenterContainer" unique_id=718055363]
-custom_minimum_size = Vector2(750, 0)
+custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 
 [node name="CardMargin" type="MarginContainer" parent="MarginContainer/CenterContainer/PanelCard" unique_id=258488103]
@@ -51,7 +116,7 @@ theme_override_constants/margin_bottom = 34
 
 [node name="VBoxPrincipal" type="VBoxContainer" parent="MarginContainer/CenterContainer/PanelCard/CardMargin" unique_id=1138930793]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 20
 
 [node name="HeaderBox" type="VBoxContainer" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal" unique_id=1354183166]
 layout_mode = 2
@@ -60,51 +125,101 @@ theme_override_constants/separation = 6
 [node name="BadgeLabel" type="Label" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/HeaderBox" unique_id=170862610]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.78, 1, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "LABORATORIO EDUCATIVO DE IA Y CONDUCCIÓN AUTÓNOMA"
 horizontal_alignment = 1
 
 [node name="TituloProyecto" type="Label" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/HeaderBox" unique_id=362165568]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
-theme_override_font_sizes/font_size = 70
+theme_override_font_sizes/font_size = 64
 text = "EDrive Lab"
 horizontal_alignment = 1
 
 [node name="Subtitulo" type="Label" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/HeaderBox" unique_id=2060197990]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.72, 0.82, 1)
-theme_override_font_sizes/font_size = 20
-text = "Diseña tu circuito, construye la pista y personaliza 3 vehículos con IA"
+theme_override_colors/font_color = Color(0.72, 0.80, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+text = "Simulación automotriz 2D con redes neuronales (18 → 8 → 2) y algoritmos genéticos"
 horizontal_alignment = 1
 
 [node name="Separador" type="ColorRect" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal" unique_id=1661071212]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
-color = Color(0.24, 0.65, 0.95, 0.65)
+color = Color(0.24, 0.65, 0.95, 0.55)
 
 [node name="Botones" type="VBoxContainer" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal" unique_id=1504211579]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="BtnIniciar" type="Button" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=1523834110]
-custom_minimum_size = Vector2(525, 70)
+custom_minimum_size = Vector2(560, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Iniciar Laboratorio"
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primario")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primario_hover")
+text = "Modo Carrera — Diseña, configura y compite"
+script = ExtResource("3_rm8ic")
+
+[node name="LblDescCarrera" type="Label" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=1523834120]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+text = "Flujo guiado en 3 pasos:  ① Circuito  →  ② Vehículos e IA  →  ③ Carrera y Red en Vivo"
+horizontal_alignment = 1
+
+[node name="EspacioRutas" type="Control" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=1523834121]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="BtnLabML" type="Button" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=1523834111]
+custom_minimum_size = Vector2(560, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_cian")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_cian_hover")
+text = "Estudio de Machine Learning — Entrena y experimenta"
+script = ExtResource("3_rm8ic")
+
+[node name="LblDescLab" type="Label" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=1523834122]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+text = "Entrenamiento en vivo · Matriz de Generalización y Overfitting · 170 Genes · Retos Prácticos"
+horizontal_alignment = 1
+
+[node name="EspacioSec" type="Control" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=1523834123]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="HBoxSecundario" type="HBoxContainer" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=1523834124]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BtnGuiaMenu" type="Button" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones/HBoxSecundario" unique_id=1523834125]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Guía Rápida y Glosario ML"
 script = ExtResource("3_rm8ic")
 
 [node name="BtnSalir" type="Button" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal/Botones" unique_id=477301991]
-custom_minimum_size = Vector2(525, 62)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 text = "Salir"
 script = ExtResource("3_rm8ic")
 
 [node name="FooterLabel" type="Label" parent="MarginContainer/CenterContainer/PanelCard/CardMargin/VBoxPrincipal" unique_id=1766349188]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.52, 0.62, 1)
-theme_override_font_sizes/font_size = 15
-text = "Menú → Diseñador → Constructor → Personalización • MIT License"
+theme_override_colors/font_color = Color(0.50, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 14
+text = "Elige Modo Carrera para competir e inspeccionar la IA, o Estudio ML para entrenarla desde cero • MIT License"
 horizontal_alignment = 1
+
+[node name="PanelGlosario" parent="." instance=ExtResource("4_glosario")]
+visible = false
+z_index = 25
+layout_mode = 1

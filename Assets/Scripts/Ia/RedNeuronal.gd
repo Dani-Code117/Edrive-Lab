@@ -26,6 +26,8 @@ var sesgos_salida: PackedFloat64Array = PackedFloat64Array()
 var ultimas_entradas: PackedFloat64Array = PackedFloat64Array()
 var ultimas_ocultas: PackedFloat64Array = PackedFloat64Array()
 var ultimas_salidas: PackedFloat64Array = PackedFloat64Array()
+var mascara_entradas: PackedByteArray = PackedByteArray()
+var mascara_ocultas: PackedByteArray = PackedByteArray()
 var cerebro: CerebroEntrenado = null
 
 
@@ -44,7 +46,48 @@ func _inicializar_buffers() -> void:
 	pesos_salida.fill(0.0)
 	sesgos_salida.resize(NUM_SALIDA)
 	sesgos_salida.fill(0.0)
+	_asegurar_mascaras(true)
 	_reiniciar_instantaneas()
+
+
+func _asegurar_mascaras(reiniciar: bool = false) -> void:
+	if reiniciar or mascara_entradas.size() != NUM_ENTRADAS:
+		mascara_entradas.resize(NUM_ENTRADAS)
+		mascara_entradas.fill(1)
+	if reiniciar or mascara_ocultas.size() != NUM_OCULTA:
+		mascara_ocultas.resize(NUM_OCULTA)
+		mascara_ocultas.fill(1)
+
+
+func establecer_ablacion_entrada(idx: int, ablatado: bool) -> void:
+	_asegurar_mascaras(false)
+	if idx >= 0 and idx < NUM_ENTRADAS:
+		mascara_entradas[idx] = 0 if ablatado else 1
+
+
+func establecer_ablacion_oculta(idx: int, ablatado: bool) -> void:
+	_asegurar_mascaras(false)
+	if idx >= 0 and idx < NUM_OCULTA:
+		mascara_ocultas[idx] = 0 if ablatado else 1
+
+
+func limpiar_ablacion() -> void:
+	_asegurar_mascaras(true)
+
+
+func tiene_ablacion() -> bool:
+	_asegurar_mascaras(false)
+	for v in mascara_entradas:
+		if v == 0:
+			return true
+	for v in mascara_ocultas:
+		if v == 0:
+			return true
+	return false
+
+
+func tiene_ablacion_activa() -> bool:
+	return tiene_ablacion()
 
 
 func _reiniciar_instantaneas() -> void:
@@ -64,6 +107,8 @@ func evaluar(entradas: PackedFloat64Array) -> PackedFloat64Array:
 	if ultimas_salidas.size() != NUM_SALIDA:
 		ultimas_salidas.resize(NUM_SALIDA)
 
+	_asegurar_mascaras(false)
+
 	# 1. Sanitizar entradas sin recortar valores finitos (admite cualquier rango finito;
 	#    rellena con 0.0 si faltan elementos o si hay NaN/INF, y trunca si sobran).
 	var tam_ent := entradas.size()
@@ -71,10 +116,15 @@ func evaluar(entradas: PackedFloat64Array) -> PackedFloat64Array:
 		var v: float = entradas[i] if i < tam_ent else 0.0
 		if not is_finite(v):
 			v = 0.0
+		if mascara_entradas[i] == 0:
+			v = 0.0
 		ultimas_entradas[i] = v
 
-	# 2. Capa oculta (6 neuronas): tanh(dot + bias)
+	# 2. Capa oculta (8 neuronas): tanh(dot + bias)
 	for j in range(NUM_OCULTA):
+		if mascara_ocultas[j] == 0:
+			ultimas_ocultas[j] = 0.0
+			continue
 		var suma: float = _leer_param_seguro(sesgos_oculta, j)
 		var base_idx := j * NUM_ENTRADAS
 		for i in range(NUM_ENTRADAS):
@@ -84,7 +134,7 @@ func evaluar(entradas: PackedFloat64Array) -> PackedFloat64Array:
 		ultimas_ocultas[j] = act if is_finite(act) else 0.0
 
 	# 3. Capa de salida (2 neuronas):
-	#    aceleracion = clampf((tanh(raw_0) + 1.0) * 0.5, 0.0, 1.0)
+	#    aceleracion = clampf(tanh(raw_0), -1.0, 1.0)
 	#    giro = clampf(tanh(raw_1), -1.0, 1.0)
 	var raw_salidas: Array[float] = [0.0, 0.0]
 	for k in range(NUM_SALIDA):
@@ -167,6 +217,9 @@ func clonar() -> RedNeuronal:
 	copia.sesgos_oculta = _copiar_sanitizado(sesgos_oculta, NUM_OCULTA)
 	copia.pesos_salida = _copiar_sanitizado(pesos_salida, TOTAL_PESOS_SALIDA)
 	copia.sesgos_salida = _copiar_sanitizado(sesgos_salida, NUM_SALIDA)
+	copia.mascara_entradas = mascara_entradas.duplicate()
+	copia.mascara_ocultas = mascara_ocultas.duplicate()
+	copia._asegurar_mascaras(false)
 	copia.cerebro = cerebro
 	return copia
 

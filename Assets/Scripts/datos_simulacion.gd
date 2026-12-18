@@ -5,6 +5,7 @@ extends Node
 
 const TAMANIO_CELDA: int = 16
 const ANCHO_GRID: int = 45
+const RUTA_GESTOR_AUDIO := "res://Assets/Scripts/gestor_audio.gd"
 const ALTO_GRID: int = 27
 
 ## Diccionario { Vector2i: true } con todas las celdas de asfalto de la pista.
@@ -80,6 +81,27 @@ const ARQUETIPOS_VEHICULO: Dictionary = {
 ## Configuración por defecto de los 3 vehículos competidores (Rojo, Azul, Verde).
 var config_vehiculos: Array[Dictionary] = _crear_config_vehiculos_defecto()
 
+## Meta de vueltas (0 = Modo Libre, 1..20 = vueltas para ganar).
+var meta_vueltas: int = 3
+var audio_silenciado: bool = false
+var ultimo_resumen_carrera: Array[Dictionary] = []
+var cerebros_sesion: Array[Dictionary] = []
+var gestor_audio: Node = null
+
+
+func _ready() -> void:
+	if gestor_audio == null and ResourceLoader.exists(RUTA_GESTOR_AUDIO):
+		var scr := load(RUTA_GESTOR_AUDIO)
+		if scr is GDScript and scr.can_instantiate():
+			gestor_audio = scr.new() as Node
+			if gestor_audio != null:
+				gestor_audio.name = "GestorAudio"
+				add_child(gestor_audio)
+
+
+func obtener_audio() -> Node:
+	return gestor_audio
+
 
 static func _crear_config_vehiculos_defecto() -> Array[Dictionary]:
 	return [
@@ -94,6 +116,8 @@ static func _crear_config_vehiculos_defecto() -> Array[Dictionary]:
 			"nivel_ia": 10,
 			"arquetipo": ARQUETIPO_PERSONALIZADO,
 			"es_humano": false,
+			"cerebro_custom": null,
+			"nombre_cerebro_custom": "",
 		},
 		{
 			"nombre": "Coche Azul",
@@ -106,6 +130,8 @@ static func _crear_config_vehiculos_defecto() -> Array[Dictionary]:
 			"nivel_ia": 6,
 			"arquetipo": ARQUETIPO_PERSONALIZADO,
 			"es_humano": false,
+			"cerebro_custom": null,
+			"nombre_cerebro_custom": "",
 		},
 		{
 			"nombre": "Coche Verde",
@@ -118,6 +144,8 @@ static func _crear_config_vehiculos_defecto() -> Array[Dictionary]:
 			"nivel_ia": 3,
 			"arquetipo": ARQUETIPO_PERSONALIZADO,
 			"es_humano": false,
+			"cerebro_custom": null,
+			"nombre_cerebro_custom": "",
 		},
 	]
 
@@ -165,6 +193,17 @@ static func sanitizar_es_humano(valor: Variant) -> bool:
 	return false
 
 
+static func sanitizar_meta_vueltas(valor: Variant, defecto: int = 3) -> int:
+	var num := float(defecto)
+	if valor is float or valor is int:
+		num = float(valor)
+	elif valor is String and (valor as String).is_valid_float():
+		num = float(valor)
+	if not is_finite(num):
+		num = float(defecto)
+	return clampi(int(roundf(num)), 0, 20)
+
+
 func sanitizar_config_vehiculos() -> void:
 	var defaults := _crear_config_vehiculos_defecto()
 	if config_vehiculos.is_empty():
@@ -202,6 +241,22 @@ func sanitizar_config_vehiculos() -> void:
 				humano_encontrado = true
 		cfg["es_humano"] = es_hum
 
+		var raw_cerebro: Variant = cfg.get("cerebro_custom", null)
+		if raw_cerebro is CerebroEntrenado and (raw_cerebro as CerebroEntrenado).es_valido():
+			cfg["cerebro_custom"] = raw_cerebro
+			var raw_nc: Variant = cfg.get("nombre_cerebro_custom", "")
+			var nc := str(raw_nc).strip_edges() if raw_nc != null else ""
+			if nc.is_empty():
+				nc = (raw_cerebro as CerebroEntrenado).titulo.strip_edges()
+			if nc.is_empty():
+				nc = "Cerebro Lab"
+			cfg["nombre_cerebro_custom"] = nc
+		else:
+			cfg["cerebro_custom"] = null
+			cfg["nombre_cerebro_custom"] = ""
+
+	meta_vueltas = sanitizar_meta_vueltas(meta_vueltas, 3)
+
 
 func establecer_humano_exclusivo(indice: int, activar: bool) -> void:
 	sanitizar_config_vehiculos()
@@ -223,6 +278,29 @@ func obtener_indice_humano() -> int:
 
 func restaurar_config_vehiculos_defecto() -> void:
 	config_vehiculos = _crear_config_vehiculos_defecto()
+
+
+func registrar_cerebro_sesion(nombre: String, recurso: CerebroEntrenado, ruta: String = "") -> void:
+	if recurso == null or not recurso.es_valido():
+		return
+	var nombre_limpio := nombre.strip_edges()
+	if nombre_limpio.is_empty():
+		nombre_limpio = recurso.titulo.strip_edges()
+	if nombre_limpio.is_empty():
+		nombre_limpio = "Cerebro Lab %d" % (cerebros_sesion.size() + 1)
+	for entry: Dictionary in cerebros_sesion:
+		if not ruta.is_empty() and str(entry.get("ruta", "")) == ruta:
+			entry["nombre"] = nombre_limpio
+			entry["recurso"] = recurso
+			return
+		if str(entry.get("nombre", "")) == nombre_limpio and str(entry.get("ruta", "")) == ruta:
+			entry["recurso"] = recurso
+			return
+	cerebros_sesion.append({
+		"nombre": nombre_limpio,
+		"recurso": recurso,
+		"ruta": ruta,
+	})
 
 
 func limpiar_pista() -> void:

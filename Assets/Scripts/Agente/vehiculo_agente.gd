@@ -48,6 +48,9 @@ var _sincronizando_modo_humano: bool = false
 
 @export var longitud_rayo: float = LONGITUD_RAYO
 @export var tiempo_max_sin_checkpoint: float = 4.0
+@export_range(0.0, 0.5, 0.01) var ruido_sensores: float = 0.0:
+	set(value):
+		ruido_sensores = clampf(value, 0.0, 0.5) if is_finite(value) else 0.0
 
 var nombre_vehiculo: String = "Vehículo"
 var color_vehiculo: Color = Color.WHITE
@@ -93,9 +96,12 @@ var cerebro: Variant = null
 var _rayos: Array[RayCast2D] = []
 var _frame_ultimo_reinicio: int = -100
 var _pos_ultimo_reinicio: Vector2 = Vector2.ZERO
+var _ultima_proximidad_muro: float = 1.0
+var _rng_ruido: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	_rng_ruido.randomize()
 	_configurar_sprite()
 	_configurar_rayos()
 	_recalcular_fisicas()
@@ -143,6 +149,7 @@ func reiniciar_estado(pos: Vector2, rot: float, cant_checkpoints: int = 0) -> vo
 	tiempo_sin_checkpoint = 0.0
 	ultima_aceleracion_ia = 0.0
 	ultimo_giro_ia = 0.0
+	_ultima_proximidad_muro = 1.0
 	if lecturas_sensores.size() != ANGULOS_SENSORES.size():
 		lecturas_sensores.resize(ANGULOS_SENSORES.size())
 	lecturas_sensores.fill(1.0)
@@ -262,7 +269,7 @@ func _physics_process(delta: float) -> void:
 	if esta_chocado:
 		return
 
-	if total_checkpoints > 0:
+	if total_checkpoints > 0 and not (es_humano or control_manual):
 		if not is_finite(tiempo_sin_checkpoint) or tiempo_sin_checkpoint < 0.0:
 			tiempo_sin_checkpoint = 0.0
 		tiempo_sin_checkpoint += delta
@@ -270,6 +277,8 @@ func _physics_process(delta: float) -> void:
 		if tiempo_sin_checkpoint >= max_sin_cp:
 			_marcar_chocado("Atascado")
 			return
+	elif es_humano or control_manual:
+		tiempo_sin_checkpoint = 0.0
 
 	var entradas_tick := _construir_entradas_ia()
 	ultimas_entradas_ia = entradas_tick
@@ -288,14 +297,15 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocidad_actual = move_toward(velocidad_actual, 0.0, tasa_frenado * delta)
 
-	rotation += giro_cmd * vel_rotacion * delta
+	if not (es_humano or control_manual) or absf(velocidad_actual) > 0.01:
+		rotation += giro_cmd * vel_rotacion * delta
 
 	var vel_objetivo := transform.x * velocidad_actual
 	velocity = velocity.lerp(vel_objetivo, clampf(factor_agarre * delta, 0.0, 1.0))
 
 	move_and_slide()
 	if estela_telemetrica != null and is_instance_valid(estela_telemetrica):
-		estela_telemetrica.registrar_punto(global_position, acel_cmd, velocidad_actual)
+		estela_telemetrica.registrar_punto(global_position, acel_cmd, velocidad_actual, vel_max, _ultima_proximidad_muro, giro_cmd)
 	if get_slide_collision_count() > 0:
 		_marcar_chocado("Chocado")
 
@@ -306,14 +316,21 @@ func _obtener_longitud_rayo() -> float:
 
 func _actualizar_sensores() -> void:
 	var dist_rayo := _obtener_longitud_rayo()
+	var min_prox := 1.0
 	for i in range(mini(_rayos.size(), ANGULOS_SENSORES.size())):
 		var rayo := _rayos[i]
 		rayo.force_raycast_update()
+		var lectura := 1.0
 		if rayo.is_colliding():
 			var dist := global_position.distance_to(rayo.get_collision_point())
-			lecturas_sensores[i] = _sanitizar_float(dist / dist_rayo, 0.0, 1.0, 1.0)
-		else:
-			lecturas_sensores[i] = 1.0
+			lectura = _sanitizar_float(dist / dist_rayo, 0.0, 1.0, 1.0)
+		min_prox = minf(min_prox, lectura)
+		if ruido_sensores > 0.0:
+			var delta_ruido := _rng_ruido.randfn(0.0, ruido_sensores)
+			if is_finite(delta_ruido):
+				lectura = clampf(lectura + delta_ruido, 0.0, 1.0)
+		lecturas_sensores[i] = lectura
+	_ultima_proximidad_muro = min_prox
 
 
 func _obtener_comandos(entradas_ia: PackedFloat64Array = PackedFloat64Array()) -> Vector2:

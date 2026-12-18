@@ -821,13 +821,60 @@ func _test_i_modo_piloto_humano() -> void:
 		"Piloto Humano comparte checkpoints secuenciales y colision contra muros (cps=%d, motivo='%s')" % [car.checkpoints_cruzados, car.motivo_choque]
 	)
 
-	# Anti-atasco compartido en modo humano
+	# 5. R1.2: Piloto humano NO es eliminado como "Atascado" (> 4.0s sin checkpoint), mientras la IA si lo es
+	car.es_humano = true
+	car.cerebro = null
+	car.tiempo_max_sin_checkpoint = 4.0
+	car.reiniciar_estado(Vector2(-300, 0), 0.0, 2)
+	for _i in range(260):
+		car._physics_process(1.0 / 60.0)
+	var humano_sin_atasco_4s: bool = (not car.esta_chocado) and car.motivo_choque == ""
+
+	car.tiempo_max_sin_checkpoint = 0.25
+	car.reiniciar_estado(Vector2(-300, 0), 0.0, 2)
+	await _esperar_fisicas(25)
+	var humano_sin_atasco_fisicas: bool = (not car.esta_chocado) and car.motivo_choque == ""
+	_assert_true(
+		humano_sin_atasco_4s and humano_sin_atasco_fisicas,
+		"R1.2: Piloto Humano no es eliminado por 'Atascado' ni tras >4.0s sin cruzar checkpoint (motivo='%s')" % car.motivo_choque
+	)
+
+	car.es_humano = false
+	car.cerebro = MockCerebro.new(0.0, 0.0)
 	car.tiempo_max_sin_checkpoint = 0.25
 	car.reiniciar_estado(Vector2(-300, 0), 0.0, 2)
 	await _esperar_fisicas(25)
 	_assert_true(
 		car.esta_chocado and car.motivo_choque == "Atascado",
-		"Piloto Humano comparte temporizador anti-atasco (motivo='%s')" % car.motivo_choque
+		"R1.2: Agente IA si es eliminado como 'Atascado' tras superar tiempo_max_sin_checkpoint (motivo='%s')" % car.motivo_choque
+	)
+
+	# 6. R1.5: Piloto humano en parado (velocidad_actual == 0) no rota sobre su eje; en movimiento e IA si rotan
+	car.tiempo_max_sin_checkpoint = 4.0
+	car.configurar({"es_humano": true, "velocidad_maxima": 1.0, "aceleracion": 1.0, "frenado": 1.0, "control": 1.0, "agarre": 1.0})
+	car.cerebro = null
+	car.reiniciar_estado(Vector2(-300, 0), 0.0, 0)
+	_simular_tecla(KEY_D, true)
+	await _esperar_fisicas(10)
+	var humano_parado_sin_giro: bool = is_equal_approx(car.ultimo_giro_ia, 1.0) and is_equal_approx(car.velocidad_actual, 0.0) and is_equal_approx(car.rotation, 0.0)
+	_liberar_teclas_prueba()
+
+	car.reiniciar_estado(Vector2(-300, 0), 0.0, 0)
+	_simular_tecla(KEY_W, true)
+	_simular_tecla(KEY_D, true)
+	await _esperar_fisicas(10)
+	var humano_mov_gira: bool = car.velocidad_actual > 1.0 and car.rotation > 0.05
+	_liberar_teclas_prueba()
+
+	car.configurar({"es_humano": false, "control": 1.0})
+	car.cerebro = MockCerebro.new(0.0, 1.0)
+	car.reiniciar_estado(Vector2(-300, 0), 0.0, 0)
+	await _esperar_fisicas(10)
+	var ia_parada_gira: bool = is_equal_approx(car.velocidad_actual, 0.0) and car.rotation > 0.05
+
+	_assert_true(
+		humano_parado_sin_giro and humano_mov_gira and ia_parada_gira,
+		"R1.5: Humano parado no hace giro de tanque, humano en movimiento gira y la IA conserva su rotacion previa"
 	)
 
 	mundo.queue_free()

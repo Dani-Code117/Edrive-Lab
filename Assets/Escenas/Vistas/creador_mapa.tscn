@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bxgvfqnclort0" path="res://Assets/Scripts/Vistas/creador_mapa.gd" id="1_7v8v3"]
 [ext_resource type="Script" uid="uid://b6hccv801iorv" path="res://Assets/Scripts/Pistas/EditorPista.gd" id="2_kpfsv"]
 [ext_resource type="Script" uid="uid://dkw6gljnij0u4" path="res://Assets/Scripts/UI/boton_animado.gd" id="3_7ex6l"]
+[ext_resource type="PackedScene" path="res://Assets/Escenas/Componentes/panel_glosario.tscn" id="4_glosario"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_verde_normal"]
 content_margin_left = 10.0
@@ -69,6 +70,24 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_guia_lienzo"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.055, 0.082, 0.125, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.898, 1, 0.78)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 10
+
 [node name="CreadorMapa" type="Control" unique_id=1855281246]
 layout_mode = 3
 anchors_preset = 15
@@ -99,45 +118,111 @@ grow_vertical = 2
 theme_override_constants/separation = 0
 
 [node name="BarraSuperior" type="PanelContainer" parent="Layout" unique_id=2147341687]
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Layout/BarraSuperior" unique_id=145156377]
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
 
 [node name="HBox" type="HBoxContainer" parent="Layout/BarraSuperior/Margin" unique_id=1040863476]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
+
+[node name="BtnVolver" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1040743974]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 14
+text = "← Menú"
+script = ExtResource("3_7ex6l")
+
+[node name="LblPasos" type="Label" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1040863477]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "① Circuito › ② Vehículos › ③ Carrera"
+vertical_alignment = 1
+
+[node name="VSepPaso" type="VSeparator" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1040863478]
+layout_mode = 2
 
 [node name="LblEstado" type="Label" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1357068502]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
 text = "Dibuja un circuito cerrado."
+vertical_alignment = 1
 clip_text = true
 
-[node name="BtnVolver" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1040743974]
-custom_minimum_size = Vector2(0, 46)
+[node name="BtnDeshacer" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743971]
+custom_minimum_size = Vector2(38, 38)
 layout_mode = 2
+tooltip_text = "Deshacer (Ctrl+Z)"
 mouse_default_cursor_shape = 2
-text = "Menú"
+disabled = true
+text = "↶"
+script = ExtResource("3_7ex6l")
+
+[node name="BtnRehacer" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743972]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+tooltip_text = "Rehacer (Ctrl+Y)"
+mouse_default_cursor_shape = 2
+disabled = true
+text = "↷"
+script = ExtResource("3_7ex6l")
+
+[node name="VSepHist" type="VSeparator" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1040863479]
+layout_mode = 2
+
+[node name="BtnGuardarMapa" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743973]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+tooltip_text = "Guardar circuito en user://circuitos/"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 14
+text = "Guardar"
+script = ExtResource("3_7ex6l")
+
+[node name="BtnCargarMapa" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743974]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+tooltip_text = "Cargar circuito guardado"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 14
+text = "Abrir"
+script = ExtResource("3_7ex6l")
+
+[node name="VSepArch" type="VSeparator" parent="Layout/BarraSuperior/Margin/HBox" unique_id=1040863480]
+layout_mode = 2
+
+[node name="BtnAyuda" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2040743975]
+custom_minimum_size = Vector2(68, 38)
+layout_mode = 2
+tooltip_text = "¿Qué está pasando? Guía y Glosario ML"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 14
+text = "? Guía"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnEditar" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=2035188077]
 visible = false
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-text = "Editar Pista"
+theme_override_font_sizes/font_size = 14
+text = "← Seguir Editando"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnConfirmar" type="Button" parent="Layout/BarraSuperior/Margin/HBox" unique_id=769022879]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_verde_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_verde_hover")
 disabled = true
@@ -150,7 +235,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 0
 
 [node name="PanelLateral" type="PanelContainer" parent="Layout/Cuerpo" unique_id=1564399222]
-custom_minimum_size = Vector2(246, 0)
+custom_minimum_size = Vector2(252, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Layout/Cuerpo/PanelLateral" unique_id=701335577]
@@ -170,107 +255,132 @@ horizontal_scroll_mode = 0
 [node name="VBox" type="VBoxContainer" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas" unique_id=792612862]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="LblHerramientas" type="Label" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1861739246]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
-theme_override_font_sizes/font_size = 14
-text = "HERRAMIENTAS"
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "1. DIBUJAR PISTA"
 horizontal_alignment = 1
 
 [node name="BtnPincel" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=217730876]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 29)
 layout_mode = 2
+tooltip_text = "Clic izq.: pintar asfalto | Clic der.: borrar rápido"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 toggle_mode = true
 button_pressed = true
-text = "Pincel Pista"
+text = "Pincel de Asfalto"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnBorrador" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1532602803]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 29)
 layout_mode = 2
+tooltip_text = "Borrar celdas de asfalto"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 toggle_mode = true
 text = "Borrador"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnMeta" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=358745096]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 29)
 layout_mode = 2
+tooltip_text = "Haz clic sobre el asfalto para marcar salida y meta"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 toggle_mode = true
 text = "Colocar Meta"
 script = ExtResource("3_7ex6l")
 
-[node name="HSeparator1" type="HSeparator" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1371111551]
+[node name="HBoxGrosor" type="HBoxContainer" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=302741005]
 layout_mode = 2
+theme_override_constants/separation = 6
 
-[node name="LblGrosor" type="Label" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=322165176]
+[node name="LblGrosor" type="Label" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/HBoxGrosor" unique_id=322165176]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
-theme_override_font_sizes/font_size = 14
-text = "GROSOR DE PINCEL"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.68, 0.76, 0.86, 1)
+theme_override_font_sizes/font_size = 12
+text = "Ancho:"
+vertical_alignment = 1
 
-[node name="OptGrosor" type="OptionButton" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=302741006]
-custom_minimum_size = Vector2(0, 38)
+[node name="OptGrosor" type="OptionButton" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox/HBoxGrosor" unique_id=302741006]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 13
+clip_text = true
+fit_to_longest_item = false
 
 [node name="HSeparator2" type="HSeparator" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1701323189]
 layout_mode = 2
 
 [node name="LblArquetipos" type="Label" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412002]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.65, 0.76, 1)
-theme_override_font_sizes/font_size = 14
-text = "ARQUETIPOS"
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "2. CIRCUITOS LISTOS"
 horizontal_alignment = 1
 
 [node name="BtnArqOvalo" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412003]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
-tooltip_text = "Rectas largas y curvas amplias (niveles 1–5)"
+tooltip_text = "Rectas largas y curvas amplias (ideal para empezar)"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 13
 text = "Óvalo Clásico"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnArqEnlazadas" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412004]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 tooltip_text = "Cambios continuos de dirección (agarre y estabilidad)"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 13
 text = "S-Enlazadas"
 script = ExtResource("3_7ex6l")
 
 [node name="BtnArqHorquilla" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412005]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 tooltip_text = "Rectas rápidas y giros cerrados (frenado y niveles 7–10)"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 13
 text = "Horquilla Técnica"
+script = ExtResource("3_7ex6l")
+
+[node name="OptPresetMapa" type="OptionButton" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412010]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+tooltip_text = "Cargar uno de los 50 circuitos predefinidos"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+clip_text = true
+fit_to_longest_item = false
+
+[node name="BtnGaleriaMapas" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412011]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+tooltip_text = "Explorar los 50 presets de mapas por categoría"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+text = "Ver Galería (50)..."
 script = ExtResource("3_7ex6l")
 
 [node name="HSeparator3" type="HSeparator" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1904412006]
 layout_mode = 2
 
 [node name="BtnLimpiar" type="Button" parent="Layout/Cuerpo/PanelLateral/Margin/ScrollHerramientas/VBox" unique_id=1672587223]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_rojo_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_rojo_hover")
-text = "Limpiar Todo"
+text = "Limpiar Lienzo"
 script = ExtResource("3_7ex6l")
 
 [node name="AreaLienzo" type="Control" parent="Layout/Cuerpo" unique_id=1063585398]
@@ -289,3 +399,55 @@ visible = false
 
 [node name="Overlay" type="Node2D" parent="Layout/Cuerpo/AreaLienzo/EditorPista" unique_id=1564854814]
 z_index = 1
+
+[node name="CenterGuiaVacia" type="CenterContainer" parent="Layout/Cuerpo/AreaLienzo" unique_id=1564854815]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanelGuiaLienzo" type="PanelContainer" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia" unique_id=1564854816]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_guia_lienzo")
+
+[node name="VBoxGuia" type="VBoxContainer" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo" unique_id=1564854817]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="LblGuiaTitulo" type="Label" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo/VBoxGuia" unique_id=1564854818]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Lienzo vacío — Crea o elige tu circuito"
+horizontal_alignment = 1
+
+[node name="LblGuiaPaso1" type="Label" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo/VBoxGuia" unique_id=1564854819]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.894, 0.933, 0.973, 1)
+theme_override_font_sizes/font_size = 15
+text = "1. Dibuja un lazo cerrado con el Pincel (clic der. borra rápido)"
+horizontal_alignment = 1
+
+[node name="LblGuiaPaso2" type="Label" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo/VBoxGuia" unique_id=1564854820]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.894, 0.933, 0.973, 1)
+theme_override_font_sizes/font_size = 15
+text = "2. Selecciona «Colocar Meta» y haz clic sobre el asfalto"
+horizontal_alignment = 1
+
+[node name="LblGuiaHint" type="Label" parent="Layout/Cuerpo/AreaLienzo/CenterGuiaVacia/PanelGuiaLienzo/VBoxGuia" unique_id=1564854821]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.604, 0.706, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "— o elige un circuito listo en el panel izquierdo —"
+horizontal_alignment = 1
+
+[node name="PanelGlosario" parent="." instance=ExtResource("4_glosario")]
+visible = false
+z_index = 25
+layout_mode = 1

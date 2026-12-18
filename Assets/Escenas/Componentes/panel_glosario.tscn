@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" uid="uid://c71hcv2mlhdid" path="res://Assets/Temas/tema_telemetria.tres" id="1_tema"]
+[ext_resource type="Script" path="res://Assets/Scripts/Educacion/glosario_ml.gd" id="2_glosario"]
+[ext_resource type="Script" path="res://Assets/Scripts/UI/boton_animado.gd" id="3_boton"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_guia_rapida"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.055, 0.11, 0.17, 0.95)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.898, 1, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="PanelGlosario" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+theme = ExtResource("1_tema")
+script = ExtResource("2_glosario")
+
+[node name="FondoAtenuado" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.78)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TarjetaModal" type="PanelContainer" parent="Centro"]
+custom_minimum_size = Vector2(920, 560)
+layout_mode = 2
+
+[node name="Margen" type="MarginContainer" parent="Centro/TarjetaModal"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBoxPrincipal" type="VBoxContainer" parent="Centro/TarjetaModal/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Encabezado" type="HBoxContainer" parent="Centro/TarjetaModal/Margen/VBoxPrincipal"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TituloBox" type="VBoxContainer" parent="Centro/TarjetaModal/Margen/VBoxPrincipal/Encabezado"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="LblTitulo" type="Label" parent="Centro/TarjetaModal/Margen/VBoxPrincipal/Encabezado/TituloBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "¿Qué está pasando? — Glosario de Machine Learning"
+
+[node name="LblSubtitulo" type="Label" parent="Centro/TarjetaModal/Margen/VBoxPrincipal/Encabezado/TituloBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.74, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "Conceptos clave de neuroevolución detrás de los agentes autónomos de Edrive-Lab"
+
+[node name="BtnCerrarGlosario" type="Button" parent="Centro/TarjetaModal/Margen/VBoxPrincipal/Encabezado"]
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "Cerrar"
+script = ExtResource("3_boton")
+
+[node name="BannerGuiaRapida" type="PanelContainer" parent="Centro/TarjetaModal/Margen/VBoxPrincipal"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_guia_rapida")
+
+[node name="VBoxGuia" type="VBoxContainer" parent="Centro/TarjetaModal/Margen/VBoxPrincipal/BannerGuiaRapida"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="LblTituloGuia" type="Label" parent="Centro/TarjetaModal/Margen/VBoxPrincipal/BannerGuiaRapida/VBoxGuia"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "GUÍA RÁPIDA DE USO"
+
+[node name="LblPasosGuia" type="Label" parent="Centro/TarjetaModal/Margen/VBoxPrincipal/BannerGuiaRapida/VBoxGuia"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.91, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "• Modo Carrera: 1) Dibuja o elige un circuito → 2) Ajusta coches e IA o Piloto Humano → 3) Corre e inspecciona la red neuronal.
+• En Carrera: pulsa «Inspeccionar» en un coche para ver su red; haz clic en cualquier nodo para apagarlo (ablación) o pasa el cursor para ver su fórmula.
+• Estudio ML: entrena poblaciones en vivo, compara Overfitting vs. Generalización y resuelve los 3 retos."
+autowrap_mode = 2
+
+[node name="ScrollTarjetas" type="ScrollContainer" parent="Centro/TarjetaModal/Margen/VBoxPrincipal"]
+custom_minimum_size = Vector2(0, 340)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ListaTarjetas" type="VBoxContainer" parent="Centro/TarjetaModal/Margen/VBoxPrincipal/ScrollTarjetas"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Pie" type="HBoxContainer" parent="Centro/TarjetaModal/Margen/VBoxPrincipal"]
+layout_mode = 2
+alignment = 2
+
+[node name="BtnEntendidoGlosario" type="Button" parent="Centro/TarjetaModal/Margen/VBoxPrincipal/Pie"]
+custom_minimum_size = Vector2(150, 34)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "Entendido"
+script = ExtResource("3_boton")
