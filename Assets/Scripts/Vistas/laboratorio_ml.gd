@@ -14,6 +14,7 @@ const ESCENA_CREADOR := "res://Assets/Escenas/Vistas/creador_mapa.tscn"
 const ESCENA_VEHICULO := "res://Assets/Escenas/Componentes/vehiculo_agente.tscn"
 const ESCENA_CHECKPOINT := "res://Assets/Escenas/Componentes/checkpoint.tscn"
 const DIR_CEREBROS_USUARIO := "user://cerebros"
+const DIR_REPORTES_ML := "user://reportes_ml"
 
 const EvaluadorScript := preload("res://Assets/Scripts/Educacion/evaluador_generalizacion.gd")
 const RetosScript := preload("res://Assets/Scripts/Educacion/retos_guiados.gd")
@@ -54,6 +55,8 @@ const VELOCIDADES_LAB: Array[float] = [1.0, 2.0, 4.0, 8.0]
 @onready var input_nombre_cerebro: LineEdit = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/InputNombreCerebro
 @onready var btn_guardar_cerebro: Button = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesExport/BtnGuardarCerebro
 @onready var btn_probar_carrera: Button = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesExport/BtnProbarCarrera
+@onready var btn_export_fitness_csv: Button = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesExportDatos/BtnExportFitnessCSV
+@onready var btn_export_fitness_json: Button = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesExportDatos/BtnExportFitnessJSON
 @onready var lbl_estado_lab: Label = $Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/PanelEstadoLab/LblEstadoLab
 
 @onready var area_sim_lab: Control = $Layout/Cuerpo/TabStack/TabEntrenamiento/VBoxVisual/PanelViewport/AreaSimLab
@@ -73,6 +76,8 @@ const VELOCIDADES_LAB: Array[float] = [1.0, 2.0, 4.0, 8.0]
 @onready var opt_gen_overfitting: OptionButton = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox/ControlesOverfitting/OptGenOverfitting
 @onready var btn_demo_overfitting: Button = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox/ControlesOverfitting/BtnDemoOverfitting
 @onready var lbl_progreso_matriz: Label = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/LblProgresoMatriz
+@onready var btn_export_matriz_csv: Button = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/BotonesExportMatriz/BtnExportMatrizCSV
+@onready var btn_export_matriz_json: Button = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/BotonesExportMatriz/BtnExportMatrizJSON
 @onready var grid_matriz: GridContainer = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/ScrollMatriz/GridMatriz
 @onready var lbl_resumen_overfitting: Label = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox/LblResumenOverfitting
 @onready var grafica_overfitting: Control = $Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelOverfitting/Margin/VBox/GraficaOverfitting
@@ -135,6 +140,8 @@ var _slider_fisica_r3: Dictionary = {}
 var _cfg_fisica_r3: Dictionary = {}
 var _reto_en_curso: bool = false
 var _reto_token: int = 0
+var _ultimos_resultados_matriz: Array[Dictionary] = []
+var _ultimo_resumen_overfitting: Dictionary = {}
 
 
 func _ready() -> void:
@@ -282,6 +289,8 @@ func _configurar_tab_entrenamiento() -> void:
 	)
 	btn_guardar_cerebro.pressed.connect(_on_guardar_cerebro_pressed)
 	btn_probar_carrera.pressed.connect(_on_probar_en_carrera_pressed)
+	btn_export_fitness_csv.pressed.connect(func(): exportar_fitness_datos("csv"))
+	btn_export_fitness_json.pressed.connect(func(): exportar_fitness_datos("json"))
 	area_sim_lab.resized.connect(_ajustar_camara_lab)
 
 
@@ -691,6 +700,127 @@ func _on_probar_en_carrera_pressed() -> void:
 		get_tree().change_scene_to_file(ESCENA_CARRERA)
 
 
+static func _escapar_csv(texto: String) -> String:
+	if texto.contains(",") or texto.contains("\"") or texto.contains("\n") or texto.contains("\r"):
+		return "\"%s\"" % texto.replace("\"", "\"\"")
+	return texto
+
+
+func exportar_fitness_datos(formato: String = "csv", dir_destino: String = DIR_REPORTES_ML) -> String:
+	if grafica_fitness == null or not grafica_fitness.has_method("obtener_historial"):
+		lbl_estado_lab.text = "Gráfica de fitness no disponible."
+		return ""
+	var hist: Dictionary = grafica_fitness.call("obtener_historial")
+	var mejores: PackedFloat32Array = hist.get("mejores", PackedFloat32Array())
+	var promedios: PackedFloat32Array = hist.get("promedios", PackedFloat32Array())
+	var peores: PackedFloat32Array = hist.get("peores", PackedFloat32Array())
+	if mejores.is_empty():
+		lbl_estado_lab.text = "No hay generaciones registradas para exportar aún."
+		return ""
+
+	DirAccess.make_dir_recursive_absolute(dir_destino)
+	var ext := "json" if formato.to_lower() == "json" else "csv"
+	var nombre := _sanitizar_nombre(input_nombre_cerebro.text)
+	var ruta := dir_destino.path_join("%s_fitness.%s" % [nombre, ext])
+	var contenido := ""
+
+	if ext == "csv":
+		var lineas: PackedStringArray = PackedStringArray(["generacion,mejor,promedio,peor"])
+		for i in range(mejores.size()):
+			var prom_v := promedios[i] if i < promedios.size() else 0.0
+			var peor_v := peores[i] if i < peores.size() else 0.0
+			lineas.append("%d,%.4f,%.4f,%.4f" % [i + 1, mejores[i], prom_v, peor_v])
+		contenido = "\n".join(lineas) + "\n"
+	else:
+		var filas: Array[Dictionary] = []
+		for i in range(mejores.size()):
+			filas.append({
+				"generacion": i + 1,
+				"mejor": mejores[i],
+				"promedio": promedios[i] if i < promedios.size() else 0.0,
+				"peor": peores[i] if i < peores.size() else 0.0,
+			})
+		var payload := {
+			"nombre_cerebro": nombre,
+			"circuito": str(_circuito_activo.get("nombre", "Circuito")),
+			"generaciones": mejores.size(),
+			"hiperparametros": {
+				"poblacion": int(roundf(slider_poblacion.value)),
+				"tasa_mutacion": slider_tasa_mut.value,
+				"sigma_mutacion": slider_sigma.value,
+				"elitismo": int(roundf(slider_elitismo.value)),
+			},
+			"historial": filas,
+		}
+		contenido = JSON.stringify(payload, "\t") + "\n"
+
+	var f := FileAccess.open(ruta, FileAccess.WRITE)
+	if f == null:
+		lbl_estado_lab.text = "Error al exportar fitness (%s)." % ruta.get_file()
+		return ""
+	f.store_string(contenido)
+	f.close()
+	lbl_estado_lab.text = "Reporte exportado: %s (%d gen)" % [ruta.get_file(), mejores.size()]
+	return ruta
+
+
+func exportar_matriz_datos(formato: String = "csv", dir_destino: String = DIR_REPORTES_ML) -> String:
+	if _ultimos_resultados_matriz.is_empty():
+		lbl_progreso_matriz.text = "Ejecuta primero la Matriz 5×4 antes de exportar."
+		return ""
+
+	DirAccess.make_dir_recursive_absolute(dir_destino)
+	var ext := "json" if formato.to_lower() == "json" else "csv"
+	var nombre_raw := "cerebro"
+	if opt_cerebro_gen != null and opt_cerebro_gen.selected >= 0 and opt_cerebro_gen.item_count > 0:
+		nombre_raw = opt_cerebro_gen.get_item_text(opt_cerebro_gen.selected)
+	var nombre := _sanitizar_nombre(nombre_raw)
+	var ruta := dir_destino.path_join("matriz_%s.%s" % [nombre, ext])
+	var contenido := ""
+
+	if ext == "csv":
+		var lineas: PackedStringArray = PackedStringArray([
+			"mapa,perfil,estado,checkpoints,total_checkpoints,vueltas_completadas,velocidad_promedio,fitness,chocado,motivo"
+		])
+		for cel: Dictionary in _ultimos_resultados_matriz:
+			lineas.append(",".join([
+				_escapar_csv(str(cel.get("mapa_nombre", ""))),
+				_escapar_csv(str(cel.get("vehiculo_nombre", ""))),
+				_escapar_csv(str(cel.get("estado", ""))),
+				str(int(cel.get("checkpoints", 0))),
+				str(int(cel.get("total_checkpoints", 0))),
+				str(int(cel.get("vueltas_completadas", 0))),
+				"%.2f" % float(cel.get("velocidad_promedio", 0.0)),
+				"%.4f" % float(cel.get("fitness", 0.0)),
+				str(bool(cel.get("chocado", false))),
+				_escapar_csv(str(cel.get("motivo", ""))),
+			]))
+		contenido = "\n".join(lineas) + "\n"
+	else:
+		var completados := 0
+		for cel: Dictionary in _ultimos_resultados_matriz:
+			if str(cel.get("estado", "")) == "Completado":
+				completados += 1
+		var payload := {
+			"cerebro": nombre_raw,
+			"total_escenarios": _ultimos_resultados_matriz.size(),
+			"completados": completados,
+			"resultados": _ultimos_resultados_matriz,
+		}
+		if not _ultimo_resumen_overfitting.is_empty():
+			payload["overfitting"] = _ultimo_resumen_overfitting
+		contenido = JSON.stringify(payload, "\t") + "\n"
+
+	var f := FileAccess.open(ruta, FileAccess.WRITE)
+	if f == null:
+		lbl_progreso_matriz.text = "Error al exportar matriz (%s)." % ruta.get_file()
+		return ""
+	f.store_string(contenido)
+	f.close()
+	lbl_progreso_matriz.text = "Matriz exportada: %s (%d escenarios)" % [ruta.get_file(), _ultimos_resultados_matriz.size()]
+	return ruta
+
+
 # --- Tab 2: Generalización y Overfitting ---
 
 func _configurar_tab_generalizacion() -> void:
@@ -708,6 +838,8 @@ func _configurar_tab_generalizacion() -> void:
 		lbl_progreso_matriz.text = "Evaluación cancelada."
 	)
 	btn_demo_overfitting.pressed.connect(_on_demo_overfitting_pressed)
+	btn_export_matriz_csv.pressed.connect(func(): exportar_matriz_datos("csv"))
+	btn_export_matriz_json.pressed.connect(func(): exportar_matriz_datos("json"))
 	_inicializar_grid_matriz_vacia()
 
 
@@ -768,6 +900,11 @@ func _actualizar_estado_eval(corriendo: bool) -> void:
 func _on_ejecutar_matriz_pressed() -> void:
 	if _evaluador == null or _evaluador.esta_ejecutando():
 		return
+	_ultimos_resultados_matriz.clear()
+	if btn_export_matriz_csv != null:
+		btn_export_matriz_csv.disabled = true
+	if btn_export_matriz_json != null:
+		btn_export_matriz_json.disabled = true
 	var fuente: Variant = _obtener_cerebro_catalogo_sel(opt_cerebro_gen)
 	_inicializar_grid_matriz_vacia()
 	_actualizar_estado_eval(true)
@@ -783,6 +920,12 @@ func _on_matriz_progreso(completados: int, total: int, _celda: Dictionary) -> vo
 
 
 func _on_matriz_completada(resultados: Array[Dictionary]) -> void:
+	_ultimos_resultados_matriz = resultados.duplicate(true)
+	var habilitar := not _ultimos_resultados_matriz.is_empty()
+	if btn_export_matriz_csv != null:
+		btn_export_matriz_csv.disabled = not habilitar
+	if btn_export_matriz_json != null:
+		btn_export_matriz_json.disabled = not habilitar
 	_poblar_grid_matriz(resultados)
 
 
@@ -817,6 +960,7 @@ func _poblar_grid_matriz(resultados: Array[Dictionary]) -> void:
 func _on_demo_overfitting_pressed() -> void:
 	if _evaluador == null or _evaluador.esta_ejecutando():
 		return
+	_ultimo_resumen_overfitting.clear()
 	_actualizar_estado_eval(true)
 	if grafica_overfitting != null and grafica_overfitting.has_method("limpiar"):
 		grafica_overfitting.call("limpiar")
@@ -835,6 +979,8 @@ func _on_overfitting_progreso(gen: int, total_gen: int, mejor: float, prom: floa
 
 
 func _on_overfitting_completado(resumen: Dictionary) -> void:
+	_ultimo_resumen_overfitting = resumen.duplicate(true)
+	_ultimo_resumen_overfitting.erase("campeon")
 	var tr := float(resumen.get("train_score", 0.0))
 	var te := float(resumen.get("test_score", 0.0))
 	var brecha := float(resumen.get("brecha", 0.0))

@@ -303,6 +303,8 @@ func _on_meta_vueltas_seleccionada(idx: int) -> void:
 		return
 	_meta_vueltas_activa = DatosSimulacion.sanitizar_meta_vueltas(opt_meta_vueltas.get_item_id(idx), 3)
 	DatosSimulacion.meta_vueltas = _meta_vueltas_activa
+	if DatosSimulacion.has_method("guardar_preferencias"):
+		DatosSimulacion.guardar_preferencias()
 	_actualizar_estado_barra()
 	_verificar_fin_carrera()
 	_actualizar_telemetria_hud()
@@ -320,10 +322,13 @@ func _sincronizar_boton_audio() -> void:
 
 
 func _on_audio_toggled(silenciar: bool) -> void:
-	DatosSimulacion.audio_silenciado = silenciar
 	var audio := _obtener_gestor_audio()
-	if audio != null:
-		audio.establecer_silenciado(silenciar)
+	if DatosSimulacion.has_method("establecer_audio_silenciado"):
+		DatosSimulacion.establecer_audio_silenciado(silenciar)
+	else:
+		DatosSimulacion.audio_silenciado = silenciar
+		if audio != null:
+			audio.establecer_silenciado(silenciar)
 	if btn_audio != null:
 		btn_audio.set_pressed_no_signal(silenciar)
 		btn_audio.text = "Audio: OFF" if silenciar else "Audio: ON"

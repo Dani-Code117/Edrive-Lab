@@ -55,6 +55,14 @@ func obtener_cantidad_generaciones() -> int:
 	return _mejores.size()
 
 
+func obtener_historial() -> Dictionary:
+	return {
+		"mejores": _mejores.duplicate(),
+		"promedios": _promedios.duplicate(),
+		"peores": _peores.duplicate(),
+	}
+
+
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	draw_rect(rect, COLOR_FONDO, true)

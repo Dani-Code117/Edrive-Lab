@@ -495,6 +495,28 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_cian_btn")
 text = "Probar en Carrera"
 script = ExtResource("3_boton")
 
+[node name="BotonesExportDatos" type="HBoxContainer" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnExportFitnessCSV" type="Button" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesExportDatos"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Exportar evolución de fitness por generación a CSV en user://reportes_ml/"
+theme_override_font_sizes/font_size = 11
+text = "Fitness CSV"
+script = ExtResource("3_boton")
+
+[node name="BtnExportFitnessJSON" type="Button" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox/BotonesExportDatos"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Exportar evolución de fitness e hiperparámetros a JSON en user://reportes_ml/"
+theme_override_font_sizes/font_size = 11
+text = "Fitness JSON"
+script = ExtResource("3_boton")
+
 [node name="PanelEstadoLab" type="PanelContainer" parent="Layout/Cuerpo/TabStack/TabEntrenamiento/PanelControles/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_banner_guia")
@@ -653,6 +675,30 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
 theme_override_font_sizes/font_size = 12
 text = "Elige un cerebro y pulsa «Evaluar Matriz 5×4» para medir su generalización."
+
+[node name="BotonesExportMatriz" type="HBoxContainer" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnExportMatrizCSV" type="Button" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/BotonesExportMatriz"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+tooltip_text = "Exportar resultados de la matriz 5×4 a CSV en user://reportes_ml/"
+theme_override_font_sizes/font_size = 11
+text = "Exportar Matriz CSV"
+script = ExtResource("3_boton")
+
+[node name="BtnExportMatrizJSON" type="Button" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox/BotonesExportMatriz"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+tooltip_text = "Exportar matriz 5×4 (y resumen de overfitting si existe) a JSON en user://reportes_ml/"
+theme_override_font_sizes/font_size = 11
+text = "Exportar Matriz JSON"
+script = ExtResource("3_boton")
 
 [node name="ScrollMatriz" type="ScrollContainer" parent="Layout/Cuerpo/TabStack/TabGeneralizacion/BodyGen/PanelMatriz/Margin/VBox"]
 layout_mode = 2

@@ -50,6 +50,8 @@ func establecer_silenciado(silenciar: bool) -> void:
 	var padre := get_parent()
 	if padre != null and "audio_silenciado" in padre:
 		padre.set("audio_silenciado", silenciar)
+	if padre != null and padre.has_method("guardar_preferencias"):
+		padre.call("guardar_preferencias")
 	if silenciar and _motor_player != null and is_instance_valid(_motor_player):
 		_motor_player.stop()
 

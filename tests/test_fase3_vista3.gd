@@ -9,7 +9,6 @@ const RUTA_CREADOR := "res://Assets/Escenas/Vistas/creador_mapa.tscn"
 const RUTA_CONFIG := "res://Assets/Escenas/Vistas/configuracion_carrera.tscn"
 const RUTA_CARRERA := "res://Assets/Escenas/Vistas/vista_carrera.tscn"
 const RUTA_TEMA_TELEMETRIA := "res://Assets/Temas/tema_telemetria.tres"
-const RUTA_TEMA_EDRIVE := "res://Assets/Temas/tema_edrive.tres"
 const RUTA_PRESETS_IA := "res://Assets/Presets_ia"
 
 const RESOLUCIONES := [
@@ -84,7 +83,7 @@ func _run_all() -> void:
 
 
 func _test_a_checkpoints_escenas_y_tema(ds: Node) -> void:
-	print("--- Test (a): GeneradorCheckpoints 16px, escenas Vista 1-3 y tema_edrive.tres ---")
+	print("--- Test (a): GeneradorCheckpoints 16px, escenas Vista 1-3 y tema_telemetria.tres ---")
 	var circuito := _crear_circuito_prueba()
 	var val: Dictionary = circuito["validacion"]
 	_assert_true(val.get("valido", false), "GeneradorCheckpoints.validar_y_generar sin 4to param valida circuito")
@@ -113,26 +112,23 @@ func _test_a_checkpoints_escenas_y_tema(ds: Node) -> void:
 			inst.free()
 		_assert_true(ok and botones_animados, "%s carga y todos sus Button usan BotonAnimado" % ruta.get_file())
 
-	# Verificar sincronización tema_edrive.tres vs tema_telemetria.tres
+	# Verificar tema_telemetria.tres
 	var t_tel := ResourceLoader.load(RUTA_TEMA_TELEMETRIA) as Theme
-	var t_ed := ResourceLoader.load(RUTA_TEMA_EDRIVE) as Theme
-	_assert_true(t_tel != null and t_ed != null, "Ambos temas cargan correctamente")
-	if t_tel != null and t_ed != null:
-		_assert_true(t_ed.default_font_size == 20 and t_tel.default_font_size == 20, "tema_edrive.tres default_font_size == 20")
-		var sb_panel_ed := t_ed.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
+	_assert_true(t_tel != null, "tema_telemetria.tres carga correctamente")
+	if t_tel != null:
+		_assert_true(t_tel.default_font_size == 20, "tema_telemetria.tres default_font_size == 20")
 		var sb_panel_tel := t_tel.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
-		var sb_p_ed := t_ed.get_stylebox("panel", "Panel") as StyleBoxFlat
-		var hover_ed := t_ed.get_color("font_hover_color", "Button")
-		var label_ed := t_ed.get_color("font_color", "Label")
+		var sb_p_tel := t_tel.get_stylebox("panel", "Panel") as StyleBoxFlat
+		var hover_tel := t_tel.get_color("font_hover_color", "Button")
 		var label_tel := t_tel.get_color("font_color", "Label")
 		_assert_true(
-			sb_panel_ed != null and sb_panel_tel != null and sb_p_ed != null
-			and sb_panel_ed.bg_color.is_equal_approx(Color(0.071, 0.094, 0.133, 0.92))
-			and sb_panel_ed.border_color.is_equal_approx(Color(0.165, 0.212, 0.282, 1.0))
-			and sb_panel_ed.border_width_left == 2 and sb_panel_ed.corner_radius_top_left == 6
-			and hover_ed.is_equal_approx(Color(0, 0.898, 1, 1))
-			and label_ed.is_equal_approx(label_tel),
-			"tema_edrive.tres sincronizado con tema_telemetria.tres (#121822 92%, #2A3648 2px, #00E5FF, radius 6)"
+			sb_panel_tel != null and sb_p_tel != null
+			and sb_panel_tel.bg_color.is_equal_approx(Color(0.071, 0.094, 0.133, 0.92))
+			and sb_panel_tel.border_color.is_equal_approx(Color(0.165, 0.212, 0.282, 1.0))
+			and sb_panel_tel.border_width_left == 2 and sb_panel_tel.corner_radius_top_left == 6
+			and hover_tel.is_equal_approx(Color(0, 0.898, 1, 1))
+			and label_tel.a > 0.5,
+			"tema_telemetria.tres mantiene estilo esperado (#121822 92%, #2A3648 2px, #00E5FF, radius 6)"
 		)
 	_assert_true(ds.TAMANIO_CELDA == 16, "DatosSimulacion.TAMANIO_CELDA == 16")
 
