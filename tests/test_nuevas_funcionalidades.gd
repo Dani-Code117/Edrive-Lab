@@ -442,6 +442,27 @@ func _test_r2_carrera_ciclo_y_audio() -> void:
 		audio.establecer_silenciado(false)
 		_assert_true(sil_ok and not audio.esta_silenciado(), "R2.4: GestorAudio es seguro en headless y sincroniza silencio")
 
+	# Persistencia de preferencias (audio_silenciado + meta_vueltas)
+	var orig_sil: bool = datos.audio_silenciado
+	var orig_vueltas: int = datos.meta_vueltas
+	var ruta_prefs := "user://_test_prefs.cfg"
+	datos.audio_silenciado = true
+	datos.meta_vueltas = 7
+	var err_save: Error = datos.guardar_preferencias(ruta_prefs)
+	datos.audio_silenciado = false
+	datos.meta_vueltas = 2
+	datos.cargar_preferencias(ruta_prefs)
+	_assert_true(
+		err_save == OK and datos.audio_silenciado == true and datos.meta_vueltas == 7,
+		"R2.4: DatosSimulacion persiste y restaura preferencias en user://"
+	)
+	datos.audio_silenciado = orig_sil
+	datos.meta_vueltas = orig_vueltas
+	if audio != null:
+		audio.set("_silenciado", orig_sil)
+	if FileAccess.file_exists(ruta_prefs):
+		DirAccess.remove_absolute(ruta_prefs)
+
 	_cargar_arquetipo_en_datos(ArquetiposPista.OVALO_CLASICO)
 	datos.meta_vueltas = 1
 	var carrera: Control = (load(RUTA_CARRERA) as PackedScene).instantiate() as Control
@@ -509,6 +530,7 @@ func _test_r3_export_y_archivos() -> void:
 	var cfg := ConfigFile.new()
 	var err := cfg.load("res://export_presets.cfg")
 	var excl := str(cfg.get_value("preset.0", "exclude_filter", ""))
+	var exp_path := str(cfg.get_value("preset.0", "export_path", ""))
 	var prod := str(cfg.get_value("preset.0.options", "application/product_name", ""))
 	var fver := str(cfg.get_value("preset.0.options", "application/file_version", ""))
 	var pver := str(cfg.get_value("preset.0.options", "application/product_version", ""))
@@ -519,19 +541,20 @@ func _test_r3_export_y_archivos() -> void:
 		and excl.contains("tests/*")
 		and excl.contains("Temporales/*")
 		and excl.contains("addons/*")
+		and exp_path == "Build/Edrive-Lab.exe"
 		and not prod.is_empty()
 		and not fver.is_empty()
 		and not pver.is_empty()
 		and not comp.is_empty()
 		and not copy.is_empty(),
-		"R3.2: export_presets.cfg excluye tests/*, Temporales/*, addons/* y define metadatos Windows"
+		"R3.2: export_presets.cfg excluye tests/*, Temporales/*, addons/*, define export_path y metadatos Windows"
 	)
 
 	_assert_true(
-		DirAccess.dir_exists_absolute("res://Edrive-Lab")
-		and FileAccess.file_exists("res://Temporales/icon.svg")
-		and FileAccess.file_exists("res://Assets/Temas/tema_edrive.tres"),
-		"R3.1: Edrive-Lab/, Temporales/icon.svg y Assets/Temas/tema_edrive.tres permanecen intactos"
+		not DirAccess.dir_exists_absolute("res://Edrive-Lab")
+		and not DirAccess.dir_exists_absolute("res://Temporales")
+		and not FileAccess.file_exists("res://Assets/Temas/tema_edrive.tres"),
+		"R3.1: Residuos Edrive-Lab/, Temporales/ y Assets/Temas/tema_edrive.tres eliminados"
 	)
 
 
@@ -854,6 +877,56 @@ func _test_r4_m6b_laboratorio_y_navegacion() -> void:
 	)
 	if FileAccess.file_exists(ruta_brain):
 		DirAccess.remove_absolute(ruta_brain)
+
+	# Exportación de datos educativos (Fitness CSV/JSON y Matriz CSV/JSON)
+	var botones_exp_ok: bool = (
+		lab.btn_export_fitness_csv is BotonAnimado
+		and lab.btn_export_fitness_json is BotonAnimado
+		and lab.btn_export_matriz_csv is BotonAnimado
+		and lab.btn_export_matriz_json is BotonAnimado
+	)
+	var ruta_fit_csv: String = lab.exportar_fitness_datos("csv")
+	var ruta_fit_json: String = lab.exportar_fitness_datos("json")
+	var fit_csv_txt := FileAccess.get_file_as_string(ruta_fit_csv) if not ruta_fit_csv.is_empty() else ""
+	var fit_json_var: Variant = JSON.parse_string(FileAccess.get_file_as_string(ruta_fit_json)) if not ruta_fit_json.is_empty() else null
+	_assert_true(
+		botones_exp_ok
+		and fit_csv_txt.begins_with("generacion,mejor,promedio,peor")
+		and fit_json_var is Dictionary
+		and int((fit_json_var as Dictionary).get("generaciones", 0)) >= 1,
+		"R4.1: LaboratorioML exporta evolución de fitness a CSV y JSON válidos"
+	)
+	for r_tmp: String in [ruta_fit_csv, ruta_fit_json]:
+		if not r_tmp.is_empty() and FileAccess.file_exists(r_tmp):
+			DirAccess.remove_absolute(r_tmp)
+
+	var mock_matriz: Array[Dictionary] = [{
+		"mapa_nombre": "Óvalo Clásico",
+		"vehiculo_nombre": "Equilibrado",
+		"estado": "Completado",
+		"checkpoints": 10,
+		"total_checkpoints": 10,
+		"vueltas_completadas": 1,
+		"velocidad_promedio": 102.5,
+		"fitness": 1200.0,
+		"chocado": false,
+		"motivo": "",
+	}]
+	lab._on_matriz_completada(mock_matriz)
+	var ruta_mat_csv: String = lab.exportar_matriz_datos("csv")
+	var ruta_mat_json: String = lab.exportar_matriz_datos("json")
+	var mat_csv_txt := FileAccess.get_file_as_string(ruta_mat_csv) if not ruta_mat_csv.is_empty() else ""
+	var mat_json_var: Variant = JSON.parse_string(FileAccess.get_file_as_string(ruta_mat_json)) if not ruta_mat_json.is_empty() else null
+	_assert_true(
+		not lab.btn_export_matriz_csv.disabled
+		and mat_csv_txt.begins_with("mapa,perfil,estado,")
+		and mat_json_var is Dictionary
+		and int((mat_json_var as Dictionary).get("completados", 0)) == 1,
+		"R4.3: LaboratorioML exporta resultados de matriz 5x4 a CSV y JSON válidos"
+	)
+	for r_tmp: String in [ruta_mat_csv, ruta_mat_json]:
+		if not r_tmp.is_empty() and FileAccess.file_exists(r_tmp):
+			DirAccess.remove_absolute(r_tmp)
 
 	# Tabs 2, 3 y 4 + restauración de reloj en _exit_tree()
 	lab._seleccionar_tab(1)

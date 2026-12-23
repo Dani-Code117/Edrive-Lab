@@ -6,6 +6,7 @@ extends Node
 const TAMANIO_CELDA: int = 16
 const ANCHO_GRID: int = 45
 const RUTA_GESTOR_AUDIO := "res://Assets/Scripts/gestor_audio.gd"
+const RUTA_PREFERENCIAS_USUARIO := "user://config_usuario.cfg"
 const ALTO_GRID: int = 27
 
 ## Diccionario { Vector2i: true } con todas las celdas de asfalto de la pista.
@@ -90,6 +91,7 @@ var gestor_audio: Node = null
 
 
 func _ready() -> void:
+	cargar_preferencias()
 	if gestor_audio == null and ResourceLoader.exists(RUTA_GESTOR_AUDIO):
 		var scr := load(RUTA_GESTOR_AUDIO)
 		if scr is GDScript and scr.can_instantiate():
@@ -97,6 +99,41 @@ func _ready() -> void:
 			if gestor_audio != null:
 				gestor_audio.name = "GestorAudio"
 				add_child(gestor_audio)
+
+
+func cargar_preferencias(ruta: String = RUTA_PREFERENCIAS_USUARIO) -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(ruta) != OK:
+		return
+	var sil_raw: Variant = cfg.get_value("preferencias", "audio_silenciado", audio_silenciado)
+	audio_silenciado = bool(sil_raw)
+	var vueltas_raw: Variant = cfg.get_value("preferencias", "meta_vueltas", meta_vueltas)
+	meta_vueltas = sanitizar_meta_vueltas(vueltas_raw, meta_vueltas)
+	if gestor_audio != null and is_instance_valid(gestor_audio) and "_silenciado" in gestor_audio:
+		gestor_audio.set("_silenciado", audio_silenciado)
+		if audio_silenciado and "_motor_player" in gestor_audio:
+			var mp: Variant = gestor_audio.get("_motor_player")
+			if mp is AudioStreamPlayer and is_instance_valid(mp):
+				(mp as AudioStreamPlayer).stop()
+
+
+func guardar_preferencias(ruta: String = RUTA_PREFERENCIAS_USUARIO) -> Error:
+	var cfg := ConfigFile.new()
+	cfg.set_value("preferencias", "audio_silenciado", audio_silenciado)
+	cfg.set_value("preferencias", "meta_vueltas", sanitizar_meta_vueltas(meta_vueltas, 3))
+	return cfg.save(ruta)
+
+
+func establecer_audio_silenciado(silenciar: bool, guardar: bool = true) -> void:
+	audio_silenciado = silenciar
+	if gestor_audio != null and is_instance_valid(gestor_audio) and "_silenciado" in gestor_audio:
+		gestor_audio.set("_silenciado", silenciar)
+		if silenciar and "_motor_player" in gestor_audio:
+			var mp: Variant = gestor_audio.get("_motor_player")
+			if mp is AudioStreamPlayer and is_instance_valid(mp):
+				(mp as AudioStreamPlayer).stop()
+	if guardar:
+		guardar_preferencias()
 
 
 func obtener_audio() -> Node:
